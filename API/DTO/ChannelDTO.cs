@@ -17,7 +17,7 @@ namespace DTO
         /// <summary>
         /// Gets the identifier of the associated fixture.
         /// </summary>
-        public int IdFixture { get; private set; }
+        public int FixtureId { get; private set; }
 
         /// <summary>
         /// Gets or sets a value indicating whether the channel is technical.
@@ -34,14 +34,14 @@ namespace DTO
         /// </summary>
         /// <param name="numCanal"></param>
         /// <param name="value"></param>
-        /// <param name="idFixture"></param>
+        /// <param name="fixtureId"></param>
         /// <param name="isTechnical"></param>
         /// <param name="type"></param>
-        public ChannelDTO(int numCanal, int value, int idFixture, bool isTechnical, ChannelTypeDTO type)
+        public ChannelDTO(int numCanal, int value, int fixtureId, bool isTechnical, ChannelTypeDTO type)
         {
             NumCanal = numCanal;
             Value = value;
-            IdFixture = idFixture;
+            FixtureId = fixtureId;
             IsTechnical = isTechnical;
             Type = type;
         }
@@ -63,7 +63,7 @@ namespace DTO
         /// technical.</returns>
         public override string ToString()
         {
-            StringBuilder sb = new StringBuilder($"{NumCanal} : {Value} - {Type} ({IsTechnical})");
+            StringBuilder sb = new($"{NumCanal} : {Value} - {Type} ({IsTechnical})");
 
             return sb.ToString();
         }
@@ -77,7 +77,7 @@ namespace DTO
         public bool Equals(ChannelDTO? other) => other is not null &&
                    NumCanal == other.NumCanal &&
                    Value == other.Value &&
-                   IdFixture == other.IdFixture &&
+                   FixtureId == other.FixtureId &&
                    IsTechnical == other.IsTechnical &&
                    Type == other.Type;
 
@@ -99,9 +99,9 @@ namespace DTO
         /// Returns a hash code for the current object.
         /// </summary>
         /// <remarks>The hash code is computed based on the values of the <see cref="NumCanal"/>, <see
-        /// cref="Value"/>, <see cref="IdFixture"/>, <see cref="IsTechnical"/>, and <see cref="Type"/> properties. This
+        /// cref="Value"/>, <see cref="FixtureId"/>, <see cref="IsTechnical"/>, and <see cref="Type"/> properties. This
         /// ensures that objects with the same property values produce the same hash code.</remarks>
         /// <returns>A 32-bit signed integer hash code that represents the current object.</returns>
-        public override int GetHashCode() => HashCode.Combine(NumCanal, Value, IdFixture, IsTechnical, Type);
+        public override int GetHashCode() => HashCode.Combine(NumCanal, Value, FixtureId, IsTechnical, Type);
     }
 }
