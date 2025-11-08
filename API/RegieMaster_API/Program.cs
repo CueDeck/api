@@ -1,10 +1,15 @@
 using NSwag;
 using Asp.Versioning;
 using NSwag.AspNetCore;
+using StubbedDtoLib;
+using DTO;
+using Shared;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
+
+builder.Services.AddSingleton<IService<FixtureDTO>, StubbedFixtureService>();
 
 builder.Services.AddControllers();
 
@@ -29,7 +34,7 @@ builder.Services.AddOpenApiDocument(options =>
         document.Info = new NSwag.OpenApiInfo
         {
             Version = "v1",
-            Title = "My API Title",
+            Title = "Regie Master API",
             Description = "My API Description",
             TermsOfService = "https://terms.of.service.fr/",
             Contact = new NSwag.OpenApiContact
