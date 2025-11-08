@@ -24,7 +24,6 @@ namespace RegieMaster_API.Controllers
             _logger = logger;
         }
 
-        [HttpGet("GET")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
