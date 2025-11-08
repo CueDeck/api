@@ -6,12 +6,12 @@ using System.Threading.Tasks;
 
 namespace Model
 {
-    class CanalModel
+    public class ChannelModel
     {
-        public int Id { get; set; }
-        public int nulCanal { get; set; }
+        public int IdFixture { get; set; }
+        public int numCanal { get; set; }
         public int Value { get; set; }
-        public string Type { get; set; }
+        public ChannelType Type { get; set; }
         public bool IsTechnical { get; set; }
     }
 }

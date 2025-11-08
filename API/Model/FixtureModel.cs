@@ -13,6 +13,6 @@ namespace Model
         public string Model { get; set; }
         public string Brand { get; set; }
         public int AddressDep { get; set; }
-        public List<CanalModel> Canals { get; set; }
+        public List<ChannelModel> Canals { get; set; } = new List<ChannelModel>();
     }
 }
