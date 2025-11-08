@@ -17,6 +17,8 @@ namespace Entities
         {
             return $"SequenceEntity [Id={Id}, Name={Name}, DateCreation={DateCreation}, DateLastModif={DateLastModif}]";
         }
+
+        public ICollection<SceneSequenceEntity> Contenirs { get; set; } = new List<SceneSequenceEntity>();
     }
 
 }
