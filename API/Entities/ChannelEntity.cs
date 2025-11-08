@@ -8,10 +8,26 @@ namespace Entities
 {
     public class ChannelEntity
     {
-        public int Id { get; set; }
+        /// <summary>
+        /// Foreign Key to Fixture
+        /// </summary>
+        public int IdFixture { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
         public int NumChannel { get; set; }
-        public int Value { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
         public ChannelType Type { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
         public bool Technical { get; set; }
+
+        /// <summary>
+        /// Navigation Property to Fixture : Many to One
+        /// </summary>
+        public FixtureEntity Fixture { get; set; } = null!;
     }
 }
