@@ -8,6 +8,8 @@ namespace StubbedContextLib
     {
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
+            base.OnConfiguring(optionsBuilder);
+
             optionsBuilder.UseSqlite($"Data Source=LeNomDe.MaBase.db");
         }
 
