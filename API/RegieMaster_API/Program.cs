@@ -10,6 +10,8 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 
 builder.Services.AddSingleton<IService<FixtureDTO>, StubbedFixtureService>();
+builder.Services.AddSingleton<IService<SceneDTO>, StubbedSceneService>();
+builder.Services.AddSingleton<IService<SequenceDTO>, StubbedSequenceService>();
 
 builder.Services.AddControllers();
 
