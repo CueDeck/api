@@ -32,7 +32,7 @@ namespace DTO
         /// <summary>
         /// Gets or sets the collection of channels associated with the fixture.
         /// </summary>
-        public Collection<ChannelDTO> Channels { get; set; } = new Collection<ChannelDTO>();
+        public Collection<ChannelDTO> Channels { get; set; } = [];
 
         /// <summary>
         /// Default constructor 

@@ -9,12 +9,12 @@ namespace StubbedDtoLib
 
         public StubbedFixtureService()
         {
-            _fixtures = new List<FixtureDTO>
-            {
+            _fixtures =
+            [
                 new (1, "Fixture One", "Manufacturer A", "Ref001", 15),
                 new (2, "Fixture Two", "Manufacturer B", "Ref002", 200),
                 new (3, "Fixture Three", "Manufacturer C", "Ref003", 256)
-            };
+            ];
         }
 
         public Task<IEnumerable<FixtureDTO>> GetAsync()

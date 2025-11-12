@@ -24,6 +24,7 @@ namespace RegieMaster_API.Controllers
             _logger = logger;
         }
 
+        [Route("GET/fixture")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
