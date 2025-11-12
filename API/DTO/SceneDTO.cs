@@ -32,7 +32,7 @@ namespace DTO
         /// <summary>
         /// 
         /// </summary>
-        public DateTime Date { get; set; }
+        public DateOnly Date { get; set; }
 
         /// <summary>
         /// 
@@ -53,7 +53,7 @@ namespace DTO
         /// <param name="fadein"></param>
         /// <param name="intensity"></param>
         /// <param name="date"></param>
-        public SceneDTO(int id, string name, int fadeout, int fadein, int intensity, DateTime date)
+        public SceneDTO(int id, string name, int fadeout, int fadein, int intensity, DateOnly date)
         {
             Id = id;
             Name = name;
