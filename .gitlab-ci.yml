@@ -100,7 +100,6 @@ build:
   # path to the directory where it is located (e.g. 'dotnet build ./src/ConsoleApp').
   # Only one project path can be passed as a parameter to 'dotnet build' command.
   script:
-    - cd $SOURCE_CODE_PATH
     - 'dotnet build --no-restore'
 
 tests:
@@ -114,7 +113,6 @@ tests:
   # You may want to define separate testing jobs for different types of testing
   # (e.g. integration tests, unit tests etc).
   script:
-    - cd $SOURCE_CODE_PATH
     - 'dotnet test --no-restore'
 
 deploy:
