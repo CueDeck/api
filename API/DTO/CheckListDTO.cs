@@ -39,7 +39,7 @@ namespace DTO
         /// 
         /// </summary>
         /// <param name="task"></param>
-        public void addTask(TaskDTO task)
+        public void AddTask(TaskDTO task)
         {
             if (Tasks.Contains(task))
                 return;
@@ -50,7 +50,7 @@ namespace DTO
         /// 
         /// </summary>
         /// <param name="task"></param>
-        public void removeTask(TaskDTO task)
+        public void RemoveTask(TaskDTO task)
         {
             if (!Tasks.Contains(task))
                 return;

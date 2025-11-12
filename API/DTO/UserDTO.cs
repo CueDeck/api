@@ -73,35 +73,42 @@ namespace DTO
 
         public void AddFixture(FixtureDTO fixture)
         {
-
+            // Not implemented yet
         }
 
         public void RemoveFixture(FixtureDTO fixture)
         {
+            // Not implemented yet
         }
 
         public void AddScene(SceneDTO scene)
         {
+            // Not implemented yet
         }
 
         public void RemoveScene(SceneDTO scene)
         {
+            // Not implemented yet
         }
 
         public void AddSequence(SequenceDTO sequence)
         {
+            // Not implemented yet
         }
 
         public void RemoveSequence(SequenceDTO sequence)
         {
+            // Not implemented yet
         }
 
         public void AddCheckList(TaskDTO task)
         {
+            // Not implemented yet
         }
 
         public void RemoveCheckList(TaskDTO task)
         {
+            // Not implemented yet
         }
     }
 }
