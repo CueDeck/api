@@ -5,7 +5,6 @@ using NSwag;
 using NSwag.AspNetCore;
 using NSwag.Generation.Processors.Security;
 using RegieMaster_API;
-using RegieMaster_API.Model;
 using Shared;
 using StubbedDtoLib;
 using Microsoft.EntityFrameworkCore;
@@ -20,7 +19,7 @@ builder.Services.AddAuthorization();
 
 // Activate Identity APIs
 builder.Services
-    .AddIdentityApiEndpoints<User>(options =>
+    .AddIdentityApiEndpoints<UserDTO>(options =>
     {
         options.SignIn.RequireConfirmedEmail = true;
         options.User.RequireUniqueEmail = true;
@@ -108,7 +107,7 @@ builder.Services.AddAuthorization(options =>
 var app = builder.Build();
 
 app.MapGroup("authentication")
-    .MapIdentityApi<User>()
+    .MapIdentityApi<UserDTO>()
     .WithTags("Auth");
 
 
