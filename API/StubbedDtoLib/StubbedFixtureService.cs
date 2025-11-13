@@ -1,6 +1,7 @@
 ﻿using DTO;
 using Shared;
 
+
 namespace StubbedDtoLib
 {
     public class StubbedFixtureService : IService<FixtureDTO>
@@ -9,6 +10,7 @@ namespace StubbedDtoLib
 
         public StubbedFixtureService()
         {
+
             _fixtures =
             [
                 new (1, "Fixture One", "Manufacturer A", "Ref001", 15, [
@@ -60,3 +62,6 @@ namespace StubbedDtoLib
         }
     }
 }
+
+
+

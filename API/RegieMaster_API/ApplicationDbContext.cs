@@ -1,11 +1,11 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿using DTO;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
-using RegieMaster_API.Model;
 
 namespace RegieMaster_API
 {
-    public class ApplicationDbContext : IdentityDbContext<User>
+    public class ApplicationDbContext : IdentityDbContext<UserDTO>
     {
         public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
             : base(options)
@@ -13,7 +13,7 @@ namespace RegieMaster_API
             Database.EnsureCreated(); // ensure DB is created at initialization
         }
 
-        static PasswordHasher<User> hasher = new();
+        static PasswordHasher<UserDTO> hasher = new();
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
@@ -35,7 +35,7 @@ namespace RegieMaster_API
 
             var alias = CreateUser(ADMIN_ID, ADMIN_EMAIL, ADMIN_PASSWORD, ADMIN_NICKNAME);
 
-            builder.Entity<User>().HasData(alias); // Add the user to the DB
+            builder.Entity<UserDTO>().HasData(alias); // Add the user to the DB
 
             // Add the admin role
             builder.Entity<IdentityUserRole<string>>().HasData(
@@ -43,9 +43,9 @@ namespace RegieMaster_API
             );
         }
 
-        User CreateUser(string id, string email, string password, string nickName)
+        UserDTO CreateUser(string id, string email, string password, string nickName)
         {
-            User user = new()
+            UserDTO user = new()
             {
                 Id = id,
                 Email = email,
