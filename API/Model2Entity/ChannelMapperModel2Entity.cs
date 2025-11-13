@@ -8,11 +8,17 @@ namespace Model2Entity
     {
         public Dictionary<ChannelModel, ChannelEntity> mapper = new Dictionary<ChannelModel, ChannelEntity>();
 
+        /// <summary>
+        /// Clears all entries from the <c>mapper</c> dictionary.
+        /// </summary>
         public void ClenarMapper()
         {
             mapper.Clear();
         }
 
+        /// <summary>
+        /// Converts a <see cref="ChannelEntity"/> instance into a corresponding <see cref="ChannelModel"/> instance.
+        /// </summary>
         public ChannelModel ToModel(ChannelEntity channelEntity)
         {
             ChannelModel channelModel;
@@ -42,6 +48,9 @@ namespace Model2Entity
             return channelModel;
         }
 
+        /// <summary>
+        /// Converts a <see cref="ChannelModel"/> instance into a corresponding <see cref="ChannelEntity"/> instance.
+        /// </summary>
         public ChannelEntity ToEntity(ChannelModel channelModel)
         {
             ChannelEntity channelEntity;

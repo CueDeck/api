@@ -12,11 +12,17 @@ namespace Dto2Model
     {
         public Dictionary<ChannelModel, ChannelDTO> mapper = new Dictionary<ChannelModel, ChannelDTO>();
 
+        /// <summary>
+        /// Clears all entries from the <c>mapper</c> dictionary.
+        /// </summary>
         public void ClenarMapper()
         {
             mapper.Clear();
         }
 
+        /// <summary>
+        /// Converts a <see cref="ChannelDTO"/> instance into a corresponding <see cref="ChannelModel"/> instance.
+        /// </summary>
         public ChannelModel ToModel(ChannelDTO channelDTO)
         {
             ChannelModel channelModel;
@@ -46,6 +52,9 @@ namespace Dto2Model
             return channelModel;
         }
 
+        /// <summary>
+        /// Converts a <see cref="ChannelModel"/> instance into a corresponding <see cref="ChannelDTO"/> instance.
+        /// </summary>
         public ChannelDTO ToDTO(ChannelModel channelModel)
         {
             ChannelDTO channelDTO;

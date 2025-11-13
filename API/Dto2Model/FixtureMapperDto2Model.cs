@@ -7,11 +7,18 @@ namespace Dto2Model
     {
         public Dictionary<FixtureModel, FixtureDTO> mapper = new Dictionary<FixtureModel, FixtureDTO>();
 
+
+        /// <summary>
+        /// Clears all entries from the <c>mapper</c> dictionary.
+        /// </summary>
         public void ClenarMapper()
         {
             mapper.Clear();
         }
 
+        /// <summary>
+        /// Converts a <see cref="FixtureDTO"/> instance into a corresponding <see cref="FixtureModel"/> instance.
+        /// </summary>
         public FixtureModel ToModel(FixtureDTO fixtureDto)
         {
             FixtureModel fixtureModel;
@@ -43,6 +50,10 @@ namespace Dto2Model
             return fixtureModel;
         }
 
+
+        /// <summary>
+        /// Converts a <see cref="FixtureModel"/> instance into a corresponding <see cref="FixtureDTO"/> instance.
+        /// </summary>
         public FixtureDTO ToDTO(FixtureModel fixtureModel)
         {
             FixtureDTO fixtureDto;

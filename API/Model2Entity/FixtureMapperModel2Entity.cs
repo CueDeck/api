@@ -13,11 +13,17 @@ namespace Model2Entity
     {
         public Dictionary<FixtureModel, FixtureEntity> mapper = new Dictionary<FixtureModel, FixtureEntity>();
 
+        /// <summary>
+        /// Clears all entries from the <c>mapper</c> dictionary.
+        /// </summary>
         public void ClenarMapper()
         {
             mapper.Clear();
         }
 
+        /// <summary>
+        /// Converts a <see cref="FixtureEntity"/> instance into a corresponding <see cref="FixtureModel"/> instance.
+        /// </summary>
         public FixtureModel ToModel(FixtureEntity fixtureEntity)
         {
             FixtureModel fixtureModel;
@@ -50,6 +56,9 @@ namespace Model2Entity
             return fixtureModel;
         }
 
+        /// <summary>
+        /// Converts a <see cref="FixtureModel"/> instance into a corresponding <see cref="FixtureEntity"/> instance.
+        /// </summary>
         public FixtureEntity ToEntity(FixtureModel fixtureModel)
         {
             FixtureEntity fixtureEntity;
