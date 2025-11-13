@@ -5,8 +5,3 @@ using var context = new StubbedContext();
 context.Database.EnsureCreated();
 
 Console.WriteLine("Database ready!");
-
-
-context.DeleteSequence(3);
-
-context.GetAllSequences();
