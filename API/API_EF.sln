@@ -25,6 +25,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Model2Entity", "Model2Entit
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TestModel2Entity", "TestModel2Entity\TestModel2Entity.csproj", "{4E012959-948B-468D-877E-F250E14C6D87}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Dto2Model", "Dto2Model\Dto2Model.csproj", "{E359C203-4A28-43AA-9AD4-DD805C25DEB8}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -75,6 +77,10 @@ Global
 		{4E012959-948B-468D-877E-F250E14C6D87}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{4E012959-948B-468D-877E-F250E14C6D87}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{4E012959-948B-468D-877E-F250E14C6D87}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E359C203-4A28-43AA-9AD4-DD805C25DEB8}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E359C203-4A28-43AA-9AD4-DD805C25DEB8}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E359C203-4A28-43AA-9AD4-DD805C25DEB8}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E359C203-4A28-43AA-9AD4-DD805C25DEB8}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
