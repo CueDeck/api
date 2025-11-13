@@ -1,10 +1,49 @@
-using NSwag;
 using Asp.Versioning;
+using DTO;
+using Microsoft.AspNetCore.Identity;
+using NSwag;
 using NSwag.AspNetCore;
+using NSwag.Generation.Processors.Security;
+using RegieMaster_API;
+using RegieMaster_API.Model;
+using Shared;
+using StubbedDtoLib;
+using Microsoft.EntityFrameworkCore;
+
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
+
+// Add Identity Services to the Dependency Injection container
+builder.Services.AddAuthorization();
+
+// Activate Identity APIs
+builder.Services
+    .AddIdentityApiEndpoints<User>(options =>
+    {
+        options.SignIn.RequireConfirmedEmail = true;
+        options.User.RequireUniqueEmail = true;
+        //options.Password.RequiredLength = 8;
+        options.Password.RequireDigit = true;
+        options.Password.RequireUppercase = true;
+        options.Password.RequireLowercase = true;
+        options.Password.RequireNonAlphanumeric = true;
+        options.Lockout.MaxFailedAccessAttempts = 5;
+        options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
+    })
+    .AddRoles<IdentityRole>()
+    .AddEntityFrameworkStores<ApplicationDbContext>();
+
+builder.Services.AddDbContext<ApplicationDbContext>(
+    options => options.UseInMemoryDatabase("AppDb"));
+
+
+// Injection du service stub
+// Singleton car les donnes sont fixes (pas une vraie BDD)
+builder.Services.AddSingleton<IService<FixtureDTO>, StubbedFixtureService>();
+builder.Services.AddSingleton<IService<SceneDTO>, StubbedSceneService>();
+builder.Services.AddSingleton<IService<SequenceDTO>, StubbedSequenceService>();
 
 builder.Services.AddControllers();
 
@@ -29,7 +68,7 @@ builder.Services.AddOpenApiDocument(options =>
         document.Info = new NSwag.OpenApiInfo
         {
             Version = "v1",
-            Title = "My API Title",
+            Title = "Regie Master API",
             Description = "My API Description",
             TermsOfService = "https://terms.of.service.fr/",
             Contact = new NSwag.OpenApiContact
@@ -45,15 +84,33 @@ builder.Services.AddOpenApiDocument(options =>
         };
         document.Servers.Add(new OpenApiServer() { Url = $"https://my-api-servers.fr/" });
     };
+
+    options.AddSecurity("JWT", Enumerable.Empty<string>(), new NSwag.OpenApiSecurityScheme
+    {
+        Type = OpenApiSecuritySchemeType.ApiKey,
+        Name = "Authorization",
+        In = OpenApiSecurityApiKeyLocation.Header,
+        Description = "IDK."
+    });
+    options.OperationProcessors.Add(
+        new AspNetCoreOperationSecurityScopeProcessor("JWT"));
 });
 
 
+builder.Services.AddOpenApi();
 
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-
-//builder.Services.AddScoped<IService, StubbedDto>();
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("RequireAdministratorRole",
+         policy => policy.RequireRole("ADMIN"));
+});
 
 var app = builder.Build();
+
+app.MapGroup("authentication")
+    .MapIdentityApi<User>()
+    .WithTags("Auth");
+
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
@@ -76,6 +133,3 @@ app.MapControllers();
 
 
 app.Run();
-
-
-//faire enum pour le tri
