@@ -26,5 +26,7 @@ namespace Entities
         public ICollection<ConfigEntity> Configs { get; set; } = new List<ConfigEntity>();
 
         public ICollection<SceneSequenceEntity> Contenirs { get; set; } = new List<SceneSequenceEntity>();
+
+        public ICollection<UserEntity> Users { get; set; } = new List<UserEntity>();
     }
 }

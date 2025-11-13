@@ -8,9 +8,12 @@ namespace Entities
 {
     public class SequenceEntity
     {
-        public int Id { get; set; }
+        public long Id { get; set; }
+
         public string Name { get; set; }
+
         public DateTime DateCreation { get; set; }
+
         public DateTime DateLastModif { get; set; }
 
         public override string ToString()
@@ -19,6 +22,8 @@ namespace Entities
         }
 
         public ICollection<SceneSequenceEntity> Contenirs { get; set; } = new List<SceneSequenceEntity>();
+
+        public ICollection<UserEntity> Users { get; set; } = new List<UserEntity>();
     }
 
 }
