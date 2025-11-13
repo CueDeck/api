@@ -8,6 +8,14 @@ namespace ContextLib
     {
         public DbSet<SequenceEntity> SequencesSet { get; set; }
 
+        public DbSet<UserEntity> UsersSet { get; set; }
+
+        public DbSet<SceneEntity> SceneSet { get; set; }
+
+        public DbSet<ChannelEntity> ChannelSet { get; set; }
+
+        public DbSet<FixtureEntity> FixtureSet { get; set; } 
+
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
             optionsBuilder.UseSqlite("Data Source=lol.db");
@@ -20,6 +28,7 @@ namespace ContextLib
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             // Initialisation de la relation Many-to-Many entre SceneEntity et ChannelEntity par ConfigEntity en faisant une reltion One-to-Many pour les deux entités
+            // Obligation de passer par config pour avoir les channels
             modelBuilder.Entity<SceneEntity>()
                         .HasMany<ChannelEntity>()
                         .WithMany()
@@ -46,6 +55,24 @@ namespace ContextLib
             modelBuilder.Entity<SceneSequenceEntity>()
                         .HasOne(i => i.Sequence)
                         .WithMany(cs => cs.Contenirs);
+
+            // Initialisation de la relation Many-to-Many entre UserEntity et SceneEntity
+            modelBuilder.Entity<UserEntity>()
+                        .HasMany(s => s.Scenes)
+                        .WithMany(us => us.Users)
+                        .UsingEntity<UserSceneEntity>();
+
+            // Initialisation de la relation Many-to-Many entre UserEntity et FixtureEntity
+            modelBuilder.Entity<UserEntity>()
+                        .HasMany(f => f.Fixtures)
+                        .WithMany(us => us.Users)
+                        .UsingEntity<UserFixtureEntity>();
+
+            // Initialisation de la relation Many-to-Many entre UserEntity et SequenceEntity
+            modelBuilder.Entity<UserEntity>()
+                        .HasMany(s => s.Sequences)
+                        .WithMany(us => us.Users)
+                        .UsingEntity<UserSequenceEntity>();
         }
 
     }
