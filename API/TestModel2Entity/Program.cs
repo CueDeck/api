@@ -2,7 +2,7 @@
 using Model;
 using Model2Entity;
 
-ChannelEntity channelEntity = new ChannelEntity
+ChannelEntity channelEntity1 = new ChannelEntity
 {
     IdFixture = 1,
     NumChannel = 101,
@@ -10,28 +10,54 @@ ChannelEntity channelEntity = new ChannelEntity
     Technical = true
 };
 
-ChannelMapperModel2Entity mapper = new ChannelMapperModel2Entity();
+ChannelEntity channelEntity2 = new ChannelEntity
+{
+    IdFixture = 2,
+    NumChannel = 102,
+    Type = Entities.ChannelType.Green,
+    Technical = true
+};
 
-ChannelModel channelModel = mapper.ToModel(channelEntity);
+FixtureEntity fixtureEntity = new FixtureEntity
+{
+    Id = 1,
+    Name = "Fixture1",
+    Model = "ModelX",
+    Brand = "BrandY",
+    AddressDep = 10,
+    Channels = new List<ChannelEntity> { channelEntity1, channelEntity2 }
+};
 
-Console.WriteLine("Channel Model:");
-Console.WriteLine($"Id: {channelModel.IdFixture}");
-Console.WriteLine($"numCanal: {channelModel.numCanal}");
-Console.WriteLine($"Type: {channelModel.Type}");
-Console.WriteLine($"IsTechnical: {channelModel.IsTechnical}");
+FixtureMapperModel2Entity fixtureMapper = new FixtureMapperModel2Entity();
 
-channelModel.numCanal = 202;
+FixtureModel fixtureModel = fixtureMapper.ToModel(fixtureEntity);
 
-ChannelEntity convertedEntity = mapper.ToEntity(channelModel);
-Console.WriteLine("\nConverted Channel Entity:");
-Console.WriteLine($"IdFixture: {convertedEntity.IdFixture}");
-Console.WriteLine($"NumChannel: {convertedEntity.NumChannel}");
-Console.WriteLine($"Type: {convertedEntity.Type}");
-Console.WriteLine($"Technical: {convertedEntity.Technical}");
+Console.WriteLine($"Fixture Model: Id={fixtureModel.Id}, Name={fixtureModel.Name}, Model={fixtureModel.Model}, Brand={fixtureModel.Brand}, AddressDep={fixtureModel.AddressDep}");
+Console.WriteLine($"Canaux: {fixtureModel.Canals.Count}");
+foreach (var canal in fixtureModel.Canals)
+{
+    Console.WriteLine($"  Canal: NumChannel={canal.NumCanal}, Type={canal.Type}, Technical={canal.IsTechnical}");
+}
+
+ChannelModel canalModel1 = new ChannelModel
+{
+    IdFixture = 3,
+    NumCanal = 201,
+    Type = Model.ChannelType.Blue,
+    IsTechnical = false
+};
+
+fixtureModel.Canals.Add(canalModel1);
 
 
-Console.WriteLine("\n base Channel Entity:");
-Console.WriteLine($"IdFixture: {channelEntity.IdFixture}");
-Console.WriteLine($"NumChannel: {channelEntity.NumChannel}");
-Console.WriteLine($"Type: {channelEntity.Type}");
-Console.WriteLine($"Technical: {channelEntity.Technical}");
+
+
+
+FixtureEntity fixtureEntity2 = fixtureMapper.ToEntity(fixtureModel);
+
+Console.WriteLine($"Fixture Model: Id={fixtureEntity2.Id}, Name={fixtureEntity2.Name}, Model={fixtureEntity2.Model}, Brand={fixtureEntity2.Brand}, AddressDep={fixtureEntity2.AddressDep}");
+Console.WriteLine($"Canaux: {fixtureEntity2.Channels.Count}");
+foreach (var canal in fixtureEntity2.Channels)
+{
+    Console.WriteLine($"  Canal: NumChannel={canal.NumChannel}, Type={canal.Type}, Technical={canal.Technical}");
+}

@@ -21,7 +21,8 @@ namespace Model2Entity
             {
                 channelModel = existingMapping.Key;
                 channelModel.IdFixture = channelEntity.IdFixture;
-                channelModel.numCanal = channelEntity.NumChannel;
+                channelModel.NumCanal = channelEntity.NumChannel;
+                channelModel.Value = channelEntity.Value;
                 channelModel.Type = Enum.Parse<Model.ChannelType>(channelEntity.Type.ToString());
                 channelModel.IsTechnical = channelEntity.Technical;
             }
@@ -30,7 +31,8 @@ namespace Model2Entity
                 channelModel = new ChannelModel
                 {
                     IdFixture = channelEntity.IdFixture,
-                    numCanal = channelEntity.NumChannel,
+                    NumCanal = channelEntity.NumChannel,
+                    Value = channelEntity.Value,
                     Type = Enum.Parse<Model.ChannelType>(channelEntity.Type.ToString()),
                     IsTechnical = channelEntity.Technical
                 };
@@ -48,7 +50,8 @@ namespace Model2Entity
             {
                 channelEntity = existingMapping.Value;
                 channelEntity.IdFixture = channelModel.IdFixture;
-                channelEntity.NumChannel = channelModel.numCanal;
+                channelEntity.NumChannel = channelModel.NumCanal;
+                channelEntity.Value = channelModel.Value;
                 channelEntity.Type = Enum.Parse<Entities.ChannelType>(channelModel.Type.ToString());
                 channelEntity.Technical = channelModel.IsTechnical;
                 
@@ -58,7 +61,8 @@ namespace Model2Entity
                 channelEntity = new ChannelEntity
                 {
                     IdFixture = channelModel.IdFixture,
-                    NumChannel = channelModel.numCanal,
+                    NumChannel = channelModel.NumCanal,
+                    Value = channelModel.Value,
                     Type = Enum.Parse<Entities.ChannelType>(channelModel.Type.ToString()),
                     Technical = channelModel.IsTechnical
                 };

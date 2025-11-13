@@ -1,28 +1,30 @@
-﻿using Model;
+﻿using DTO;
+using Model;
 
 namespace Dto2Model
 {
     class FixtureMapperDto2Model
     {
-        public Dictionary<FixtureModel, FixtureDto> mapper = new Dictionary<FixtureModel, FixtureDto>();
+        public Dictionary<FixtureModel, FixtureDTO> mapper = new Dictionary<FixtureModel, FixtureDTO>();
 
         public void ClenarMapper()
         {
             mapper.Clear();
         }
 
-        public FixtureModel ToModel(FixtureDto fixtureEntity)
+        public FixtureModel ToModel(FixtureDTO fixtureDto)
         {
             FixtureModel fixtureModel;
             var existingMapping = mapper.FirstOrDefault(kvp => kvp.Value == fixtureDto);
-            if (!existingMapping.Equals(default(KeyValuePair<FixtureModel, FixtureDto>)))
+            if (!existingMapping.Equals(default(KeyValuePair<FixtureModel, FixtureDTO>)))
             {
                 fixtureModel = existingMapping.Key;
                 fixtureModel.Id = fixtureDto.Id;
                 fixtureModel.Name = fixtureDto.Name;
-                fixtureModel.Model = fixtureDto.Model;
-                fixtureModel.Brand = fixtureDto.Brand;
-                fixtureModel.AddressDep = fixtureDto.AddressDep;
+                fixtureModel.Model = fixtureDto.Reference;
+                fixtureModel.Brand = fixtureDto.Manufacturer;
+                fixtureModel.AddressDep = fixtureDto.StartingAddress;
+                fixtureModel.Canals = fixtureDto.Channels.Select(c => new ChannelMapperDTO2Model().ToModel(c)).ToList();
             }
             else
             {
@@ -30,9 +32,10 @@ namespace Dto2Model
                 {
                     Id = fixtureDto.Id,
                     Name = fixtureDto.Name,
-                    Model = fixtureDto.Model,
-                    Brand = fixtureDto.Brand,
-                    AddressDep = fixtureDto.AddressDep
+                    Model = fixtureDto.Reference,
+                    Brand = fixtureDto.Manufacturer,
+                    AddressDep = fixtureDto.StartingAddress,
+                    Canals = fixtureDto.Channels.Select(c => new ChannelMapperDTO2Model().ToModel(c)).ToList()
                 };
                 mapper.Add(fixtureModel, fixtureDto);
             }
@@ -40,28 +43,29 @@ namespace Dto2Model
             return fixtureModel;
         }
 
-        public FixtureDto ToEntity(FixtureModel fixtureModel)
+        public FixtureDTO ToDTO(FixtureModel fixtureModel)
         {
-            FixtureDto fixtureEntity;
+            FixtureDTO fixtureDto;
             var existingMapping = mapper.FirstOrDefault(kvp => kvp.Key == fixtureModel);
-            if (!existingMapping.Equals(default(KeyValuePair<FixtureModel, FixtureDto>)))
+            if (!existingMapping.Equals(default(KeyValuePair<FixtureModel, FixtureDTO>)))
             {
                 fixtureDto = existingMapping.Value;
                 fixtureDto.Id = fixtureModel.Id;
                 fixtureDto.Name = fixtureModel.Name;
-                fixtureDto.Model = fixtureModel.Model;
-                fixtureDto.Brand = fixtureModel.Brand;
-                fixtureDto.AddressDep = fixtureModel.AddressDep;
+                fixtureDto.Reference = fixtureModel.Model;
+                fixtureDto.Manufacturer = fixtureModel.Brand;
+                fixtureDto.StartingAddress = fixtureModel.AddressDep;
+                fixtureDto.Channels = new System.Collections.ObjectModel.Collection<ChannelDTO>(fixtureModel.Canals.Select(c => new ChannelMapperDTO2Model().ToDTO(c)).ToList());
             }
             else
             {
-                fixtureDto = new FixtureDto
+                fixtureDto = new FixtureDTO
                 {
                     Id = fixtureModel.Id,
                     Name = fixtureModel.Name,
-                    Model = fixtureModel.Model,
-                    Brand = fixtureModel.Brand,
-                    AddressDep = fixtureModel.AddressDep
+                    Reference = fixtureModel.Model,
+                    Manufacturer = fixtureModel.Brand,
+                    StartingAddress = fixtureModel.AddressDep
                 };
                 mapper.Add(fixtureModel, fixtureDto);
 

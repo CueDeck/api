@@ -19,6 +19,9 @@ namespace Entities
         /// <summary>
         /// 
         /// </summary>
+        
+        public int Value { get; set; }
+
         public ChannelType Type { get; set; }
         /// <summary>
         /// 
