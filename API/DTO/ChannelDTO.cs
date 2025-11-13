@@ -1,7 +1,11 @@
-﻿using System.Text;
+﻿using Microsoft.EntityFrameworkCore;
+using System.ComponentModel.DataAnnotations.Schema;
+using System.Text;
 
 namespace DTO
 {
+    [Keyless]
+    [NotMapped]
     public class ChannelDTO : IEquatable<ChannelDTO>
     {
         /// <summary>

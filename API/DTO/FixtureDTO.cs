@@ -55,5 +55,10 @@ namespace DTO
             Reference = reference;
             StartingAddress = startingAddress;
         }
+
+        public FixtureDTO(int id, string? name, string manufacturer, string reference, int startingAddress, Collection<ChannelDTO> channels) : this(id, name, manufacturer, reference, startingAddress)
+        {
+            Channels = channels;
+        }
     }
 }
