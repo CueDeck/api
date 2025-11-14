@@ -9,8 +9,8 @@ namespace Shared
     public interface IService<T>
     {
         public Task<IEnumerable<T>> GetAsync(int index, int count, string criteria);
-        public Task<T> Insert(T t);
-        public Task<T> Update(int id, T t);
+        public Task<T?> Insert(T t);
+        public Task<T?> Update(int id, T t);
         public Task<bool> Delete(int id);
     }
 }

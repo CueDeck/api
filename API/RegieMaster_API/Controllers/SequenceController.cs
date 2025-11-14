@@ -18,7 +18,7 @@ namespace RegieMaster_API.Controllers
             _service = service;
             _logger = logger;
         }
-
+        /*
         [Route("GET/sequence")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -29,6 +29,6 @@ namespace RegieMaster_API.Controllers
         {
             var result = await _service.GetAsync();
             return Ok(result);
-        }
+        }*/
     }
 }

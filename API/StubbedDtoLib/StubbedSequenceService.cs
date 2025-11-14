@@ -17,9 +17,29 @@ namespace StubbedDtoLib
             ];
         }
 
+        public Task<bool> Delete(int id)
+        {
+            throw new NotImplementedException();
+        }
+
         public Task<IEnumerable<SequenceDTO>> GetAsync()
         {
             return Task.FromResult(_sequences);
+        }
+
+        public Task<IEnumerable<SequenceDTO>> GetAsync(int index, int count, string criteria)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task<SequenceDTO?> Insert(SequenceDTO t)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task<SequenceDTO?> Update(int id, SequenceDTO t)
+        {
+            throw new NotImplementedException();
         }
     }
 }

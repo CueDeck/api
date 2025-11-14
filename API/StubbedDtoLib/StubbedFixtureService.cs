@@ -25,7 +25,7 @@ namespace StubbedDtoLib
 
         }
 
-        public IEnumerable<FixtureDTO> CriteriaToOrderBy(IEnumerable<FixtureDTO> fixtures, string criteria)
+        private IEnumerable<FixtureDTO> CriteriaToOrderBy(IEnumerable<FixtureDTO> fixtures, string criteria)
         {
             switch (criteria)
             {
@@ -53,12 +53,30 @@ namespace StubbedDtoLib
 
         private int _lastId = 3;
 
-        public Task<FixtureDTO> Insert(FixtureDTO fixture)
+        public Task<FixtureDTO?> Insert(FixtureDTO fixture)
         {
-            if (fixture.Id != 0) return Task.FromResult<FixtureDTO>(null);
+            if (fixture.Id != 0) return Task.FromResult<FixtureDTO?>(null);
             fixture.Id = ++_lastId;
             _fixtures.Add(fixture);
-            return Task.FromResult(fixture);
+            return Task.FromResult<FixtureDTO?>(fixture);
+        }
+
+        public Task<FixtureDTO?> Update(int id, FixtureDTO t)
+        {
+            var fixtureToUpdate = _fixtures.SingleOrDefault(f => f.Id == id);
+            if (fixtureToUpdate == null) return Task.FromResult<FixtureDTO?>(null);
+            fixtureToUpdate.Name = t.Name;
+            fixtureToUpdate.Manufacturer = t.Manufacturer;
+            fixtureToUpdate.Reference = t.Reference;
+            fixtureToUpdate.StartingAddress = t.StartingAddress;
+            fixtureToUpdate.Channels = t.Channels;
+            return Task.FromResult<FixtureDTO?>(fixtureToUpdate);
+        }
+
+        public Task<bool> Delete(int id)
+        {
+            var fixtureToDelete = _fixtures.SingleOrDefault(f => f.Id == id);
+            return Task.FromResult(fixtureToDelete != null && _fixtures.Remove(fixtureToDelete));
         }
     }
 }
