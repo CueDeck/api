@@ -6,7 +6,7 @@ namespace StubbedDtoLib
 {
     public class StubbedSequenceService : IService<SequenceDTO>
     {
-        private IEnumerable<SequenceDTO> _sequences;
+        private List<SequenceDTO> _sequences;
         public StubbedSequenceService()
         {
             _sequences =
@@ -17,29 +17,59 @@ namespace StubbedDtoLib
             ];
         }
 
-        public Task<bool> Delete(int id)
+        private IEnumerable<SequenceDTO> CriteriaToOrderBy(IEnumerable<SequenceDTO> sequences, string criteria)
         {
-            throw new NotImplementedException();
+            switch (criteria)
+            {
+                case "ById":
+                    return sequences.OrderBy(item => item.Id);
+                case "ByName":
+                    return sequences.OrderBy(item => item.Name);
+                case "ByLastModifiedDate":
+                    return sequences.OrderBy(item => item.LastModifiedDate);
+                default:
+                    return sequences.OrderBy(item => item.Id);
+            }
         }
 
-        public Task<IEnumerable<SequenceDTO>> GetAsync()
+        public Task<bool> Delete(int id)
         {
-            return Task.FromResult(_sequences);
+            var sequenceToDelete = _sequences.SingleOrDefault(s => s.Id == id);
+            return Task.FromResult(sequenceToDelete != null && _sequences.Remove(sequenceToDelete!));
         }
 
         public Task<IEnumerable<SequenceDTO>> GetAsync(int index, int count, string criteria)
         {
-            throw new NotImplementedException();
+            var orderingItem = CriteriaToOrderBy(_sequences, criteria);
+            var paginateResult = new PagingResult<SequenceDTO>
+            {
+                TotalCount = _sequences.Count(),
+                CountPerPage = count,
+                PageIndex = index,
+                Items = orderingItem.Skip(index * count).Take(count).ToList()
+            };
+            return Task.FromResult(paginateResult.Items);
         }
 
-        public Task<SequenceDTO?> Insert(SequenceDTO t)
+        private int _lastId = 3;
+
+        public Task<SequenceDTO?> Insert(SequenceDTO sequence)
         {
-            throw new NotImplementedException();
+            if (sequence.Id != 0) return Task.FromResult<SequenceDTO?>(null);
+            sequence.Id = ++_lastId;
+            _sequences.Add(sequence);
+            return Task.FromResult<SequenceDTO?>(sequence);
+
         }
 
-        public Task<SequenceDTO?> Update(int id, SequenceDTO t)
+        public Task<SequenceDTO?> Update(int id, SequenceDTO sequence)
         {
-            throw new NotImplementedException();
+            var existingSequence = _sequences.FirstOrDefault(s => s.Id == id);
+            if (existingSequence == null) return Task.FromResult<SequenceDTO?>(null);
+            existingSequence.Name = sequence.Name;
+            existingSequence.LastModifiedDate = sequence.LastModifiedDate;
+            existingSequence.Scenes = sequence.Scenes;
+            return Task.FromResult<SequenceDTO?>(existingSequence);
         }
     }
 }
