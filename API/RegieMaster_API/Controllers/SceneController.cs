@@ -18,17 +18,56 @@ namespace RegieMaster_API.Controllers
             _service = service;
             _logger = logger;
         }
-
+        
         [Route("GET/scene")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> GetAsync()
+        public async Task<IActionResult> GetScene([FromQuery] int index = 0, [FromQuery] int count = 10, [FromQuery] string crtiteria = "ById")
         {
-            var result = await _service.GetAsync();
+            var result = await _service.GetAsync(index, count, crtiteria);
             return Ok(result);
+        }
+
+        [Route("POST/scene")]
+        [ProducesResponseType(StatusCodes.Status201Created)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        public async Task<IActionResult> PostScene([FromBody] SceneDTO scene)
+        {
+            var result = await _service.Insert(scene);
+            if (result == null)
+            {
+                return BadRequest("Scene ID must be 0 for new scenes.");
+            }
+            return Created(nameof(PostScene), result);
+        }
+
+        [Route("PUT/scene")]
+        [ProducesResponseType(StatusCodes.Status201Created)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> PutScene([FromQuery] int id, [FromBody] SceneDTO scene)
+        {
+            var result = await _service.Update(id, scene);
+            if (result == null)
+            {
+                return NotFound("Scene not found.");
+            }
+            return Created(nameof(PutScene), result);
+        }
+
+        [Route("DELETE/scene")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> DeleteScene([FromQuery] int id)
+        {
+            var result = await _service.Delete(id);
+            if (!result)
+            {
+                return NotFound("Scene not found.");
+            }
+            return Ok();
         }
     }
 }
