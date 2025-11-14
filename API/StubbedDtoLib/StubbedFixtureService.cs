@@ -61,15 +61,15 @@ namespace StubbedDtoLib
             return Task.FromResult<FixtureDTO?>(fixture);
         }
 
-        public Task<FixtureDTO?> Update(int id, FixtureDTO t)
+        public Task<FixtureDTO?> Update(int id, FixtureDTO fixture)
         {
             var fixtureToUpdate = _fixtures.SingleOrDefault(f => f.Id == id);
             if (fixtureToUpdate == null) return Task.FromResult<FixtureDTO?>(null);
-            fixtureToUpdate.Name = t.Name;
-            fixtureToUpdate.Manufacturer = t.Manufacturer;
-            fixtureToUpdate.Reference = t.Reference;
-            fixtureToUpdate.StartingAddress = t.StartingAddress;
-            fixtureToUpdate.Channels = t.Channels;
+            fixtureToUpdate.Name = fixture.Name;
+            fixtureToUpdate.Manufacturer = fixture.Manufacturer;
+            fixtureToUpdate.Reference = fixture.Reference;
+            fixtureToUpdate.StartingAddress = fixture.StartingAddress;
+            fixtureToUpdate.Channels = fixture.Channels;
             return Task.FromResult<FixtureDTO?>(fixtureToUpdate);
         }
 

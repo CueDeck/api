@@ -5,7 +5,7 @@ namespace StubbedDtoLib
 {
     public class StubbedSceneService : IService<SceneDTO>
     {
-        private IEnumerable<SceneDTO> _scenes;
+        private List<SceneDTO> _scenes;
 
         public StubbedSceneService()
         {
@@ -17,29 +17,61 @@ namespace StubbedDtoLib
             ];
         }
 
-        public Task<bool> Delete(int id)
+        private IEnumerable<SceneDTO> CriteriaToOrderBy(IEnumerable<SceneDTO> scenes, string criteria)
         {
-            throw new NotImplementedException();
+            switch (criteria)
+            {
+                case "ById":
+                    return scenes.OrderBy(item => item.Id);
+                case "ByName":
+                    return scenes.OrderBy(item => item.Name);
+                case "ByDate":
+                    return scenes.OrderBy(item => item.Date);
+                default:
+                    return scenes.OrderBy(item => item.Id);
+            }
         }
 
-        public Task<IEnumerable<SceneDTO>> GetAsync()
+        public Task<bool> Delete(int id)
         {
-            return Task.FromResult(_scenes);
+            var sceneToDelete = _scenes.SingleOrDefault(s => s.Id == id);
+            return Task.FromResult(sceneToDelete != null && _scenes.Remove(sceneToDelete));
         }
 
         public Task<IEnumerable<SceneDTO>> GetAsync(int index, int count, string criteria)
         {
-            throw new NotImplementedException();
+            var orderingItem = CriteriaToOrderBy(_scenes, criteria);
+            var paginateResult = new PagingResult<SceneDTO>
+            {
+                TotalCount = _scenes.Count(),
+                CountPerPage = count,
+                PageIndex = index,
+                Items = orderingItem.Skip(index * count).Take(count).ToList()
+            };
+            return Task.FromResult(paginateResult.Items);
         }
 
-        public Task<SceneDTO?> Insert(SceneDTO t)
+        private int _lastId = 3;
+
+        public Task<SceneDTO?> Insert(SceneDTO scene)
         {
-            throw new NotImplementedException();
+            if (scene.Id != 0) return Task.FromResult<SceneDTO?>(null);
+            scene.Id = ++_lastId;
+            _scenes.Add(scene);
+            return Task.FromResult<SceneDTO?>(scene);
         }
 
-        public Task<SceneDTO?> Update(int id, SceneDTO t)
+        public Task<SceneDTO?> Update(int id, SceneDTO scene)
         {
-            throw new NotImplementedException();
+            var existingScene = _scenes.SingleOrDefault(s => s.Id == id);
+            if (existingScene == null) return Task.FromResult<SceneDTO?>(null);
+            existingScene.Name = scene.Name;
+            existingScene.Fadeout = scene.Fadeout;
+            existingScene.Fadein = scene.Fadein;
+            existingScene.Intensity = scene.Intensity;
+            existingScene.Date = scene.Date;
+            existingScene.Configuration = scene.Configuration;
+            return Task.FromResult<SceneDTO?>(existingScene);
         }
     }
 }
