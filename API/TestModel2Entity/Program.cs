@@ -5,17 +5,17 @@ using Model2Entity;
 ChannelEntity channelEntity1 = new ChannelEntity
 {
     IdFixture = 1,
-    NumChannel = 101,
+    NumCanal = 101,
     Type = Entities.ChannelType.RED,
-    Technical = true
+    IsTechnical = true
 };
 
 ChannelEntity channelEntity2 = new ChannelEntity
 {
     IdFixture = 2,
-    NumChannel = 102,
+    NumCanal = 102,
     Type = Entities.ChannelType.GREEN,
-    Technical = true
+    IsTechnical = true
 };
 
 FixtureEntity fixtureEntity = new FixtureEntity
@@ -36,7 +36,7 @@ Console.WriteLine($"Fixture Model: Id={fixtureModel.Id}, Name={fixtureModel.Name
 Console.WriteLine($"Canaux: {fixtureModel.Canals.Count}");
 foreach (var canal in fixtureModel.Canals)
 {
-    Console.WriteLine($"  Canal: NumChannel={canal.NumCanal}, Type={canal.Type}, Technical={canal.IsTechnical}");
+    Console.WriteLine($"  Canal: NumCanal={canal.NumCanal}, Type={canal.Type}, IsTechnical={canal.IsTechnical}");
 }
 
 ChannelModel canalModel1 = new ChannelModel
@@ -59,5 +59,5 @@ Console.WriteLine($"Fixture Model: Id={fixtureEntity2.Id}, Name={fixtureEntity2.
 Console.WriteLine($"Canaux: {fixtureEntity2.Channels.Count}");
 foreach (var canal in fixtureEntity2.Channels)
 {
-    Console.WriteLine($"  Canal: NumChannel={canal.NumChannel}, Type={canal.Type}, Technical={canal.Technical}");
+    Console.WriteLine($"  Canal: NumCanal={canal.NumCanal}, Type={canal.Type}, IsTechnical={canal.IsTechnical}");
 }
