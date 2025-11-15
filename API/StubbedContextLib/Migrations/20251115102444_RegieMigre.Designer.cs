@@ -11,7 +11,7 @@ using StubbedContextLib;
 namespace StubbedContextLib.Migrations
 {
     [DbContext(typeof(StubbedContext))]
-    [Migration("20251115101045_RegieMigre")]
+    [Migration("20251115102444_RegieMigre")]
     partial class RegieMigre
     {
         /// <inheritdoc />
@@ -310,6 +310,20 @@ namespace StubbedContextLib.Migrations
                     b.HasIndex("SequenceId");
 
                     b.ToTable("SceneSequenceEntity");
+
+                    b.HasData(
+                        new
+                        {
+                            SceneId = 10L,
+                            SequenceId = 1L,
+                            Position = 1
+                        },
+                        new
+                        {
+                            SceneId = 11L,
+                            SequenceId = 1L,
+                            Position = 2
+                        });
                 });
 
             modelBuilder.Entity("Entities.SequenceEntity", b =>

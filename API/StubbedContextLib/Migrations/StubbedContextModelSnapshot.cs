@@ -307,6 +307,20 @@ namespace StubbedContextLib.Migrations
                     b.HasIndex("SequenceId");
 
                     b.ToTable("SceneSequenceEntity");
+
+                    b.HasData(
+                        new
+                        {
+                            SceneId = 10L,
+                            SequenceId = 1L,
+                            Position = 1
+                        },
+                        new
+                        {
+                            SceneId = 11L,
+                            SequenceId = 1L,
+                            Position = 2
+                        });
                 });
 
             modelBuilder.Entity("Entities.SequenceEntity", b =>

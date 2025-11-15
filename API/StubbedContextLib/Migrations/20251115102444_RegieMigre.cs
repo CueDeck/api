@@ -278,6 +278,15 @@ namespace StubbedContextLib.Migrations
                 });
 
             migrationBuilder.InsertData(
+                table: "SceneSequenceEntity",
+                columns: new[] { "SceneId", "SequenceId", "Position" },
+                values: new object[,]
+                {
+                    { 10L, 1L, 1 },
+                    { 11L, 1L, 2 }
+                });
+
+            migrationBuilder.InsertData(
                 table: "ConfigEntity",
                 columns: new[] { "FixtureId", "NumChannel", "SceneId", "Value" },
                 values: new object[,]

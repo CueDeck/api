@@ -96,6 +96,21 @@ namespace StubbedContextLib
                 }
             );
 
+            modelBuilder.Entity<SceneSequenceEntity>().HasData(
+                new SceneSequenceEntity
+                {
+                    Position = 1,
+                    SequenceId = 1,
+                    SceneId = 10,
+                },
+                new SceneSequenceEntity
+                {
+                    Position = 2,
+                    SequenceId = 1,
+                    SceneId = 11,
+                }
+                );
+
             // --- 6. ConfigEntity Data (Dépend de SceneEntity et ChannelEntity) ---
             // ConfigEntity utilise SceneId et NumChannel comme clés. 
             // Puisque ChannelEntity n'a pas de propriété 'NumChannel' simple, mais une clé composite (IdFixture, NumChannel),
