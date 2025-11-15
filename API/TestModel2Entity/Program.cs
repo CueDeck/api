@@ -22,9 +22,9 @@ FixtureEntity fixtureEntity = new FixtureEntity
 {
     Id = 1,
     Name = "Fixture1",
-    Model = "ModelX",
-    Brand = "BrandY",
-    AddressDep = 10,
+    Reference = "ModelX",
+    Manufacturer = "BrandY",
+    StartingAddress = 10,
     Channels = new List<ChannelEntity> { channelEntity1, channelEntity2 }
 };
 
@@ -32,7 +32,7 @@ FixtureMapperModel2Entity fixtureMapper = new FixtureMapperModel2Entity();
 
 FixtureModel fixtureModel = fixtureMapper.ToModel(fixtureEntity);
 
-Console.WriteLine($"Fixture Model: Id={fixtureModel.Id}, Name={fixtureModel.Name}, Model={fixtureModel.Model}, Brand={fixtureModel.Brand}, AddressDep={fixtureModel.AddressDep}");
+Console.WriteLine($"Fixture Model: Id={fixtureModel.Id}, Name={fixtureModel.Name}, Model={fixtureModel.Reference}, Brand={fixtureModel.Manufacturer}, AddressDep={fixtureModel.StartingAddress}");
 Console.WriteLine($"Canaux: {fixtureModel.Canals.Count}");
 foreach (var canal in fixtureModel.Canals)
 {
@@ -55,7 +55,7 @@ fixtureModel.Canals.Add(canalModel1);
 
 FixtureEntity fixtureEntity2 = fixtureMapper.ToEntity(fixtureModel);
 
-Console.WriteLine($"Fixture Model: Id={fixtureEntity2.Id}, Name={fixtureEntity2.Name}, Model={fixtureEntity2.Model}, Brand={fixtureEntity2.Brand}, AddressDep={fixtureEntity2.AddressDep}");
+Console.WriteLine($"Fixture Model: Id={fixtureEntity2.Id}, Name={fixtureEntity2.Name}, Model={fixtureEntity2.Reference}, Brand={fixtureEntity2.Manufacturer}, AddressDep={fixtureEntity2.StartingAddress}");
 Console.WriteLine($"Canaux: {fixtureEntity2.Channels.Count}");
 foreach (var canal in fixtureEntity2.Channels)
 {

@@ -28,9 +28,9 @@ namespace Dto2Model
                 fixtureModel = existingMapping.Key;
                 fixtureModel.Id = fixtureDto.Id;
                 fixtureModel.Name = fixtureDto.Name;
-                fixtureModel.Model = fixtureDto.Reference;
-                fixtureModel.Brand = fixtureDto.Manufacturer;
-                fixtureModel.AddressDep = fixtureDto.StartingAddress;
+                fixtureModel.Reference = fixtureDto.Reference;
+                fixtureModel.Manufacturer = fixtureDto.Manufacturer;
+                fixtureModel.StartingAddress = fixtureDto.StartingAddress;
                 fixtureModel.Canals = fixtureDto.Channels.Select(c => new ChannelMapperDTO2Model().ToModel(c)).ToList();
             }
             else
@@ -39,9 +39,9 @@ namespace Dto2Model
                 {
                     Id = fixtureDto.Id,
                     Name = fixtureDto.Name,
-                    Model = fixtureDto.Reference,
-                    Brand = fixtureDto.Manufacturer,
-                    AddressDep = fixtureDto.StartingAddress,
+                    Reference = fixtureDto.Reference,
+                    Manufacturer = fixtureDto.Manufacturer,
+                    StartingAddress = fixtureDto.StartingAddress,
                     Canals = fixtureDto.Channels.Select(c => new ChannelMapperDTO2Model().ToModel(c)).ToList()
                 };
                 mapper.Add(fixtureModel, fixtureDto);
@@ -63,9 +63,9 @@ namespace Dto2Model
                 fixtureDto = existingMapping.Value;
                 fixtureDto.Id = fixtureModel.Id;
                 fixtureDto.Name = fixtureModel.Name;
-                fixtureDto.Reference = fixtureModel.Model;
-                fixtureDto.Manufacturer = fixtureModel.Brand;
-                fixtureDto.StartingAddress = fixtureModel.AddressDep;
+                fixtureDto.Reference = fixtureModel.Reference;
+                fixtureDto.Manufacturer = fixtureModel.Manufacturer;
+                fixtureDto.StartingAddress = fixtureModel.StartingAddress;
                 fixtureDto.Channels = new System.Collections.ObjectModel.Collection<ChannelDTO>(fixtureModel.Canals.Select(c => new ChannelMapperDTO2Model().ToDTO(c)).ToList());
             }
             else
@@ -74,9 +74,9 @@ namespace Dto2Model
                 {
                     Id = fixtureModel.Id,
                     Name = fixtureModel.Name,
-                    Reference = fixtureModel.Model,
-                    Manufacturer = fixtureModel.Brand,
-                    StartingAddress = fixtureModel.AddressDep
+                    Reference = fixtureModel.Reference,
+                    Manufacturer = fixtureModel.Manufacturer,
+                    StartingAddress = fixtureModel.StartingAddress
                 };
                 mapper.Add(fixtureModel, fixtureDto);
 

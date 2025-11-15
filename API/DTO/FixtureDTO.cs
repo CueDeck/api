@@ -7,7 +7,7 @@ namespace DTO
         /// <summary>
         /// Gets or sets the unique identifier for the entity.
         /// </summary>
-        public int Id { get; set; }
+        public long Id { get; set; }
 
         /// <summary>
         /// Gets or sets the name associated with the fixture.
