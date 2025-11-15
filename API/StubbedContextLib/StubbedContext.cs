@@ -19,9 +19,9 @@ namespace StubbedContextLib
 
             // --- Configuration des clés composites pour les relations Many-to-Many implicites ---
 
-            // 1. ChannelEntity : Clé primaire composite (IdFixture, NumChannel)
+            // 1. ChannelEntity : Clé primaire composite (IdFixture, NumCanal)
             modelBuilder.Entity<ChannelEntity>()
-                .HasKey(c => new { c.IdFixture, c.NumChannel });
+                .HasKey(c => new { c.IdFixture, c.NumCanal });
 
             // 2. ConfigEntity : Clé primaire composite (SceneId, ChannelId)
             // (Note : SceneId et ChannelId sont les clés FK de ConfigEntity)
@@ -57,13 +57,13 @@ namespace StubbedContextLib
             // --- 3. ChannelEntity Data (Dépend de FixtureEntity) ---
             modelBuilder.Entity<ChannelEntity>().HasData(
                 // Channels pour Fixture 101 (Moving Head)
-                new ChannelEntity { IdFixture = 101, NumChannel = 1, Type = ChannelType.RED, Technical = false },
-                new ChannelEntity { IdFixture = 101, NumChannel = 2, Type = ChannelType.GREEN, Technical = false },
-                new ChannelEntity { IdFixture = 101, NumChannel = 3, Type = ChannelType.BLUE, Technical = false },
+                new ChannelEntity { IdFixture = 101, NumCanal = 1, Type = ChannelType.RED, IsTechnical = false },
+                new ChannelEntity { IdFixture = 101, NumCanal = 2, Type = ChannelType.GREEN, IsTechnical = false },
+                new ChannelEntity { IdFixture = 101, NumCanal = 3, Type = ChannelType.BLUE, IsTechnical = false },
                 // Channels pour Fixture 102 (LED Wash)
-                new ChannelEntity { IdFixture = 102, NumChannel = 1, Type = ChannelType.RED, Technical = false },
-                new ChannelEntity { IdFixture = 102, NumChannel = 2, Type = ChannelType.GREEN, Technical = false },
-                new ChannelEntity { IdFixture = 102, NumChannel = 3, Type = ChannelType.BLUE, Technical = false }
+                new ChannelEntity { IdFixture = 102, NumCanal = 1, Type = ChannelType.RED, IsTechnical = false },
+                new ChannelEntity { IdFixture = 102, NumCanal = 2, Type = ChannelType.GREEN, IsTechnical = false },
+                new ChannelEntity { IdFixture = 102, NumCanal = 3, Type = ChannelType.BLUE, IsTechnical = false }
             );
 
             // --- 4. SequenceEntity Data ---
@@ -112,7 +112,7 @@ namespace StubbedContextLib
 
             // --- 6. ConfigEntity Data (Dépend de SceneEntity et ChannelEntity) ---
             // ConfigEntity utilise SceneId et ChannelId comme clés. 
-            // Puisque ChannelEntity n'a pas de propriété 'ChannelId' simple, mais une clé composite (IdFixture, NumChannel),
+            // Puisque ChannelEntity n'a pas de propriété 'ChannelId' simple, mais une clé composite (IdFixture, NumCanal),
             // il est probable que la propriété 'ChannelId' dans ConfigEntity soit en réalité une clé de substitution simple que vous avez omise,
             // ou qu'il y ait une erreur dans la structure de ConfigEntity.
             // POUR QUE ÇA FONCTIONNE AVEC LA STRUCTURE ACTUELLE :
