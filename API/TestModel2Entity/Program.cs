@@ -6,7 +6,7 @@ ChannelEntity channelEntity1 = new ChannelEntity
 {
     IdFixture = 1,
     NumChannel = 101,
-    Type = Entities.ChannelType.Red,
+    Type = Entities.ChannelType.RED,
     Technical = true
 };
 
@@ -14,7 +14,7 @@ ChannelEntity channelEntity2 = new ChannelEntity
 {
     IdFixture = 2,
     NumChannel = 102,
-    Type = Entities.ChannelType.Green,
+    Type = Entities.ChannelType.GREEN,
     Technical = true
 };
 
@@ -43,7 +43,7 @@ ChannelModel canalModel1 = new ChannelModel
 {
     IdFixture = 3,
     NumCanal = 201,
-    Type = Model.ChannelType.Blue,
+    Type = Model.ChannelType.BLUE,
     IsTechnical = false
 };
 
