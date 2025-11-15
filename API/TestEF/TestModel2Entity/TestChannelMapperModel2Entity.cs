@@ -13,7 +13,7 @@ namespace TestEF.TestModel2Entity
     {
 
         [Fact]
-        public void TestToModel()
+        public void TestToModelChannel()
         {
             var mapper = new ChannelMapperModel2Entity();
             var entity = new ChannelEntity
@@ -36,7 +36,7 @@ namespace TestEF.TestModel2Entity
         }
 
         [Fact]
-        public void TestToEntity()
+        public void TestToEntityChannel()
         {
             var mapper = new ChannelMapperModel2Entity();
             var model = new ChannelModel
@@ -57,5 +57,78 @@ namespace TestEF.TestModel2Entity
             Assert.Equal(Entities.ChannelType.RED, entity.Type);
             Assert.Equal(model.IsTechnical, entity.IsTechnical);
         }
+
+        [Fact]
+        public void TestToModelFixture()
+        {
+            var channelEntity = new ChannelEntity
+            {
+                IdFixture = 1,
+                NumCanal = 1,
+                Value = 255,
+                Type = Entities.ChannelType.RED,
+                IsTechnical = false
+            };
+
+            var fixtureEntity = new FixtureEntity
+            {
+                Id = 10,
+                Name = "TestFixture",
+                Reference = "REF-001",
+                Manufacturer = "TestManufacturer",
+                StartingAddress = 100,
+                Channels = new List<ChannelEntity> { channelEntity }
+            };
+
+            var mapper = new FixtureMapperModel2Entity();
+            var model = mapper.ToModel(fixtureEntity);
+
+            Assert.NotNull(model);
+            Assert.Equal(fixtureEntity.Id, model.Id);
+            Assert.Equal(fixtureEntity.Name, model.Name);
+            Assert.Equal(fixtureEntity.Reference, model.Reference);
+            Assert.Equal(fixtureEntity.Manufacturer, model.Manufacturer);
+            Assert.Equal(fixtureEntity.StartingAddress, model.StartingAddress);
+            Assert.NotNull(model.Canals);
+            Assert.Single(model.Canals);
+            Assert.Equal(channelEntity.NumCanal, model.Canals.First().NumCanal);
+        }
+
+        [Fact]
+        public void TestToEntityFixture()
+        {
+            var channelModel = new ChannelModel
+            {
+                IdFixture = 1,
+                NumCanal = 1,
+                Value = 255,
+                Type = Model.ChannelType.RED,
+                IsTechnical = false
+            };
+
+            var fixtureModel = new FixtureModel
+            {
+                Id = 10,
+                Name = "TestFixture",
+                Reference = "REF-001",
+                Manufacturer = "TestManufacturer",
+                StartingAddress = 100,
+                Canals = new List<ChannelModel> { channelModel }
+            };
+
+            var mapper = new FixtureMapperModel2Entity();
+            var entity = mapper.ToEntity(fixtureModel);
+
+            Assert.NotNull(entity);
+            Assert.Equal(fixtureModel.Id, entity.Id);
+            Assert.Equal(fixtureModel.Name, entity.Name);
+            Assert.Equal(fixtureModel.Reference, entity.Reference);
+            Assert.Equal(fixtureModel.Manufacturer, entity.Manufacturer);
+            Assert.Equal(fixtureModel.StartingAddress, entity.StartingAddress);
+            Assert.NotNull(entity.Channels);
+            Assert.Single(entity.Channels);
+            Assert.Equal(channelModel.NumCanal, entity.Channels.First().NumCanal);
+        }
+
     }
 }
