@@ -1,5 +1,6 @@
 ﻿using Asp.Versioning;
 using DTO;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Shared;
 
@@ -18,7 +19,8 @@ namespace RegieMaster_API.Controllers
             _service = service;
             _logger = logger;
         }
-        
+
+        [Authorize(Roles = "USER")]
         [Route("GET/sequence")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -31,9 +33,12 @@ namespace RegieMaster_API.Controllers
             return Ok(result);
         }
 
+        [Authorize(Roles = "USER")]
         [Route("POST/sequence")]
         [ProducesResponseType(StatusCodes.Status201Created)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> PostAsync([FromBody] SequenceDTO sequence)
         {
             var result = await _service.Insert(sequence);
@@ -44,9 +49,12 @@ namespace RegieMaster_API.Controllers
             return Created(nameof(PostAsync), result);
         }
 
+        [Authorize(Roles = "USER")]
         [Route("PUT/sequence")]
         [ProducesResponseType(StatusCodes.Status201Created)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> PutAsync([FromQuery] int id, [FromBody] SequenceDTO sequence)
         {
             var result = await _service.Update(id, sequence);
@@ -57,9 +65,12 @@ namespace RegieMaster_API.Controllers
             return Created(nameof(PutAsync), result);
         }
 
+        [Authorize(Roles = "USER")]
         [Route("DELETE/sequence")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> DeleteAsync([FromQuery] int id)
         {
             var success = await _service.Delete(id);
