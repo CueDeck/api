@@ -8,11 +8,11 @@ namespace Model
 {
     public class FixtureModel
     {
-        public int Id { get; set; }
+        public long Id { get; set; }
         public string Name { get; set; }
-        public string Model { get; set; }
-        public string Brand { get; set; }
-        public int AddressDep { get; set; }
-        public List<CanalModel> Canals { get; set; }
+        public string Reference { get; set; }
+        public string Manufacturer { get; set; }
+        public int StartingAddress { get; set; }
+        public List<ChannelModel> Canals { get; set; } = new List<ChannelModel>();
     }
 }
