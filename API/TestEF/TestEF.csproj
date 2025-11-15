@@ -16,7 +16,9 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Dto2Model\Dto2Model.csproj" />
-    <ProjectReference Include="..\DTO\DTO.csproj" />
+	<ProjectReference Include="..\DTO\DTO.csproj" />
+    <ProjectReference Include="..\Entities\Entities.csproj" />
+    <ProjectReference Include="..\Model2Entity\Model2Entity.csproj" />
     <ProjectReference Include="..\Model\Model.csproj" />
   </ItemGroup>
 

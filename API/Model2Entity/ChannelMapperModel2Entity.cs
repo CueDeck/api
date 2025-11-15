@@ -27,20 +27,20 @@ namespace Model2Entity
             {
                 channelModel = existingMapping.Key;
                 channelModel.IdFixture = channelEntity.IdFixture;
-                channelModel.NumCanal = channelEntity.NumChannel;
+                channelModel.NumCanal = channelEntity.NumCanal;
                 channelModel.Value = channelEntity.Value;
                 channelModel.Type = Enum.Parse<Model.ChannelType>(channelEntity.Type.ToString());
-                channelModel.IsTechnical = channelEntity.Technical;
+                channelModel.IsTechnical = channelEntity.IsTechnical;
             }
             else
             {
                 channelModel = new ChannelModel
                 {
                     IdFixture = channelEntity.IdFixture,
-                    NumCanal = channelEntity.NumChannel,
+                    NumCanal = channelEntity.NumCanal,
                     Value = channelEntity.Value,
                     Type = Enum.Parse<Model.ChannelType>(channelEntity.Type.ToString()),
-                    IsTechnical = channelEntity.Technical
+                    IsTechnical = channelEntity.IsTechnical
                 };
                 mapper.Add(channelModel, channelEntity);
             }
@@ -59,10 +59,10 @@ namespace Model2Entity
             {
                 channelEntity = existingMapping.Value;
                 channelEntity.IdFixture = channelModel.IdFixture;
-                channelEntity.NumChannel = channelModel.NumCanal;
+                channelEntity.NumCanal = channelModel.NumCanal;
                 channelEntity.Value = channelModel.Value;
                 channelEntity.Type = Enum.Parse<Entities.ChannelType>(channelModel.Type.ToString());
-                channelEntity.Technical = channelModel.IsTechnical;
+                channelEntity.IsTechnical = channelModel.IsTechnical;
                 
             }
             else
@@ -70,10 +70,10 @@ namespace Model2Entity
                 channelEntity = new ChannelEntity
                 {
                     IdFixture = channelModel.IdFixture,
-                    NumChannel = channelModel.NumCanal,
+                    NumCanal = channelModel.NumCanal,
                     Value = channelModel.Value,
                     Type = Enum.Parse<Entities.ChannelType>(channelModel.Type.ToString()),
-                    Technical = channelModel.IsTechnical
+                    IsTechnical = channelModel.IsTechnical
                 };
                 mapper.Add(channelModel, channelEntity);
                 
