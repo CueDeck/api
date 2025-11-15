@@ -8,8 +8,8 @@ namespace Entities
 {
     public enum ChannelType
     {
-        Red,
-        Green,
-        Blue
+        RED,
+        GREEN,
+        BLUE
     }
 }

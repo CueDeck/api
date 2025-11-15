@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace Dto2Model
 {
-    class ChannelMapperDTO2Model
+    public class ChannelMapperDTO2Model
     {
         public Dictionary<ChannelModel, ChannelDTO> mapper = new Dictionary<ChannelModel, ChannelDTO>();
 

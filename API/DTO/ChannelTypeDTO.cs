@@ -3,7 +3,7 @@
     public enum ChannelTypeDTO
     {
         RED,
-        BLUE,
-        GREEN
+        GREEN,
+        BLUE
     }
 }

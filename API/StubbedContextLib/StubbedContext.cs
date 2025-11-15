@@ -44,13 +44,13 @@ namespace StubbedContextLib
             // --- 3. ChannelEntity Data (Dépend de FixtureEntity) ---
             modelBuilder.Entity<ChannelEntity>().HasData(
                 // Channels pour Fixture 101 (Moving Head)
-                new ChannelEntity { FixtureId = 101, NumChannel = 1, Type = ChannelType.Red, Technical = false },
-                new ChannelEntity { FixtureId = 101, NumChannel = 2, Type = ChannelType.Green, Technical = false },
-                new ChannelEntity { FixtureId = 101, NumChannel = 3, Type = ChannelType.Blue, Technical = false },
+                 new ChannelEntity { FixtureId = 101, NumCanal = 1, Type = ChannelType.RED, IsTechnical = false },
+                new ChannelEntity { FixtureId = 101, NumCanal = 2, Type = ChannelType.GREEN, IsTechnical = false },
+                new ChannelEntity { FixtureId = 101, NumCanal = 3, Type = ChannelType.BLUE, IsTechnical = false },
                 // Channels pour Fixture 102 (LED Wash)
-                new ChannelEntity { FixtureId = 102, NumChannel = 1, Type = ChannelType.Red, Technical = false },
-                new ChannelEntity { FixtureId = 102, NumChannel = 2, Type = ChannelType.Green, Technical = false },
-                new ChannelEntity { FixtureId = 102, NumChannel = 3, Type = ChannelType.Blue, Technical = false }
+                new ChannelEntity { FixtureId = 102, NumCanal = 1, Type = ChannelType.RED, IsTechnical = false },
+                new ChannelEntity { FixtureId = 102, NumCanal = 2, Type = ChannelType.GREEN, IsTechnical = false },
+                new ChannelEntity { FixtureId = 102, NumCanal = 3, Type = ChannelType.BLUE, IsTechnical = false }
             );
 
             // --- 4. SequenceEntity Data ---
@@ -112,10 +112,9 @@ namespace StubbedContextLib
                 );
 
             // --- 6. ConfigEntity Data (Dépend de SceneEntity et ChannelEntity) ---
-            // ConfigEntity utilise SceneId et NumChannel comme clés. 
+			// ConfigEntity utilise SceneId et NumChannel comme clés. 
             // Puisque ChannelEntity n'a pas de propriété 'NumChannel' simple, mais une clé composite (IdFixture, NumChannel),
-            // il est probable que la propriété 'NumChannel' dans ConfigEntity soit en réalité une clé de substitution simple que vous avez omise,
-            // ou qu'il y ait une erreur dans la structure de ConfigEntity.
+            // il est probable que la propriété 'NumChannel' dans ConfigEntity soit en réalité une clé de substitution simple que vous avez omise,            // ou qu'il y ait une erreur dans la structure de ConfigEntity.
             // POUR QUE ÇA FONCTIONNE AVEC LA STRUCTURE ACTUELLE :
             // Je vais faire l'hypothèse que 'NumChannel' dans ConfigEntity est la Foreign Key vers la propriété 'Id' (long) de la table ChannelEntity, 
             // ce qui signifie que ChannelEntity *devrait* avoir une clé simple 'Id' en plus de sa clé composite naturelle. 

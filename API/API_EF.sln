@@ -23,7 +23,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Model", "Model\Model.csproj
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Model2Entity", "Model2Entity\Model2Entity.csproj", "{8DB70317-108F-4147-8D54-0E72DFCEEA7F}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TestModel2Entity", "TestModel2Entity\TestModel2Entity.csproj", "{4E012959-948B-468D-877E-F250E14C6D87}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TestFonctionnelModel2Entity", "TestModel2Entity\TestFonctionnelModel2Entity.csproj", "{4E012959-948B-468D-877E-F250E14C6D87}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Dto2Model", "Dto2Model\Dto2Model.csproj", "{E359C203-4A28-43AA-9AD4-DD805C25DEB8}"
 EndProject

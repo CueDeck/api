@@ -85,7 +85,7 @@ namespace ContextLib
                         .HasForeignKey(c => c.FixtureId);
 
             modelBuilder.Entity<ChannelEntity>()
-                        .HasKey(c => new { c.FixtureId, c.NumChannel });
+                        .HasKey(c => new { c.FixtureId, c.NumCanal });
 
         }
 

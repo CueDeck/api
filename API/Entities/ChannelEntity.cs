@@ -15,7 +15,7 @@ namespace Entities
         /// <summary>
         /// 
         /// </summary>
-        public int NumChannel { get; set; }
+        public int NumCanal { get; set; }
         /// <summary>
         /// 
         /// </summary>
@@ -26,7 +26,7 @@ namespace Entities
         /// <summary>
         /// 
         /// </summary>
-        public bool Technical { get; set; }
+        public bool IsTechnical { get; set; }
 
         /// <summary>
         /// Navigation Property to Fixture : Many to One
