@@ -12,7 +12,9 @@ namespace Entities
 
         public long SceneId { get; set; }
 
-        public long ChannelId { get; set; }
+        public int NumChannel { get; set; }
+
+        public long FixtureId { get; set; }
 
         public SceneEntity Scene { get; set; } = null!;
 

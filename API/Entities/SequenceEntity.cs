@@ -12,9 +12,9 @@ namespace Entities
 
         public string Name { get; set; }
 
-        public DateTime DateCreation { get; set; }
+        public DateOnly DateCreation { get; set; }
 
-        public DateTime DateLastModif { get; set; }
+        public DateOnly DateLastModif { get; set; }
 
         public override string ToString()
         {

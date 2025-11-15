@@ -9,24 +9,11 @@ namespace StubbedContextLib
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
             base.OnConfiguring(optionsBuilder);
-
-            optionsBuilder.UseSqlite($"Data Source=LeNomDe.MaBase.db");
         }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
-
-            // --- Configuration des clés composites pour les relations Many-to-Many implicites ---
-
-            // 1. ChannelEntity : Clé primaire composite (IdFixture, NumChannel)
-            modelBuilder.Entity<ChannelEntity>()
-                .HasKey(c => new { c.IdFixture, c.NumChannel });
-
-            // 2. ConfigEntity : Clé primaire composite (SceneId, ChannelId)
-            // (Note : SceneId et ChannelId sont les clés FK de ConfigEntity)
-            modelBuilder.Entity<ConfigEntity>()
-                .HasKey(c => new { c.SceneId, c.ChannelId });
 
             // --- 1. UserEntity Data ---
             modelBuilder.Entity<UserEntity>().HasData(
@@ -57,32 +44,31 @@ namespace StubbedContextLib
             // --- 3. ChannelEntity Data (Dépend de FixtureEntity) ---
             modelBuilder.Entity<ChannelEntity>().HasData(
                 // Channels pour Fixture 101 (Moving Head)
-                new ChannelEntity { IdFixture = 101, NumChannel = 1, Type = ChannelType.Red, Technical = false },
-                new ChannelEntity { IdFixture = 101, NumChannel = 2, Type = ChannelType.Green, Technical = false },
-                new ChannelEntity { IdFixture = 101, NumChannel = 3, Type = ChannelType.Blue, Technical = false },
+                new ChannelEntity { FixtureId = 101, NumChannel = 1, Type = ChannelType.Red, Technical = false },
+                new ChannelEntity { FixtureId = 101, NumChannel = 2, Type = ChannelType.Green, Technical = false },
+                new ChannelEntity { FixtureId = 101, NumChannel = 3, Type = ChannelType.Blue, Technical = false },
                 // Channels pour Fixture 102 (LED Wash)
-                new ChannelEntity { IdFixture = 102, NumChannel = 1, Type = ChannelType.Red, Technical = false },
-                new ChannelEntity { IdFixture = 102, NumChannel = 2, Type = ChannelType.Green, Technical = false },
-                new ChannelEntity { IdFixture = 102, NumChannel = 3, Type = ChannelType.Blue, Technical = false }
+                new ChannelEntity { FixtureId = 102, NumChannel = 1, Type = ChannelType.Red, Technical = false },
+                new ChannelEntity { FixtureId = 102, NumChannel = 2, Type = ChannelType.Green, Technical = false },
+                new ChannelEntity { FixtureId = 102, NumChannel = 3, Type = ChannelType.Blue, Technical = false }
             );
 
             // --- 4. SequenceEntity Data ---
             // On conserve les données existantes et on met à jour les dates.
-            var now = DateTime.Now;
             modelBuilder.Entity<SequenceEntity>().HasData(
                 new SequenceEntity
                 {
                     Id = 1,
                     Name = "Sequence Intro Spectacle",
-                    DateCreation = now.AddDays(-10),
-                    DateLastModif = now.AddDays(-1)
+                    DateCreation = new(2025, 01, 21),
+                    DateLastModif = new(2025, 01, 21)
                 },
                 new SequenceEntity
                 {
                     Id = 2,
                     Name = "Sequence Final Noir",
-                    DateCreation = now.AddDays(-5),
-                    DateLastModif = now
+                    DateCreation = new(2025, 01, 21),
+                    DateLastModif = new(2025, 01, 21)
                 }
             );
 
@@ -96,7 +82,7 @@ namespace StubbedContextLib
                     FadeIN = 1000,
                     FadeOUT = 500,
                     Intensity = 255, // Intensité globale maximale
-                    Date = now.AddHours(-2)
+                    Date = new(2025, 01, 21)
                 },
                 new SceneEntity
                 {
@@ -106,39 +92,53 @@ namespace StubbedContextLib
                     FadeIN = 500,
                     FadeOUT = 500,
                     Intensity = 150, // Intensité globale modérée
-                    Date = now.AddHours(-1)
+                    Date = new(2025, 01, 21)
                 }
             );
 
             // --- 6. ConfigEntity Data (Dépend de SceneEntity et ChannelEntity) ---
-            // ConfigEntity utilise SceneId et ChannelId comme clés. 
-            // Puisque ChannelEntity n'a pas de propriété 'ChannelId' simple, mais une clé composite (IdFixture, NumChannel),
-            // il est probable que la propriété 'ChannelId' dans ConfigEntity soit en réalité une clé de substitution simple que vous avez omise,
+            // ConfigEntity utilise SceneId et NumChannel comme clés. 
+            // Puisque ChannelEntity n'a pas de propriété 'NumChannel' simple, mais une clé composite (IdFixture, NumChannel),
+            // il est probable que la propriété 'NumChannel' dans ConfigEntity soit en réalité une clé de substitution simple que vous avez omise,
             // ou qu'il y ait une erreur dans la structure de ConfigEntity.
             // POUR QUE ÇA FONCTIONNE AVEC LA STRUCTURE ACTUELLE :
-            // Je vais faire l'hypothèse que 'ChannelId' dans ConfigEntity est la Foreign Key vers la propriété 'Id' (long) de la table ChannelEntity, 
+            // Je vais faire l'hypothèse que 'NumChannel' dans ConfigEntity est la Foreign Key vers la propriété 'Id' (long) de la table ChannelEntity, 
             // ce qui signifie que ChannelEntity *devrait* avoir une clé simple 'Id' en plus de sa clé composite naturelle. 
-            // Étant donné qu'il n'y a pas de 'Id' dans ChannelEntity, je vais **temporairement forcer ChannelId à correspondre à la FixtureId**
-            // pour illustrer le concept de données, en attendant votre clarification sur la véritable clé 'ChannelId'.
+            // Étant donné qu'il n'y a pas de 'Id' dans ChannelEntity, je vais **temporairement forcer NumChannel à correspondre à la FixtureId**
+            // pour illustrer le concept de données, en attendant votre clarification sur la véritable clé 'NumChannel'.
 
             // --- SCENE 10 (Lumière MAX) ---
             modelBuilder.Entity<ConfigEntity>().HasData(
-                // Fixture 101, Channel 1 (Intensity) -> MAX
-                new ConfigEntity { SceneId = 10, ChannelId = 1, Value = 255 },
-                // Fixture 101, Channel 2 (Color) -> Blanc (valeur 0)
-                new ConfigEntity { SceneId = 10, ChannelId = 2, Value = 0 },
-                // Fixture 102, Channel 1 (Intensity) -> MAX
-                new ConfigEntity { SceneId = 11, ChannelId = 4, Value = 255 }
+                // Fixture 101, Channel 1 (Red) -> MAX (255)
+                new ConfigEntity { SceneId = 10, FixtureId = 101, NumChannel = 1, Value = 255 },
+                // Fixture 101, Channel 2 (Green) -> MAX (255)
+                new ConfigEntity { SceneId = 10, FixtureId = 101, NumChannel = 2, Value = 255 },
+                // Fixture 101, Channel 3 (Blue) -> MAX (255)
+                new ConfigEntity { SceneId = 10, FixtureId = 101, NumChannel = 3, Value = 255 },
+
+                // Fixture 102, Channel 1 (Red) -> MAX (255)
+                new ConfigEntity { SceneId = 10, FixtureId = 102, NumChannel = 1, Value = 255 },
+                // Fixture 102, Channel 2 (Green) -> MAX (255)
+                new ConfigEntity { SceneId = 10, FixtureId = 102, NumChannel = 2, Value = 255 },
+                // Fixture 102, Channel 3 (Blue) -> MAX (255)
+                new ConfigEntity { SceneId = 10, FixtureId = 102, NumChannel = 3, Value = 255 }
             );
 
             // --- SCENE 11 (Ambiance Bleu) ---
             modelBuilder.Entity<ConfigEntity>().HasData(
-                // Fixture 101, Channel 1 (Intensity) -> Modérée
-                new ConfigEntity { SceneId = 11, ChannelId = 1, Value = 150 },
-                // Fixture 101, Channel 2 (Color) -> Bleu (valeur 150 hypothétique)
-                new ConfigEntity { SceneId = 11, ChannelId = 2, Value = 150 },
-                // Fixture 102, Channel 1 (Intensity) -> Modérée
-                new ConfigEntity { SceneId = 11, ChannelId = 4, Value = 150 }
+                // Fixture 101, Channel 1 (Red) -> OFF (0)
+                new ConfigEntity { SceneId = 11, FixtureId = 101, NumChannel = 1, Value = 0 },
+                // Fixture 101, Channel 2 (Green) -> OFF (0)
+                new ConfigEntity { SceneId = 11, FixtureId = 101, NumChannel = 2, Value = 0 },
+                // Fixture 101, Channel 3 (Blue) -> Blue (MAX 255)
+                new ConfigEntity { SceneId = 11, FixtureId = 101, NumChannel = 3, Value = 255 },
+
+                // Fixture 102, Channel 1 (Red) -> OFF (0)
+                new ConfigEntity { SceneId = 11, FixtureId = 102, NumChannel = 1, Value = 0 },
+                // Fixture 102, Channel 2 (Green) -> OFF (0)
+                new ConfigEntity { SceneId = 11, FixtureId = 102, NumChannel = 2, Value = 0 },
+                // Fixture 102, Channel 3 (Blue) -> Blue (MAX 255)
+                new ConfigEntity { SceneId = 11, FixtureId = 102, NumChannel = 3, Value = 255 }
             );
         }  
     }
