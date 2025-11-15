@@ -8,7 +8,7 @@ namespace Model
 {
     public class ChannelModel
     {
-        public int IdFixture { get; set; }
+        public long IdFixture { get; set; }
         public int NumCanal { get; set; }
         public int Value { get; set; }
         public ChannelType Type { get; set; }

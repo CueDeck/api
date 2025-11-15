@@ -4,7 +4,7 @@ using Model2Entity;
 
 ChannelEntity channelEntity1 = new ChannelEntity
 {
-    IdFixture = 1,
+    FixtureId = 1,
     NumCanal = 101,
     Type = Entities.ChannelType.RED,
     IsTechnical = true
@@ -12,7 +12,7 @@ ChannelEntity channelEntity1 = new ChannelEntity
 
 ChannelEntity channelEntity2 = new ChannelEntity
 {
-    IdFixture = 2,
+    FixtureId = 2,
     NumCanal = 102,
     Type = Entities.ChannelType.GREEN,
     IsTechnical = true

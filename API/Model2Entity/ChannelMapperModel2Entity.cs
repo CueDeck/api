@@ -26,7 +26,7 @@ namespace Model2Entity
             if (!existingMapping.Equals(default(KeyValuePair<ChannelModel, ChannelEntity>)))
             {
                 channelModel = existingMapping.Key;
-                channelModel.IdFixture = channelEntity.IdFixture;
+                channelModel.IdFixture = channelEntity.FixtureId;
                 channelModel.NumCanal = channelEntity.NumCanal;
                 channelModel.Value = channelEntity.Value;
                 channelModel.Type = Enum.Parse<Model.ChannelType>(channelEntity.Type.ToString());
@@ -36,7 +36,7 @@ namespace Model2Entity
             {
                 channelModel = new ChannelModel
                 {
-                    IdFixture = channelEntity.IdFixture,
+                    IdFixture = channelEntity.FixtureId,
                     NumCanal = channelEntity.NumCanal,
                     Value = channelEntity.Value,
                     Type = Enum.Parse<Model.ChannelType>(channelEntity.Type.ToString()),
@@ -58,7 +58,7 @@ namespace Model2Entity
             if (!existingMapping.Equals(default(KeyValuePair<ChannelModel, ChannelEntity>)))
             {
                 channelEntity = existingMapping.Value;
-                channelEntity.IdFixture = channelModel.IdFixture;
+                channelEntity.FixtureId = channelModel.IdFixture;
                 channelEntity.NumCanal = channelModel.NumCanal;
                 channelEntity.Value = channelModel.Value;
                 channelEntity.Type = Enum.Parse<Entities.ChannelType>(channelModel.Type.ToString());
@@ -69,7 +69,7 @@ namespace Model2Entity
             {
                 channelEntity = new ChannelEntity
                 {
-                    IdFixture = channelModel.IdFixture,
+                    FixtureId = channelModel.IdFixture,
                     NumCanal = channelModel.NumCanal,
                     Value = channelModel.Value,
                     Type = Enum.Parse<Entities.ChannelType>(channelModel.Type.ToString()),
