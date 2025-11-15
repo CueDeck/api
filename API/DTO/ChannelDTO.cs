@@ -21,7 +21,7 @@ namespace DTO
         /// <summary>
         /// Gets the identifier of the associated fixture.
         /// </summary>
-        public int FixtureId { get; private set; }
+        public long FixtureId { get; private set; }
 
         /// <summary>
         /// Gets or sets a value indicating whether the channel is technical.
@@ -41,7 +41,7 @@ namespace DTO
         /// <param name="fixtureId"></param>
         /// <param name="isTechnical"></param>
         /// <param name="type"></param>
-        public ChannelDTO(int numCanal, int value, int fixtureId, bool isTechnical, ChannelTypeDTO type)
+        public ChannelDTO(int numCanal, int value, long fixtureId, bool isTechnical, ChannelTypeDTO type)
         {
             NumCanal = numCanal;
             Value = value;

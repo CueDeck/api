@@ -1,6 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Entities;
-using Microsoft.Data.Sqlite;
 
 namespace ContextLib
 {
@@ -18,7 +17,7 @@ namespace ContextLib
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
-            optionsBuilder.UseSqlite("Data Source=lol.db");
+            optionsBuilder.UseSqlite("Data Source=RegieMaster.db");
 
             //var connection = new SqliteConnection("DataSource=:memory:");
             //connection.Open();
@@ -32,15 +31,21 @@ namespace ContextLib
             modelBuilder.Entity<SceneEntity>()
                         .HasMany<ChannelEntity>()
                         .WithMany()
-                        .UsingEntity<ConfigEntity>();
+                        .UsingEntity<ConfigEntity>(
+                            l => l.HasOne<ChannelEntity>().WithMany().HasForeignKey(ch => new { ch.FixtureId, ch.NumChannel}),
+                            r => r.HasOne<SceneEntity>().WithMany().HasForeignKey(sc => sc.SceneId)
+                );
 
             modelBuilder.Entity<ConfigEntity>()
                         .HasOne(i => i.Scene)
-                        .WithMany(cs => cs.Configs);
+                        .WithMany(cs => cs.Configs)
+                        .HasForeignKey(i => i.SceneId);
 
             modelBuilder.Entity<ConfigEntity>()
                         .HasOne(i => i.Channel)
-                        .WithMany(cc => cc.Configs);
+                        .WithMany(cs => cs.Configs)
+                        .HasForeignKey(i => new { i.FixtureId, i.NumChannel });
+
 
             // Initialisation de la relation Many-to-Many entre SceneEntity et SequenceEntity par SceneSequenceEntity en faisant une reltion One-to-Many pour les deux entités
             modelBuilder.Entity<SceneEntity>()
@@ -73,6 +78,15 @@ namespace ContextLib
                         .HasMany(s => s.Sequences)
                         .WithMany(us => us.Users)
                         .UsingEntity<UserSequenceEntity>();
+
+            modelBuilder.Entity<FixtureEntity>()
+                        .HasMany<ChannelEntity>(c => c.Channels)
+                        .WithOne(c => c.Fixture)
+                        .HasForeignKey(c => c.FixtureId);
+
+            modelBuilder.Entity<ChannelEntity>()
+                        .HasKey(c => new { c.FixtureId, c.NumCanal });
+
         }
 
     }

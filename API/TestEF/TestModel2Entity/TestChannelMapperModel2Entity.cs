@@ -18,7 +18,7 @@ namespace TestEF.TestModel2Entity
             var mapper = new ChannelMapperModel2Entity();
             var entity = new ChannelEntity
             {
-                IdFixture = 42,
+                FixtureId = 42,
                 NumCanal = 7,
                 Value = 128,
                 Type = Entities.ChannelType.RED,
@@ -28,7 +28,7 @@ namespace TestEF.TestModel2Entity
             var model = mapper.ToModel(entity);
 
             Assert.NotNull(model);
-            Assert.Equal(entity.IdFixture, model.IdFixture);
+            Assert.Equal(entity.FixtureId, model.IdFixture);
             Assert.Equal(entity.NumCanal, model.NumCanal);
             Assert.Equal(entity.Value, model.Value);
             Assert.Equal(Model.ChannelType.RED, model.Type); 
@@ -51,7 +51,7 @@ namespace TestEF.TestModel2Entity
             var entity = mapper.ToEntity(model);
 
             Assert.NotNull(entity);
-            Assert.Equal(model.IdFixture, entity.IdFixture);
+            Assert.Equal(model.IdFixture, entity.FixtureId);
             Assert.Equal(model.NumCanal, entity.NumCanal);
             Assert.Equal(model.Value, entity.Value);
             Assert.Equal(Entities.ChannelType.RED, entity.Type);

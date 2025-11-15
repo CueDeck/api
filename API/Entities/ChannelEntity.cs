@@ -11,7 +11,7 @@ namespace Entities
         /// <summary>
         /// Foreign Key to Fixture
         /// </summary>
-        public int IdFixture { get; set; }
+        public long FixtureId { get; set; }
         /// <summary>
         /// 
         /// </summary>
@@ -33,6 +33,6 @@ namespace Entities
         /// </summary>
         public FixtureEntity Fixture { get; set; } = null!;
 
-        public ICollection<ConfigEntity> Configs {  get; set; } = new List<ConfigEntity>();
+        public ICollection<ConfigEntity> Configs { get; set; } = new List<ConfigEntity>();
     }
 }
