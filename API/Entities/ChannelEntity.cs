@@ -32,5 +32,7 @@ namespace Entities
         /// Navigation Property to Fixture : Many to One
         /// </summary>
         public FixtureEntity Fixture { get; set; } = null!;
+
+        public ICollection<ConfigEntity> Configs {  get; set; } = new List<ConfigEntity>();
     }
 }
