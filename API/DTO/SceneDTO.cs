@@ -38,24 +38,5 @@ namespace DTO
         /// The configuration of fixtures in the scene.
         /// </summary>
         public Collection<FixtureDTO> Configuration { get; set; } = [];
-
-        /// <summary>
-        /// Constructor with parameters
-        /// </summary>
-        /// <param name="id"></param>
-        /// <param name="name"></param>
-        /// <param name="fadeout"></param>
-        /// <param name="fadein"></param>
-        /// <param name="intensity"></param>
-        /// <param name="date"></param>
-        public SceneDTO(int id, string name, int fadeout, int fadein, int intensity, DateOnly date)
-        {
-            Id = id;
-            Name = name;
-            Fadeout = fadeout;
-            Fadein = fadein;
-            Intensity = intensity;
-            Date = date;
-        }
     }
 }
