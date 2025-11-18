@@ -13,4 +13,4 @@ COPY --from=publish /API/publish .
 EXPOSE 80
 ENV ASPNETCORE_HTTP_PORTS=80
 ENV DOTNET_HOSTBUILDER__RELOADCONFIGONCHANGE=false
-ENTRYPOINT ["dotnet", "MyFavoriteThings.dll"]
+ENTRYPOINT ["dotnet", "RegieMaster_API.dll"]
