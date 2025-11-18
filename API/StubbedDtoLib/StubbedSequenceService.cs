@@ -32,12 +32,24 @@ namespace StubbedDtoLib
             }
         }
 
+        /// <summary>
+        /// Delete a sequence by id
+        /// </summary>
+        /// <param name="id"> The id of the sequence to delete </param>
+        /// <returns> A task that represents the asynchronous operation. The task result contains true if the sequence was deleted, false otherwise. </returns>
         public Task<bool> Delete(int id)
         {
             var sequenceToDelete = _sequences.SingleOrDefault(s => s.Id == id);
             return Task.FromResult(sequenceToDelete != null && _sequences.Remove(sequenceToDelete!));
         }
 
+        /// <summary>
+        /// Fetches a paginated list of SequenceDTO objects based on the provided index, count, and criteria.
+        /// </summary>
+        /// <param name="index"> The page index (0-based) </param>
+        /// <param name="count"> The number of items per page </param>
+        /// <param name="criteria"> The criteria to order the sequences by (e.g., "ById", "ByName", "ByDate") </param>
+        /// <returns> A task that represents the asynchronous operation. The task result contains an enumerable of SequenceDTO objects. </returns>
         public Task<IEnumerable<SequenceDTO>> GetAsync(int index, int count, string criteria)
         {
             var orderingItem = CriteriaToOrderBy(_sequences, criteria);
@@ -53,6 +65,11 @@ namespace StubbedDtoLib
 
         private int _lastId = 3;
 
+        /// <summary>
+        /// Inserts a new SequenceDTO into the collection.
+        /// </summary>
+        /// <param name="sequence"> The SequenceDTO object to insert. Its Id should be 0, as it will be assigned a new unique Id. </param>
+        /// <returns> A task that represents the asynchronous operation. The task result contains the inserted SequenceDTO with its new Id, or null if the insertion failed. </returns>
         public Task<SequenceDTO?> Insert(SequenceDTO sequence)
         {
             if (sequence.Id != 0) return Task.FromResult<SequenceDTO?>(null);
@@ -62,6 +79,12 @@ namespace StubbedDtoLib
 
         }
 
+        /// <summary>
+        /// Updates an existing SequenceDTO in the collection.
+        /// </summary>
+        /// <param name="id"> The id of the SequenceDTO to update. </param>
+        /// <param name="sequence"> The SequenceDTO object containing the updated data. </param>
+        /// <returns> A task that represents the asynchronous operation. The task result contains the updated SequenceDTO, or null if no SequenceDTO with the specified id was found. </returns>
         public Task<SequenceDTO?> Update(int id, SequenceDTO sequence)
         {
             var existingSequence = _sequences.FirstOrDefault(s => s.Id == id);
