@@ -15,7 +15,7 @@ namespace Entities
         /// <summary>
         /// 
         /// </summary>
-        public int NumCanal { get; set; }
+        public int NumChannel { get; set; }
         /// <summary>
         /// 
         /// </summary>

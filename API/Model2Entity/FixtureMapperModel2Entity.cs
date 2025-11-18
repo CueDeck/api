@@ -36,7 +36,7 @@ namespace Model2Entity
                 fixtureModel.Reference = fixtureEntity.Reference;
                 fixtureModel.Manufacturer = fixtureEntity.Manufacturer;
                 fixtureModel.StartingAddress = fixtureEntity.StartingAddress;
-                fixtureModel.Canals = fixtureEntity.Channels.Select(c => new ChannelMapperModel2Entity().ToModel(c)).ToList();
+                fixtureModel.Channels = fixtureEntity.Channels.Select(c => new ChannelMapperModel2Entity().ToModel(c)).ToList();
             }
             else
             {
@@ -47,7 +47,7 @@ namespace Model2Entity
                     Reference = fixtureEntity.Reference,
                     Manufacturer = fixtureEntity.Manufacturer,
                     StartingAddress = fixtureEntity.StartingAddress,
-                    Canals = fixtureEntity.Channels.Select(c => new ChannelMapperModel2Entity().ToModel(c)).ToList()
+                    Channels = fixtureEntity.Channels.Select(c => new ChannelMapperModel2Entity().ToModel(c)).ToList()
 
                 };
                 mapper.Add(fixtureModel, fixtureEntity);
@@ -71,7 +71,7 @@ namespace Model2Entity
                 fixtureEntity.Reference = fixtureModel.Reference;
                 fixtureEntity.Manufacturer = fixtureModel.Manufacturer;
                 fixtureEntity.StartingAddress = fixtureModel.StartingAddress;
-                fixtureEntity.Channels = fixtureModel.Canals.Select(c => new ChannelMapperModel2Entity().ToEntity(c)).ToList();
+                fixtureEntity.Channels = fixtureModel.Channels.Select(c => new ChannelMapperModel2Entity().ToEntity(c)).ToList();
             }
             else
             {
@@ -82,7 +82,7 @@ namespace Model2Entity
                     Reference = fixtureModel.Reference,
                     Manufacturer = fixtureModel.Manufacturer,
                     StartingAddress = fixtureModel.StartingAddress,
-                    Channels = fixtureModel.Canals.Select(c => new ChannelMapperModel2Entity().ToEntity(c)).ToList()
+                    Channels = fixtureModel.Channels.Select(c => new ChannelMapperModel2Entity().ToEntity(c)).ToList()
                 };
                 mapper.Add(fixtureModel, fixtureEntity);
 

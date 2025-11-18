@@ -13,6 +13,6 @@ namespace Model
         public string Reference { get; set; }
         public string Manufacturer { get; set; }
         public int StartingAddress { get; set; }
-        public ICollection<ChannelModel> Canals { get; set; } = new List<ChannelModel>();
+        public ICollection<ChannelModel> Channels { get; set; } = new List<ChannelModel>();
     }
 }

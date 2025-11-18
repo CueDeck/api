@@ -44,13 +44,13 @@ namespace StubbedContextLib
             // --- 3. ChannelEntity Data (Dépend de FixtureEntity) ---
             modelBuilder.Entity<ChannelEntity>().HasData(
                 // Channels pour Fixture 101 (Moving Head)
-                 new ChannelEntity { FixtureId = 101, NumCanal = 1, Type = ChannelType.RED, IsTechnical = false },
-                new ChannelEntity { FixtureId = 101, NumCanal = 2, Type = ChannelType.GREEN, IsTechnical = false },
-                new ChannelEntity { FixtureId = 101, NumCanal = 3, Type = ChannelType.BLUE, IsTechnical = false },
+                 new ChannelEntity { FixtureId = 101, NumChannel = 1, Type = ChannelType.RED, IsTechnical = false },
+                new ChannelEntity { FixtureId = 101, NumChannel = 2, Type = ChannelType.GREEN, IsTechnical = false },
+                new ChannelEntity { FixtureId = 101, NumChannel = 3, Type = ChannelType.BLUE, IsTechnical = false },
                 // Channels pour Fixture 102 (LED Wash)
-                new ChannelEntity { FixtureId = 102, NumCanal = 1, Type = ChannelType.RED, IsTechnical = false },
-                new ChannelEntity { FixtureId = 102, NumCanal = 2, Type = ChannelType.GREEN, IsTechnical = false },
-                new ChannelEntity { FixtureId = 102, NumCanal = 3, Type = ChannelType.BLUE, IsTechnical = false }
+                new ChannelEntity { FixtureId = 102, NumChannel = 1, Type = ChannelType.RED, IsTechnical = false },
+                new ChannelEntity { FixtureId = 102, NumChannel = 2, Type = ChannelType.GREEN, IsTechnical = false },
+                new ChannelEntity { FixtureId = 102, NumChannel = 3, Type = ChannelType.BLUE, IsTechnical = false }
             );
 
             // --- 4. SequenceEntity Data ---

@@ -31,7 +31,7 @@ namespace Dto2Model
             {
                 channelModel = existingMapping.Key;
                 channelModel.IdFixture = channelDTO.FixtureId;
-                channelModel.NumCanal = channelDTO.NumCanal;
+                channelModel.NumChannel = channelDTO.NumChannel;
                 channelModel.Value = channelDTO.Value;
                 channelModel.Type = Enum.Parse<Model.ChannelType>(channelDTO.Type.ToString());
                 channelModel.IsTechnical = channelDTO.IsTechnical;
@@ -41,7 +41,7 @@ namespace Dto2Model
                 channelModel = new ChannelModel
                 {
                     IdFixture = channelDTO.FixtureId,
-                    NumCanal = channelDTO.NumCanal,
+                    NumChannel = channelDTO.NumChannel,
                     Value = channelDTO.Value,
                     Type = Enum.Parse<Model.ChannelType>(channelDTO.Type.ToString()),
                     IsTechnical = channelDTO.IsTechnical
@@ -62,7 +62,7 @@ namespace Dto2Model
             if (!existingMapping.Equals(default(KeyValuePair<ChannelModel, ChannelDTO>)))
             {
                 channelDTO = existingMapping.Value;
-                channelDTO.NumCanal = channelModel.NumCanal;
+                channelDTO.NumChannel = channelModel.NumChannel;
                 channelDTO.Value = channelModel.Value;
                 channelDTO.Type = Enum.Parse<DTO.ChannelTypeDTO>(channelModel.Type.ToString());
                 channelDTO.IsTechnical = channelModel.IsTechnical;
@@ -70,7 +70,7 @@ namespace Dto2Model
             }
             else
             {
-                channelDTO = new ChannelDTO(channelModel.NumCanal, channelModel.Value, channelModel.IdFixture, channelModel.IsTechnical, Enum.Parse<DTO.ChannelTypeDTO>(channelModel.Type.ToString()));
+                channelDTO = new ChannelDTO(channelModel.NumChannel, channelModel.Value, channelModel.IdFixture, channelModel.IsTechnical, Enum.Parse<DTO.ChannelTypeDTO>(channelModel.Type.ToString()));
                 mapper.Add(channelModel, channelDTO);
 
             }

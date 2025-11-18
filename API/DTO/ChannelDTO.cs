@@ -11,7 +11,7 @@ namespace DTO
         /// <summary>
         /// Gets or sets the channel number.
         /// </summary>
-        public int NumCanal { get; set; }
+        public int NumChannel { get; set; }
 
         /// <summary>
         /// Gets or sets the value associated with the channel.
@@ -36,14 +36,14 @@ namespace DTO
         /// <summary>
         /// Constructor to initialize a ChannelDTO object.
         /// </summary>
-        /// <param name="numCanal"></param>
+        /// <param name="numChannel"></param>
         /// <param name="value"></param>
         /// <param name="fixtureId"></param>
         /// <param name="isTechnical"></param>
         /// <param name="type"></param>
-        public ChannelDTO(int numCanal, int value, long fixtureId, bool isTechnical, ChannelTypeDTO type)
+        public ChannelDTO(int numChannel, int value, long fixtureId, bool isTechnical, ChannelTypeDTO type)
         {
-            NumCanal = numCanal;
+            NumChannel = numChannel;
             Value = value;
             FixtureId = fixtureId;
             IsTechnical = isTechnical;
@@ -58,7 +58,7 @@ namespace DTO
         /// technical.</returns>
         public override string ToString()
         {
-            StringBuilder sb = new($"{NumCanal} : {Value} - {Type} ({IsTechnical})");
+            StringBuilder sb = new($"{NumChannel} : {Value} - {Type} ({IsTechnical})");
 
             return sb.ToString();
         }
@@ -70,7 +70,7 @@ namespace DTO
         /// <returns><see langword="true"/> if the specified <see cref="ChannelDTO"/> is equal to the current instance;
         /// otherwise, <see langword="false"/>.</returns>
         public bool Equals(ChannelDTO? other) => other is not null &&
-                   NumCanal == other.NumCanal &&
+                   NumChannel == other.NumChannel &&
                    Value == other.Value &&
                    FixtureId == other.FixtureId &&
                    IsTechnical == other.IsTechnical &&
@@ -93,10 +93,10 @@ namespace DTO
         /// <summary>
         /// Returns a hash code for the current object.
         /// </summary>
-        /// <remarks>The hash code is computed based on the values of the <see cref="NumCanal"/>, <see
+        /// <remarks>The hash code is computed based on the values of the <see cref="NumChannel"/>, <see
         /// cref="Value"/>, <see cref="FixtureId"/>, <see cref="IsTechnical"/>, and <see cref="Type"/> properties. This
         /// ensures that objects with the same property values produce the same hash code.</remarks>
         /// <returns>A 32-bit signed integer hash code that represents the current object.</returns>
-        public override int GetHashCode() => HashCode.Combine(NumCanal, Value, FixtureId, IsTechnical, Type);
+        public override int GetHashCode() => HashCode.Combine(NumChannel, Value, FixtureId, IsTechnical, Type);
     }
 }

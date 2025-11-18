@@ -22,7 +22,7 @@ namespace TestEF.TestDto2Model
             var channelModel = mapper.ToModel(channelDTO);
             // Assert
             Assert.Equal(channelDTO.FixtureId, channelModel.IdFixture);
-            Assert.Equal(channelDTO.NumCanal, channelModel.NumCanal);
+            Assert.Equal(channelDTO.NumChannel, channelModel.NumChannel);
             Assert.Equal(channelDTO.Value, channelModel.Value);
             Assert.Equal(ChannelType.GREEN, channelModel.Type);
             Assert.Equal(channelDTO.IsTechnical, channelModel.IsTechnical);

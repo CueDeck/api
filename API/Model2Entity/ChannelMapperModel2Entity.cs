@@ -27,7 +27,7 @@ namespace Model2Entity
             {
                 channelModel = existingMapping.Key;
                 channelModel.IdFixture = channelEntity.FixtureId;
-                channelModel.NumCanal = channelEntity.NumCanal;
+                channelModel.NumChannel = channelEntity.NumChannel;
                 channelModel.Value = channelEntity.Value;
                 channelModel.Type = Enum.Parse<Model.ChannelType>(channelEntity.Type.ToString());
                 channelModel.IsTechnical = channelEntity.IsTechnical;
@@ -37,7 +37,7 @@ namespace Model2Entity
                 channelModel = new ChannelModel
                 {
                     IdFixture = channelEntity.FixtureId,
-                    NumCanal = channelEntity.NumCanal,
+                    NumChannel = channelEntity.NumChannel,
                     Value = channelEntity.Value,
                     Type = Enum.Parse<Model.ChannelType>(channelEntity.Type.ToString()),
                     IsTechnical = channelEntity.IsTechnical
@@ -59,7 +59,7 @@ namespace Model2Entity
             {
                 channelEntity = existingMapping.Value;
                 channelEntity.FixtureId = channelModel.IdFixture;
-                channelEntity.NumCanal = channelModel.NumCanal;
+                channelEntity.NumChannel = channelModel.NumChannel;
                 channelEntity.Value = channelModel.Value;
                 channelEntity.Type = Enum.Parse<Entities.ChannelType>(channelModel.Type.ToString());
                 channelEntity.IsTechnical = channelModel.IsTechnical;
@@ -70,7 +70,7 @@ namespace Model2Entity
                 channelEntity = new ChannelEntity
                 {
                     FixtureId = channelModel.IdFixture,
-                    NumCanal = channelModel.NumCanal,
+                    NumChannel = channelModel.NumChannel,
                     Value = channelModel.Value,
                     Type = Enum.Parse<Entities.ChannelType>(channelModel.Type.ToString()),
                     IsTechnical = channelModel.IsTechnical
