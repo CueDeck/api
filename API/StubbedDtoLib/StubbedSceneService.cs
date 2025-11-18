@@ -11,9 +11,9 @@ namespace StubbedDtoLib
         {
             _scenes =
             [
-                new SceneDTO { Id = 1, Name = "Scene 1",},
-                new SceneDTO { Id = 2, Name = "Scene 2",},
-                new SceneDTO { Id = 3, Name = "Scene 3",}
+                new SceneDTO { Id = 1, Name = "Scene 1", Fadein = 0, Fadeout = 0, Intensity = 255, Date = new DateOnly(2525,11,18)},
+                new SceneDTO { Id = 2, Name = "Scene 2", Fadein = 0, Fadeout = 0, Intensity = 155, Date = new DateOnly(2525,10,12)},
+                new SceneDTO { Id = 3, Name = "Scene 3", Fadein = 10, Fadeout = 10, Intensity = 255, Date = new DateOnly(2525,11,18)}
             ];
         }
 
