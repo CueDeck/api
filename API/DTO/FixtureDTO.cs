@@ -35,11 +35,6 @@ namespace DTO
         public Collection<ChannelDTO> Channels { get; set; } = [];
 
         /// <summary>
-        /// Default constructor 
-        /// </summary>
-        public FixtureDTO() { }
-
-        /// <summary>
         /// Constructor with parameters
         /// </summary>
         /// <param name="id"></param>

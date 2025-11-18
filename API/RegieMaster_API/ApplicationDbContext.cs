@@ -33,13 +33,25 @@ namespace RegieMaster_API
             string ADMIN_PASSWORD = "Pw1234$";
             string ADMIN_NICKNAME = "WorldOverLord";
 
+            // Temp user
+            string USER_ID = Guid.NewGuid().ToString();
+            string USER_EMAIL = "user.test@gmail.com";
+            string USER_PASSEWORD = "Pw9874*";
+            string USER_NICKNAME = "UserTest";
+
+
             var alias = CreateUser(ADMIN_ID, ADMIN_EMAIL, ADMIN_PASSWORD, ADMIN_NICKNAME);
+            var userTemp = CreateUser(USER_ID, USER_EMAIL, USER_PASSEWORD, USER_NICKNAME);
 
             builder.Entity<UserDTO>().HasData(alias); // Add the user to the DB
+            builder.Entity<UserDTO>().HasData(userTemp);
 
             // Add the admin role
             builder.Entity<IdentityUserRole<string>>().HasData(
                 new IdentityUserRole<string> { RoleId = ROLE_ADMIN_ID, UserId = alias.Id }
+            );
+            builder.Entity<IdentityUserRole<string>>().HasData(
+                new IdentityUserRole<string> { RoleId = ROLE_USER_ID, UserId = userTemp.Id }
             );
         }
 

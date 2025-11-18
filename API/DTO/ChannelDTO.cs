@@ -51,15 +51,6 @@ namespace DTO
         }
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="ChannelDTO"/> class.
-        /// </summary>
-        /// <remarks>This constructor creates a default instance of the <see cref="ChannelDTO"/> class
-        /// with no properties initialized.</remarks>
-        public ChannelDTO()
-        {
-        }
-
-        /// <summary>
         /// Returns a string representation of the object, including the channel number, value, type, and technical
         /// status.
         /// </summary>
