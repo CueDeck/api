@@ -5,91 +5,16 @@ using Repository;
 
 namespace UnitOfWork
 {
-    public class UnitOfWork : IDisposable
+    public abstract class BaseUnitOfWork : IDisposable
     {
-        public RegieMasterContext Context { get; set; }
-        public Repository<FixtureEntity> FixtureRepository {
-            get
-            {
-                if (fixtureRepository == null)
-                {
-                    fixtureRepository = new Repository<FixtureEntity>(Context);
-                }
-                return fixtureRepository;
-            }
-        }
-        public Repository<ChannelEntity> ChannelRepository {
-            get
-            {
-                if (channelRepository == null)
-                {
-                    channelRepository = new Repository<ChannelEntity>(Context);
-                }
-                return channelRepository;
-            }
-        }
-        public Repository<SceneEntity> SceneRepository {
-            get
-            {
-                if (sceneRepository == null)
-                {
-                    sceneRepository = new Repository<SceneEntity>(Context);
-                }
-                return sceneRepository;
-            }
-        }
-        public Repository<SequenceEntity> SequenceRepository {
-            get 
-            {
-                if (sequenceRepository == null)
-                {
-                    sequenceRepository = new Repository<SequenceEntity>(Context);
-                }
-                return sequenceRepository;
-            }
-        }
-        public Repository<UserEntity> UserRepository {
-            get 
-            {
-                if (userRepository == null)
-                {
-                    userRepository = new Repository<UserEntity>(Context);
-                }
-                return userRepository;
-            }
-        }
-        public Repository<ConfigEntity> ConfigRepository {
-            get 
-            {
-                if (configRepository == null)
-                {
-                    configRepository = new Repository<ConfigEntity>(Context);
-                }
-                return configRepository;
-            }
-        }
-
-
-        private Repository<FixtureEntity>? fixtureRepository;
-        private Repository<ChannelEntity>? channelRepository;
-        private Repository<SceneEntity>? sceneRepository;
-        private Repository<SequenceEntity>? sequenceRepository;
-        private Repository<UserEntity>? userRepository;
-        private Repository<ConfigEntity>? configRepository;
-        private bool disposed = false;
-        public UnitOfWork(RegieMasterContext context)
+        protected BaseUnitOfWork(RegieMasterContext context)
         {
             Context = context;
             Context.Database.EnsureCreated();
         }
+        protected RegieMasterContext Context { get; set; }
 
-        public UnitOfWork()
-            : this(new RegieMasterContext())
-        {
-        }
-
-
-        
+        private bool disposed = false;
 
         protected virtual void Dispose(bool disposing)
         {
@@ -100,11 +25,53 @@ namespace UnitOfWork
             this.disposed = true;
         }
 
-
         public void Dispose()
         {
             Dispose(true);
             GC.SuppressFinalize(this);
+        }
+
+        public Repository<TEntity> Repository<TEntity>() where TEntity : class
+        {
+            return new Repository<TEntity>(Context);
+        }
+
+        public async virtual Task RejectChangesAsync()
+        {
+            foreach (var entry in Context.ChangeTracker.Entries()
+                .Where(e => e.State != EntityState.Unchanged))
+            {
+                switch (entry.State)
+                {
+                    case EntityState.Added:
+                        entry.State = EntityState.Detached;
+                        break;
+                    case EntityState.Modified:
+                    case EntityState.Deleted:
+                        await entry.ReloadAsync();
+                        break;
+                }
+            }
+        }
+
+        public virtual async Task<int> SaveChangesAsync()
+        {
+            int result = 0;
+            try
+            {
+                result = await Context.SaveChangesAsync();
+            }
+            catch
+            {
+                await RejectChangesAsync();
+                return -1;
+            }
+            foreach (var entity in Context.ChangeTracker.Entries()
+                .Where(e => e.State != EntityState.Detached))
+            {
+                entity.State = EntityState.Detached;
+            }
+            return result;
         }
     }
 }
