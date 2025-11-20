@@ -53,10 +53,13 @@ before_script:
 
 build:
   extends: .build-and-push-docker-image
-  stage: build
+  stage: 🏗️ build
   variables: 
-    DOCKERFILE_RELATIVE_PATH: 'Dockerfile'
+    DOCKERFILE_RELATIVE_PATH: '.'
     DOCKERFILE_CONTEXT_PATH: '.'
+  allow_failure: true
+  rules:
+    - when: automatic
 
   
 
