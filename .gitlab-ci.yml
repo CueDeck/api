@@ -59,7 +59,7 @@ build:
     DOCKERFILE_CONTEXT_PATH: '.'
   allow_failure: true
   rules:
-    - when: automatic
+    - when: on_success
 
   
 
