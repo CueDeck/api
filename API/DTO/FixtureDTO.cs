@@ -33,27 +33,5 @@ namespace DTO
         /// Gets or sets the collection of channels associated with the fixture.
         /// </summary>
         public Collection<ChannelDTO> Channels { get; set; } = [];
-
-        /// <summary>
-        /// Constructor with parameters
-        /// </summary>
-        /// <param name="id"></param>
-        /// <param name="name"></param>
-        /// <param name="manufacturer"></param>
-        /// <param name="reference"></param>
-        /// <param name="startingAddress"></param>
-        public FixtureDTO(int id, string? name, string manufacturer, string reference, int startingAddress)
-        {
-            Id = id;
-            Name = name;
-            Manufacturer = manufacturer;
-            Reference = reference;
-            StartingAddress = startingAddress;
-        }
-
-        public FixtureDTO(int id, string? name, string manufacturer, string reference, int startingAddress, Collection<ChannelDTO> channels) : this(id, name, manufacturer, reference, startingAddress)
-        {
-            Channels = channels;
-        }
     }
 }

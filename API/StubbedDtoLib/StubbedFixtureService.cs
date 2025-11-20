@@ -11,16 +11,40 @@ namespace StubbedDtoLib
         public StubbedFixtureService()
         {
 
-            _fixtures =
+            _fixtures = 
             [
-                new (1, "Fixture One", "Manufacturer A", "Ref001", 15, [
+                new FixtureDTO
+                {
+                    Id = 1,
+                    Name = "Fixture One",
+                    Manufacturer = "Manufacturer A",
+                    Reference = "Ref001",
+                    StartingAddress = 15,
+                    Channels = [ 
                     new ChannelDTO(1, 0, 1, false, ChannelTypeDTO.BLUE),
                     new ChannelDTO(2, 50, 2, false, ChannelTypeDTO.RED)
-                    ]),
-                new (2, "Fixture Two", "Manufacturer B", "Ref002", 200, []),
-                new (3, "Fixture Three", "Manufacturer C", "Ref003", 256, [
+                    ]
+                },
+                new FixtureDTO
+                {
+                    Id = 2,
+                    Name = "Fixture Two",
+                    Manufacturer = "Manufacturer B",
+                    Reference = "Ref002",
+                    StartingAddress = 200,
+                    Channels = []
+                },
+                new FixtureDTO
+                {
+                    Id = 3,
+                    Name = "Fixture Three",
+                    Manufacturer = "Manufacturer C",
+                    Reference = "Ref003",
+                    StartingAddress = 256,
+                    Channels = [
                     new ChannelDTO(1, 255, 1, false, ChannelTypeDTO.GREEN),
-                    ])
+                    ]
+                }
             ];
 
         }
