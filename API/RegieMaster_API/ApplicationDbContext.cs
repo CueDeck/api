@@ -5,8 +5,15 @@ using Microsoft.EntityFrameworkCore;
 
 namespace RegieMaster_API
 {
+    /// <summary>
+    /// Context for the application database
+    /// </summary>
     public class ApplicationDbContext : IdentityDbContext<UserDTO>
     {
+        /// <summary>
+        /// Constructor for the application DB context
+        /// </summary>
+        /// <param name="options"> Options for the DB context. </param>
         public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
             : base(options)
         {
@@ -15,6 +22,10 @@ namespace RegieMaster_API
 
         static PasswordHasher<UserDTO> hasher = new();
 
+        /// <summary>
+        /// Configure the model creating
+        /// </summary>
+        /// <param name="builder"> A model builder used to configure the entity framework model. </param>
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
