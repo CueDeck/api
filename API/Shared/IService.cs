@@ -6,11 +6,16 @@ using System.Threading.Tasks;
 
 namespace Shared
 {
-    public interface IService<T>
+    public interface IService<TInput, TOutput>
     {
-        public Task<IEnumerable<T>> GetAsync(int index, int count, string criteria);
-        public Task<T?> Insert(T t);
-        public Task<T?> Update(int id, T t);
+        public Task<IEnumerable<TOutput>> GetAsync(int index, int count, string criteria);
+        public Task<TOutput?> Insert(TInput t);
+        public Task<TOutput?> Update(int id, TInput t);
         public Task<bool> Delete(int id);
+    }
+
+    public interface IService<T> : IService<T, T>
+    {
+
     }
 }
