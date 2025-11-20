@@ -55,7 +55,7 @@ build:
   extends: .build-and-push-docker-image
   stage: 🏗️ build
   variables: 
-    DOCKERFILE_RELATIVE_PATH: '.'
+    DOCKERFILE_RELATIVE_PATH: 'Dockerfile'
     DOCKERFILE_CONTEXT_PATH: '.'
   allow_failure: true
   rules:
