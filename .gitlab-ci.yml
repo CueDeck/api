@@ -37,7 +37,7 @@ cache:
   policy: pull-push
 
 stages:
-  - build
+  - 🏗️ build
   - test
   - deploy
 
