@@ -10,11 +10,10 @@ namespace UnitOfWork
 {
     public class UnitOfWorkV2 : BaseUnitOfWork
     {
-        // En commentaire tant RegieMasterContext n'utilise pas encore les options dans son constructeur
-        //public UnitOfWorkV2(DbContextOptions<RegieMasterContext> options)
-        //    : base(new RegieMasterContext(options))
-        //{
-        //}
+        public UnitOfWorkV2(DbContextOptions<RegieMasterContext> options)
+            : base(new RegieMasterContext(options))
+        {
+        }
 
         public UnitOfWorkV2(RegieMasterContext context)
             : base(context)

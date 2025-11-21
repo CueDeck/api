@@ -13,7 +13,14 @@ namespace ContextLib
 
         public DbSet<ChannelEntity> ChannelSet { get; set; }
 
-        public DbSet<FixtureEntity> FixtureSet { get; set; } 
+        public DbSet<FixtureEntity> FixtureSet { get; set; }
+
+        public  RegieMasterContext(): base()
+        { }
+
+        public RegieMasterContext(DbContextOptions<RegieMasterContext> options)
+            : base(options)
+        { }
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
