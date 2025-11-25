@@ -31,9 +31,9 @@ namespace UnitOfWork
             GC.SuppressFinalize(this);
         }
 
-        public Repository<TEntity> Repository<TEntity>() where TEntity : class
+        public GenericRepository<TEntity> Repository<TEntity>() where TEntity : class
         {
-            return new Repository<TEntity>(Context);
+            return new GenericRepository<TEntity>(Context);
         }
 
         public async virtual Task RejectChangesAsync()

@@ -8,10 +8,10 @@ namespace Repository
 {
     public class GenericRepository<TEntity> : IGenericRespository<TEntity> where TEntity : class
     {
-        public RegieMasterContext Context { get; set; }
+        public DbContext Context { get; set; }
         public DbSet<TEntity> Set { get; set; }
 
-        public GenericRepository(RegieMasterContext context){
+        public GenericRepository(DbContext context){
             Context = context;
             Set = Context.Set<TEntity>();
         }
