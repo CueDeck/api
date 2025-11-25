@@ -18,7 +18,7 @@ namespace RegieMaster_API.Controllers
     [Route("api/v{version:apiVersion}/sequences")]
     public class SequenceController : ControllerBase
     {
-        private readonly IService<SequenceDTO> _service;
+        private readonly IGenericRespository<SequenceDTO> _service;
         private readonly ILogger<SequenceController> _logger;
 
         /// <summary>
@@ -26,7 +26,7 @@ namespace RegieMaster_API.Controllers
         /// </summary>
         /// <param name="service">The service used to manage and process <see cref="SequenceDTO"/> objects.</param>
         /// <param name="logger">The logger instance used to log messages for the <see cref="SequenceController"/>.</param>
-        public SequenceController(IService<SequenceDTO> service, ILogger<SequenceController> logger)
+        public SequenceController(IGenericRespository<SequenceDTO> service, ILogger<SequenceController> logger)
         {
             _service = service;
             _logger = logger;
@@ -49,7 +49,7 @@ namespace RegieMaster_API.Controllers
         public async Task<IActionResult> GetAsync([FromQuery] int index = 0, [FromQuery] int count = 10, [FromQuery] string crtiteria = "ById")
         {
             _logger.LogInformation("Fetching sequences with index: {Index}, count: {Count}, criteria: {Criteria}", index, count, crtiteria);
-            var result = await _service.GetAsync(index, count, crtiteria);
+            var result = await _service.GetAll(index, count);
             return Ok(result);
         }
 

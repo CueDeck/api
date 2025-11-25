@@ -40,9 +40,9 @@ builder.Services.AddDbContext<ApplicationDbContext>(
 
 // Injection du service stub
 // Singleton car les donnes sont fixes (pas une vraie BDD)
-builder.Services.AddSingleton<IService<FixtureDTO>, StubbedFixtureService>();
-builder.Services.AddSingleton<IService<SceneDTO>, StubbedSceneService>();
-builder.Services.AddSingleton<IService<SequenceDTO>, StubbedSequenceService>();
+builder.Services.AddSingleton<IGenericRespository<FixtureDTO>, StubbedFixtureService>();
+builder.Services.AddSingleton<IGenericRespository<SceneDTO>, StubbedSceneService>();
+builder.Services.AddSingleton<IGenericRespository<SequenceDTO>, StubbedSequenceService>();
 
 builder.Services.AddControllers();
 
