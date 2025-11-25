@@ -4,7 +4,7 @@ using Shared;
 
 namespace StubbedDtoLib
 {
-    public class StubbedFixtureService : IService<FixtureDTO>
+    public class StubbedFixtureService : IGenericRespository<FixtureDTO>
     {
         private List<FixtureDTO> _fixtures;
 
@@ -74,12 +74,11 @@ namespace StubbedDtoLib
         /// </summary>
         /// <param name="index"> The page index (0-based). </param>
         /// <param name="count"> The number of items per page. </param>
-        /// <param name="criteria"> The criteria for ordering the fixtures. </param>
         /// <returns> A task that represents the asynchronous operation. The task result contains an enumerable of FixtureDTO objects.
         /// </returns>
-        public Task<IEnumerable<FixtureDTO>> GetAsync(int index, int count, string criteria)
+        public Task<PagingResult<FixtureDTO>> GetAll(int index, int count)
         {
-            var orderingItem = CriteriaToOrderBy(_fixtures, criteria);
+            var orderingItem = CriteriaToOrderBy(_fixtures, "ById");
             var paginateResult = new PagingResult<FixtureDTO> 
             { 
                 TotalCount = _fixtures.Count(),
@@ -87,7 +86,7 @@ namespace StubbedDtoLib
                 PageIndex = index,
                 Items = orderingItem.Skip(index * count).Take(count).ToList()
             };
-            return Task.FromResult(paginateResult.Items);
+            return Task.FromResult(paginateResult);
         }
 
         private int _lastId = 3;
@@ -112,16 +111,20 @@ namespace StubbedDtoLib
         /// <param name="fixture"> The FixtureDTO object with updated values. </param>
         /// <returns> A task that represents the asynchronous operation. The task result contains the updated FixtureDTO object, or null if the update failed.
         /// </returns>
-        public Task<FixtureDTO?> Update(int id, FixtureDTO fixture)
+        public Task<FixtureDTO?> Update(object id, FixtureDTO fixture)
         {
-            var fixtureToUpdate = _fixtures.SingleOrDefault(f => f.Id == id);
-            if (fixtureToUpdate == null) return Task.FromResult<FixtureDTO?>(null);
-            fixtureToUpdate.Name = fixture.Name;
-            fixtureToUpdate.Manufacturer = fixture.Manufacturer;
-            fixtureToUpdate.Reference = fixture.Reference;
-            fixtureToUpdate.StartingAddress = fixture.StartingAddress;
-            fixtureToUpdate.Channels = fixture.Channels;
-            return Task.FromResult<FixtureDTO?>(fixtureToUpdate);
+            if(id.GetType() == typeof(int))
+            {
+                var fixtureToUpdate = _fixtures.SingleOrDefault(f => f.Id == (int)id);
+                if (fixtureToUpdate == null) return Task.FromResult<FixtureDTO?>(null);
+                fixtureToUpdate.Name = fixture.Name;
+                fixtureToUpdate.Manufacturer = fixture.Manufacturer;
+                fixtureToUpdate.Reference = fixture.Reference;
+                fixtureToUpdate.StartingAddress = fixture.StartingAddress;
+                fixtureToUpdate.Channels = fixture.Channels;
+                return Task.FromResult<FixtureDTO?>(fixtureToUpdate);
+            } 
+            return Task.FromResult<FixtureDTO?>(null);
         }
 
         /// <summary>
@@ -129,10 +132,29 @@ namespace StubbedDtoLib
         /// </summary>
         /// <param name="id"> The ID of the FixtureDTO object to delete. </param>
         /// <returns> A task that represents the asynchronous operation. The task result contains true if the deletion was successful; otherwise, false. </returns>
-        public Task<bool> Delete(int id)
+        public Task<bool> Delete(object id)
         {
-            var fixtureToDelete = _fixtures.SingleOrDefault(f => f.Id == id);
-            return Task.FromResult(fixtureToDelete != null && _fixtures.Remove(fixtureToDelete));
+            if(id.GetType() == typeof(int))
+            {
+                var fixtureToDelete = _fixtures.SingleOrDefault(f => f.Id == (int)id);
+                return Task.FromResult(fixtureToDelete != null && _fixtures.Remove(fixtureToDelete));
+            }
+            return Task.FromResult(false);
+        }
+
+        public Task<FixtureDTO?> GetById(object id)
+        {
+            if( id.GetType() == typeof(int))
+            {
+                foreach(FixtureDTO fixture in _fixtures)
+                {
+                    if( fixture.Id == (int)id)
+                    {
+                        return Task.FromResult<FixtureDTO?>(fixture);
+                    }
+                }
+            }
+            return Task.FromResult<FixtureDTO?>(null);
         }
     }
 }

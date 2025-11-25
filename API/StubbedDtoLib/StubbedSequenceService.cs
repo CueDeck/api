@@ -4,7 +4,7 @@ using System.Xml.Linq;
 
 namespace StubbedDtoLib
 {
-    public class StubbedSequenceService : IService<SequenceDTO>
+    public class StubbedSequenceService : IGenericRespository<SequenceDTO>
     {
         private List<SequenceDTO> _sequences;
         public StubbedSequenceService()
@@ -37,10 +37,14 @@ namespace StubbedDtoLib
         /// </summary>
         /// <param name="id"> The id of the sequence to delete </param>
         /// <returns> A task that represents the asynchronous operation. The task result contains true if the sequence was deleted, false otherwise. </returns>
-        public Task<bool> Delete(int id)
+        public Task<bool> Delete(object id)
         {
-            var sequenceToDelete = _sequences.SingleOrDefault(s => s.Id == id);
-            return Task.FromResult(sequenceToDelete != null && _sequences.Remove(sequenceToDelete!));
+            if (id.GetType() == typeof(int))
+            {
+                var sequenceToDelete = _sequences.SingleOrDefault(s => s.Id == (int)id);
+                return Task.FromResult(sequenceToDelete != null && _sequences.Remove(sequenceToDelete!));
+            }
+            return Task.FromResult(false);
         }
 
         /// <summary>
@@ -50,9 +54,9 @@ namespace StubbedDtoLib
         /// <param name="count"> The number of items per page </param>
         /// <param name="criteria"> The criteria to order the sequences by (e.g., "ById", "ByName", "ByDate") </param>
         /// <returns> A task that represents the asynchronous operation. The task result contains an enumerable of SequenceDTO objects. </returns>
-        public Task<IEnumerable<SequenceDTO>> GetAsync(int index, int count, string criteria)
+        public Task<PagingResult<SequenceDTO>> GetAll(int index, int count)
         {
-            var orderingItem = CriteriaToOrderBy(_sequences, criteria);
+            var orderingItem = CriteriaToOrderBy(_sequences, "ById");
             var paginateResult = new PagingResult<SequenceDTO>
             {
                 TotalCount = _sequences.Count(),
@@ -60,7 +64,7 @@ namespace StubbedDtoLib
                 PageIndex = index,
                 Items = orderingItem.Skip(index * count).Take(count).ToList()
             };
-            return Task.FromResult(paginateResult.Items);
+            return Task.FromResult(paginateResult);
         }
 
         private int _lastId = 3;
@@ -85,14 +89,33 @@ namespace StubbedDtoLib
         /// <param name="id"> The id of the SequenceDTO to update. </param>
         /// <param name="sequence"> The SequenceDTO object containing the updated data. </param>
         /// <returns> A task that represents the asynchronous operation. The task result contains the updated SequenceDTO, or null if no SequenceDTO with the specified id was found. </returns>
-        public Task<SequenceDTO?> Update(int id, SequenceDTO sequence)
+        public Task<SequenceDTO?> Update(object id, SequenceDTO sequence)
         {
-            var existingSequence = _sequences.FirstOrDefault(s => s.Id == id);
-            if (existingSequence == null) return Task.FromResult<SequenceDTO?>(null);
-            existingSequence.Name = sequence.Name;
-            existingSequence.LastModifiedDate = sequence.LastModifiedDate;
-            existingSequence.Scenes = sequence.Scenes;
-            return Task.FromResult<SequenceDTO?>(existingSequence);
+            if (id.GetType() == typeof(int))
+            {
+                var existingSequence = _sequences.FirstOrDefault(s => s.Id == (int)id);
+                if (existingSequence == null) return Task.FromResult<SequenceDTO?>(null);
+                existingSequence.Name = sequence.Name;
+                existingSequence.LastModifiedDate = sequence.LastModifiedDate;
+                existingSequence.Scenes = sequence.Scenes;
+                return Task.FromResult<SequenceDTO?>(existingSequence);
+            }
+            return Task.FromResult<SequenceDTO?>(null);
+        }
+
+        public Task<SequenceDTO?> GetById(object id)
+        {
+            if (id.GetType() == typeof(int))
+            {
+                foreach (SequenceDTO sequence in _sequences)
+                {
+                    if (sequence.Id == (int)id)
+                    {
+                        return Task.FromResult<SequenceDTO?>(sequence);
+                    }
+                }
+            }
+            return Task.FromResult<SequenceDTO?>(null);
         }
     }
 }
