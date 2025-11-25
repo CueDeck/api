@@ -11,7 +11,7 @@ namespace StubbedDtoLib
         public StubbedFixtureService()
         {
 
-            _fixtures =
+            _fixtures = 
             [
                new FixtureDTO
                {

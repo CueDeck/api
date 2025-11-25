@@ -4,10 +4,23 @@ using System.Text.Json;
 
 namespace RegieMaster_API
 {
+    /// <summary>
+    /// A generic client for making HTTP requests
+    /// </summary>
     public class GenericClient
     {
+        /// <summary>
+        /// http client for making requests
+        /// </summary>
         protected HttpClient HttpClient { get; set; }
 
+        /// <summary>
+        /// Gets data from a specified route
+        /// </summary>
+        /// <typeparam name="T">Type of data</typeparam>
+        /// <param name="route">Specific route</param>
+        /// <returns>Data or null</returns>
+        /// <exception cref="WebException">Throws <c>WebException</c> in case response status code isn't 200</exception>
         protected async Task<T?> GetFromRoute<T>(string route)
         {
             try
@@ -41,6 +54,14 @@ namespace RegieMaster_API
             catch { throw new WebException($"The route {route} could not be reached."); }      
         }
 
+        /// <summary>
+        /// Adds item to specified route
+        /// </summary>
+        /// <typeparam name="T">Type of data</typeparam>
+        /// <param name="route">Specific route</param>
+        /// <param name="item">The object to add</param>
+        /// <returns>The object if it worked</returns>
+        /// <exception cref="WebException">Throws <c>WebException</c> in case response status code isn't 200</exception>
         protected async Task<T?> PostItem<T>(string route, T item) where T : class
         {
             try
@@ -80,6 +101,14 @@ namespace RegieMaster_API
             catch {  throw new WebException($"The route {route} could not be reached."); }
         }
 
+        /// <summary>
+        /// Updates item at specified route
+        /// </summary>
+        /// <typeparam name="T">Type of data</typeparam>
+        /// <param name="route">Specific route</param>
+        /// <param name="item">The object to add</param>
+        /// <returns>The object if it worked</returns>
+        /// <exception cref="WebException">Throws <c>WebException</c> in case response status code isn't 200</exception>
         protected async Task<T?> PutItem<T>(string route, T item) where T : class
         {
             try
@@ -127,6 +156,12 @@ namespace RegieMaster_API
             catch { throw new WebException($"The route {route} could not be reached."); }
         }
 
+        /// <summary>
+        /// Delete item from specified route
+        /// </summary>
+        /// <param name="route">Specific route</param>
+        /// <returns>If the deletion worked</returns>
+        /// <exception cref="WebException">Throws <c>WebException</c> in case response status code isn't 200</exception>
         protected async Task<bool> DeleteItem(string route)
         {
             try
