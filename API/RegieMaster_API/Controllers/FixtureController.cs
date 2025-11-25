@@ -20,7 +20,7 @@ namespace RegieMaster_API.Controllers
     [Route("api/v{version:apiVersion}/fixtures")]
     public class FixtureController : ControllerBase
     {
-        private readonly IService<FixtureDTO> _service;
+        private readonly IGenericRespository<FixtureDTO> _service;
         private readonly ILogger<FixtureController> _logger;
 
 
@@ -30,7 +30,7 @@ namespace RegieMaster_API.Controllers
         /// <param name="service">The service used to manage <see cref="FixtureDTO"/> objects. This service provides the core business logic
         /// for fixture-related operations.</param>
         /// <param name="logger">The logger instance used to log diagnostic and operational information for the controller.</param>
-        public FixtureController(IService<FixtureDTO> service, ILogger<FixtureController> logger)
+        public FixtureController(IGenericRespository<FixtureDTO> service, ILogger<FixtureController> logger)
         {
             _service = service;
             _logger = logger;
@@ -62,7 +62,7 @@ namespace RegieMaster_API.Controllers
         public async Task<IActionResult> GetFixtures([FromQuery] int index = 0, [FromQuery] int count = 10, [FromQuery] string crtiteria = "ById")
         {
             _logger.LogInformation("Fetching fixtures with index: {Index}, count: {Count}, criteria: {Criteria}", index, count, crtiteria);
-            var result = await _service.GetAsync(index, count, crtiteria);
+            var result = await _service.GetAll(index, count);
             return Ok(result);
         }
 
