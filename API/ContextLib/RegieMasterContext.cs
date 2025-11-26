@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Entities;
+using Microsoft.EntityFrameworkCore.Sqlite;
 
 namespace ContextLib
 {
@@ -24,7 +25,10 @@ namespace ContextLib
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
-            optionsBuilder.UseSqlite("Data Source=RegieMaster.db");
+            if (!optionsBuilder.IsConfigured)
+            {
+                optionsBuilder.UseSqlite("Data Source=RegieMaster.db");
+            }
 
             //var connection = new SqliteConnection("DataSource=:memory:");
             //connection.Open();

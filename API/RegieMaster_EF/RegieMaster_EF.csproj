@@ -21,6 +21,7 @@
     <ProjectReference Include="..\ContextLib\ContextLib.csproj" />
     <ProjectReference Include="..\Entities\Entities.csproj" />
     <ProjectReference Include="..\StubbedContextLib\StubbedContextLib.csproj" />
+    <ProjectReference Include="..\UnitOfWork\UnitOfWork.csproj" />
   </ItemGroup>
 
 </Project>
