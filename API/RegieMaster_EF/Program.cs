@@ -14,8 +14,7 @@ var options = new DbContextOptionsBuilder<RegieMasterContext>()
 
 using (var uow = new UnitOfWorkV2(options))
 {
-
-    UserEntity user01 = new UserEntity { Id = 1, Email = "mail@gmail.com", UserName = "azerty", Password = "password", IsAdmin = true };
+    UserEntity user01 = new() { Id = 1, Email = "mail@gmail.com", UserName = "azerty", Password = "password", IsAdmin = true };
 
     uow.AddNewUser(user01, [], [], []);
 
@@ -51,7 +50,7 @@ using (var uow = new UnitOfWorkV2(options))
     SequenceEntity seq04 = new() { Name = "Sequence 4", DateCreation = DateOnly.FromDateTime(DateTime.Now.AddMinutes(3)), DateLastModif = DateOnly.FromDateTime(DateTime.Now.AddMinutes(3)) };
     SequenceEntity seq05 = new() { Name = "Sequence 5", DateCreation = DateOnly.FromDateTime(DateTime.Now.AddMinutes(4)), DateLastModif = DateOnly.FromDateTime(DateTime.Now.AddMinutes(4)) };
 
-    uow.AddNewSequence(seq01, [],[user01]);
+    uow.AddNewSequence(seq01, [], [user01]);
     uow.AddNewSequence(seq02, [], [user01]);
     uow.AddNewSequence(seq03, [], [user01]);
     uow.AddNewSequence(seq04, [], [user01]);
@@ -61,37 +60,34 @@ using (var uow = new UnitOfWorkV2(options))
     result = await uow.SaveChangesAsync();
     Console.WriteLine(result != -1 ? "Data seeded successfully." : "Data not seeded");
 
-    var sequenceRepo = uow.Repository<SequenceEntity>();
-    SequenceEntity? sq01 = await sequenceRepo.GetById(1L);
-    Console.WriteLine(sq01 != null ? $"Sequence found: Id={sq01.Id}, Name={sq01.Name}" : "Sequence not found");
+    // ---- Création séparée : Fixtures d'abord, puis Channels ----
 
-    // Channel part
-    ChannelEntity cha01 = new() { FixtureId = 1L, NumChannel = 1, Type = ChannelType.BLUE };
-    ChannelEntity cha02 = new() { FixtureId = 1L, NumChannel = 2, Type = ChannelType.RED };
-    ChannelEntity cha03 = new() { FixtureId = 1L, NumChannel = 3, Type = ChannelType.GREEN };
-    ChannelEntity cha04 = new() { FixtureId = 2L, NumChannel = 1, Type = ChannelType.GREEN };
-    ChannelEntity cha05 = new() { FixtureId = 2L, NumChannel = 2, Type = ChannelType.RED };
-    
-    uow.AddNewChannel(cha01, []);
-    uow.AddNewChannel(cha02, []);
-    uow.AddNewChannel(cha03, []);
-    uow.AddNewChannel(cha04, []);
-    uow.AddNewChannel(cha05, []);
-
-    // Fixture part
+    // Créer et sauver les fixtures (AddNewFixture effectue déjà un SaveChanges dans votre code)
     FixtureEntity fix01 = new() { Name = "Fixture 1", Manufacturer = "Manufacturer A", Reference = "RefA" };
     FixtureEntity fix02 = new() { Name = "Fixture 2", Manufacturer = "Manufacturer B", Reference = "RefB" };
 
-    uow.AddNewFixture(fix01, [cha01,cha02,cha03], [user01]);
-    uow.AddNewFixture(fix02, [cha04,cha05], [user01]);
+    uow.AddNewFixture(fix01, [], [user01]);
+    uow.AddNewFixture(fix02, [], [user01]);
+
+    ChannelEntity cha01 = new() { FixtureId = 1, NumChannel = 1, Type = ChannelType.BLUE };
+    ChannelEntity cha02 = new() { FixtureId = 1, NumChannel = 2, Type = ChannelType.RED };
+    ChannelEntity cha03 = new() { FixtureId = 1, NumChannel = 3, Type = ChannelType.GREEN };
+    ChannelEntity cha04 = new() { FixtureId = 2, NumChannel = 1, Type = ChannelType.GREEN };
+    ChannelEntity cha05 = new() { FixtureId = 2, NumChannel = 2, Type = ChannelType.RED };
+
+    uow.AddNewChannel(cha01);
+    uow.AddNewChannel(cha02);
+    uow.AddNewChannel(cha03);
+    uow.AddNewChannel(cha04);
+    uow.AddNewChannel(cha05);
 
     // SaveChange
     result = await uow.SaveChangesAsync();
-    Console.WriteLine(result != -1 ? "Data seeded successfully." : "Data not seeded");
+    Console.WriteLine(result != -1 ? "Channels seeded successfully." : "Channels not seeded");
 
-    //Faire FindAsync for composite key
+    // Faire FindAsync for composite key
     var channelRepo = uow.Repository<ChannelEntity>();
-    ChannelEntity? ch01 = await channelRepo.GetById(1L, 1);
+    ChannelEntity? ch01 = await channelRepo.GetById(fix01.Id, 1);
     Console.WriteLine(ch01 != null ? $"Channel found: FixtureId={ch01.FixtureId}, NumChannel={ch01.NumChannel}, Type={ch01.Type}" : "Channel not found");
 
     // Verification of users items : doesn't work
