@@ -9,7 +9,7 @@ namespace Shared
     public interface IGenericService<TInput, TOutput> where TInput : class where TOutput : class
     {
         public Task<PagingResult<TOutput>> GetAll(int index = 0, int count = 1);
-        public Task<TOutput?> GetById(object id);
+        public Task<TOutput?> GetById(params object[] id);
         public Task<TOutput?> Insert(TInput t);
         public Task<TOutput?> Update(object id, TInput t);
         public Task<bool> Delete(object id);

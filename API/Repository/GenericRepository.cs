@@ -21,7 +21,7 @@ namespace Repository
             return Task.FromResult(GetItems(index, count));
         }
 
-        public virtual async Task<TEntity?> GetById(object id)
+        public virtual async Task<TEntity?> GetById(params object[] id)
         => await Set.FindAsync(id);
 
         public virtual PagingResult<TEntity> GetItems(Expression<Func<TEntity, bool>>? filter = null,

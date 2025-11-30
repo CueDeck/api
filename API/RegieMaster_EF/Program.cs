@@ -19,22 +19,7 @@ using (var uow = new UnitOfWorkV2(options))
 
     uow.AddNewUser(user01, [], [], []);
 
-    // Channel part
-    ChannelEntity cha01 = new() { Type = ChannelType.BLUE };
-    ChannelEntity cha02 = new() { Type = ChannelType.RED };
-    ChannelEntity cha03 = new() { Type = ChannelType.GREEN };
-    ChannelEntity cha04 = new() { Type = ChannelType.GREEN };
-    ChannelEntity cha05 = new() { Type = ChannelType.RED };
-
-    //uow.AddNewChannel(cha01, []);
-
-    //Faire FindAsync for composite key
-    //var channelRepo = uow.Repository<ChannelEntity>();
-    //ChannelEntity? ch01 = await channelRepo.GetById((1,1));
-    //Console.WriteLine(ch01 != null ? $"Channel found: FixtureId={ch01.FixtureId}, NumChannel={ch01.NumChannel}, Type={ch01.Type}" : "Channel not found");
-
-
-    // Scene part : complete but doesn't work
+    // Scene part : works
     SceneEntity sce01 = new() { Name = "s1", Duree = 40, FadeIN = 5, FadeOUT = 5, Intensity = 50, Date = DateTime.Now };
     SceneEntity sce02 = new() { Name = "s2", Duree = 60, FadeIN = 10, FadeOUT = 10, Intensity = 80, Date = DateTime.Now.AddMinutes(1) };
     SceneEntity sce03 = new() { Name = "s3", Duree = 30, FadeIN = 3, FadeOUT = 3, Intensity = 30, Date = DateTime.Now.AddMinutes(2) };
@@ -72,7 +57,7 @@ using (var uow = new UnitOfWorkV2(options))
     uow.AddNewSequence(seq04, [], [user01]);
     uow.AddNewSequence(seq05, [], [user01]);
 
-    // SaveChange works
+    // SaveChange
     result = await uow.SaveChangesAsync();
     Console.WriteLine(result != -1 ? "Data seeded successfully." : "Data not seeded");
 
@@ -80,17 +65,34 @@ using (var uow = new UnitOfWorkV2(options))
     SequenceEntity? sq01 = await sequenceRepo.GetById(1L);
     Console.WriteLine(sq01 != null ? $"Sequence found: Id={sq01.Id}, Name={sq01.Name}" : "Sequence not found");
 
+    // Channel part
+    ChannelEntity cha01 = new() { FixtureId = 1L, NumChannel = 1, Type = ChannelType.BLUE };
+    ChannelEntity cha02 = new() { FixtureId = 1L, NumChannel = 2, Type = ChannelType.RED };
+    ChannelEntity cha03 = new() { FixtureId = 1L, NumChannel = 3, Type = ChannelType.GREEN };
+    ChannelEntity cha04 = new() { FixtureId = 2L, NumChannel = 1, Type = ChannelType.GREEN };
+    ChannelEntity cha05 = new() { FixtureId = 2L, NumChannel = 2, Type = ChannelType.RED };
+    
+    uow.AddNewChannel(cha01, []);
+    uow.AddNewChannel(cha02, []);
+    uow.AddNewChannel(cha03, []);
+    uow.AddNewChannel(cha04, []);
+    uow.AddNewChannel(cha05, []);
 
     // Fixture part
     FixtureEntity fix01 = new() { Name = "Fixture 1", Manufacturer = "Manufacturer A", Reference = "RefA" };
     FixtureEntity fix02 = new() { Name = "Fixture 2", Manufacturer = "Manufacturer B", Reference = "RefB" };
 
-    //uow.AddNewFixture(fix01, [cha01, cha02, cha03], [user01]);
-    //uow.AddNewFixture(fix02, [cha04, cha05], [user01]);
+    uow.AddNewFixture(fix01, [cha01,cha02,cha03], [user01]);
+    uow.AddNewFixture(fix02, [cha04,cha05], [user01]);
 
-    // SaveChange works
+    // SaveChange
     result = await uow.SaveChangesAsync();
     Console.WriteLine(result != -1 ? "Data seeded successfully." : "Data not seeded");
+
+    //Faire FindAsync for composite key
+    var channelRepo = uow.Repository<ChannelEntity>();
+    ChannelEntity? ch01 = await channelRepo.GetById(1L, 1);
+    Console.WriteLine(ch01 != null ? $"Channel found: FixtureId={ch01.FixtureId}, NumChannel={ch01.NumChannel}, Type={ch01.Type}" : "Channel not found");
 
     // Verification of users items : doesn't work
     var users = uow.Repository<UserEntity>();
