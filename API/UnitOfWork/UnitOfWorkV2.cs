@@ -31,7 +31,10 @@ namespace UnitOfWork
         {
             if (channel == null) throw new ArgumentNullException(nameof(channel));
 
-            // Insérer le channel (le FK FixtureId est maintenant correct)
+            if (channel.Fixture.Channels != null)
+            {
+                channel.NumChannel = channel.Fixture.Channels.Count + 1;
+            }
             Repository<ChannelEntity>().Insert(channel);
 
             // Propager les informations FK vers les configs associées et les attacher
@@ -51,14 +54,10 @@ namespace UnitOfWork
 
             // Insert de la fixture puis Save pour obtenir l'Id si la BDD la génère
             Repository<FixtureEntity>().Insert(fixture);
-            //SaveChangesAsync().GetAwaiter().GetResult(); // nécessaire si la BDD génère Id
 
             foreach (var channel in channels)
             {
                 if (channel == null) continue;
-
-                // Assigner le FK FixtureId obtenu
-                //channel.FixtureId = fixture.Id;
 
                 // NumChannel doit être fourni (clé composite)
                 if (channel.NumChannel == default)
@@ -108,7 +107,7 @@ namespace UnitOfWork
                 sequence.Contenirs.Add(scen);
             }
 
-            foreach (var user in users)
+            foreach (var user in users.Where(u => !Context.Entry(u).IsKeySet))
             {
                 Repository<UserEntity>().Insert(user);
                 sequence.Users.Add(user);
