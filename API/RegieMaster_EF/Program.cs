@@ -37,8 +37,8 @@ using (var uow = new UnitOfWorkV2(options))
 
 
     var sceneRepo = uow.Repository<SceneEntity>();
-    SceneEntity? sc01 = await sceneRepo.GetById(1L);
-    Console.WriteLine(sc01 != null ? $"Scene found: Id={sce01.Id}" : "Scene not found");
+    //SceneEntity? sc01 = await sceneRepo.GetById(1L);
+    //Console.WriteLine(sc01 != null ? $"Scene found: Id={sce01.Id}" : "Scene not found");
 
     // SceneSequence Part
     // . . .
@@ -69,17 +69,21 @@ using (var uow = new UnitOfWorkV2(options))
     uow.AddNewFixture(fix01, [], [user01]);
     uow.AddNewFixture(fix02, [], [user01]);
 
-    ChannelEntity cha01 = new() { FixtureId = 1, NumChannel = 1, Type = ChannelType.BLUE };
-    ChannelEntity cha02 = new() { FixtureId = 1, NumChannel = 2, Type = ChannelType.RED };
-    ChannelEntity cha03 = new() { FixtureId = 1, NumChannel = 3, Type = ChannelType.GREEN };
-    ChannelEntity cha04 = new() { FixtureId = 2, NumChannel = 1, Type = ChannelType.GREEN };
-    ChannelEntity cha05 = new() { FixtureId = 2, NumChannel = 2, Type = ChannelType.RED };
+    result = await uow.SaveChangesAsync();
+    Console.WriteLine(result != -1 ? "Data seeded successfully." : "Data not seeded");
+    fix01 = await uow.Repository<FixtureEntity?>().GetById(1L);
+    ChannelEntity cha01 = new() { Type = ChannelType.BLUE };
+    cha01.Fixture = fix01;
+    ChannelEntity cha02 = new() { Fixture = fix01, Type = ChannelType.RED };
+    ChannelEntity cha03 = new() { Fixture = fix01, Type = ChannelType.GREEN };
+    //ChannelEntity cha04 = new() { Fixture = fix02, NumChannel = 1, Type = ChannelType.GREEN };
+    //ChannelEntity cha05 = new() { Fixture = fix02, NumChannel = 2, Type = ChannelType.RED };
 
     uow.AddNewChannel(cha01);
     uow.AddNewChannel(cha02);
     uow.AddNewChannel(cha03);
-    uow.AddNewChannel(cha04);
-    uow.AddNewChannel(cha05);
+    //uow.AddNewChannel(cha04);
+    //uow.AddNewChannel(cha05);
 
     // SaveChange
     result = await uow.SaveChangesAsync();
@@ -96,4 +100,6 @@ using (var uow = new UnitOfWorkV2(options))
     {
         Console.WriteLine($"User: {user.UserName}, Email: {user.Email}, IsAdmin: {user.IsAdmin}");
     }
+
+
 }
