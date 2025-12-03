@@ -14,7 +14,7 @@ namespace RegieMaster_API.Controllers
     [Route("api/v{version:apiVersion}/scenes")]
     public class SceneController : ControllerBase
     {
-        private readonly IService<SceneDTO> _service;
+        private readonly IGenericRespository<SceneDTO> _service;
         private readonly ILogger<SceneController> _logger;
 
         /// <summary>
@@ -22,7 +22,7 @@ namespace RegieMaster_API.Controllers
         /// </summary>
         /// <param name="service">The service used to manage <see cref="SceneDTO"/> objects.</param>
         /// <param name="logger">The logger instance used to log messages for the <see cref="SceneController"/>.</param>
-        public SceneController(IService<SceneDTO> service, ILogger<SceneController> logger)
+        public SceneController(IGenericRespository<SceneDTO> service, ILogger<SceneController> logger)
         {
             _service = service;
             _logger = logger;
@@ -49,7 +49,7 @@ namespace RegieMaster_API.Controllers
         public async Task<IActionResult> GetScene([FromQuery] int index = 0, [FromQuery] int count = 10, [FromQuery] string crtiteria = "ById")
         {
             _logger.LogInformation("Fetching scenes with index: {Index}, count: {Count}, criteria: {Criteria}", index, count, crtiteria);
-            var result = await _service.GetAsync(index, count, crtiteria);
+            var result = await _service.GetAll(index, count);
             return Ok(result);
         }
 

@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Entities;
+using Microsoft.EntityFrameworkCore.Sqlite;
 
 namespace ContextLib
 {
@@ -13,11 +14,21 @@ namespace ContextLib
 
         public DbSet<ChannelEntity> ChannelSet { get; set; }
 
-        public DbSet<FixtureEntity> FixtureSet { get; set; } 
+        public DbSet<FixtureEntity> FixtureSet { get; set; }
+
+        public  RegieMasterContext(): base()
+        { }
+
+        public RegieMasterContext(DbContextOptions<RegieMasterContext> options)
+            : base(options)
+        { }
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
-            optionsBuilder.UseSqlite("Data Source=RegieMaster.db");
+            if (!optionsBuilder.IsConfigured)
+            {
+                optionsBuilder.UseSqlite("Data Source=RegieMaster.db");
+            }
 
             //var connection = new SqliteConnection("DataSource=:memory:");
             //connection.Open();

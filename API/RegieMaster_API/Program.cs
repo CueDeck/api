@@ -8,6 +8,7 @@ using RegieMaster_API;
 using Shared;
 using StubbedDtoLib;
 using Microsoft.EntityFrameworkCore;
+using ClientService;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -37,12 +38,16 @@ builder.Services
 builder.Services.AddDbContext<ApplicationDbContext>(
     options => options.UseInMemoryDatabase("AppDb"));
 
+// consommation du client
+builder.Services.AddHttpClient<RegieMasterClient>();
+
+
 
 // Injection du service stub
 // Singleton car les donnes sont fixes (pas une vraie BDD)
-builder.Services.AddSingleton<IService<FixtureDTO>, StubbedFixtureService>();
-builder.Services.AddSingleton<IService<SceneDTO>, StubbedSceneService>();
-builder.Services.AddSingleton<IService<SequenceDTO>, StubbedSequenceService>();
+builder.Services.AddSingleton<IGenericRespository<FixtureDTO>, StubbedFixtureService>();
+builder.Services.AddSingleton<IGenericRespository<SceneDTO>, StubbedSceneService>();
+builder.Services.AddSingleton<IGenericRespository<SequenceDTO>, StubbedSequenceService>();
 
 builder.Services.AddControllers();
 
@@ -81,7 +86,7 @@ builder.Services.AddOpenApiDocument(options =>
                 Url = "https://license.fr"
             }
         };
-        document.Servers.Add(new OpenApiServer() { Url = $"https://my-api-servers.fr/" });
+        document.Servers.Add(new OpenApiServer() { Url = $"https://codefirst.iut.uca.fr/kubernetes/iut-inf63-projets-etudiants-sae-assistant-regie/regie-master" });
     };
 
     options.AddSecurity("JWT", Enumerable.Empty<string>(), new NSwag.OpenApiSecurityScheme
@@ -105,6 +110,10 @@ builder.Services.AddAuthorization(options =>
 });
 
 var app = builder.Build();
+
+const string basePath = "/kubernetes/iut-inf63-projets-etudiants-sae-assistant-regie/regie-master/";
+app.UsePathBase(basePath);
+app.UseRouting();
 
 app.MapGroup("authentication")
     .MapIdentityApi<UserDTO>()
