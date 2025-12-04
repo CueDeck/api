@@ -1,0 +1,17 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Entities
+{
+    public class ModeEntity
+    {
+        public long Id { get; set; }
+        public string Name { get; set; }
+
+        //Foreign Keys
+        public long IdFixture { get; set; }
+    }
+}
