@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 
 namespace Entities
 {
+    // Primary Key: (IdUser, IdFixture)
     public class UserFixtureEntity
     {
         //Foreign key

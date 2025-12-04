@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 
 namespace Entities
 {
+    // Primary Key: (IdSpectacleFixture, IdScene)
     public class SceneSpectacleFixtureEntity
     {
         //Foreign Keys

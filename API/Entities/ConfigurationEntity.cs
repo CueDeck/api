@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 
 namespace Entities
 {
+    // Primary Key: (IdScene, IdChannel)
     public class ConfigurationEntity
     {
         public int Value { get; set; }

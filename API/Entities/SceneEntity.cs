@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 
 namespace Entities
 {
+    // Primary Key: Id
     public class SceneEntity
     {
         public long Id { get; set; }

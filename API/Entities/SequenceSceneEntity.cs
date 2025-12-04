@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 
 namespace Entities
 {
+    // Primary Key: (IdSequence, IdScene)
     public class SequenceSceneEntity
     {
         public int Classify { get; set; }
