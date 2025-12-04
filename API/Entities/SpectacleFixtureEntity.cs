@@ -1,0 +1,20 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Entities
+{
+    public class SpectacleFixtureEntity
+    {
+        public long Id { get; set; }
+
+        public int Address { get; set; }
+
+        //Foreign Keys
+        public long IdSpectacle { get; set; }
+
+        public long IdMode { get; set; }
+    }
+}
