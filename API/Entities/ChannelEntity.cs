@@ -19,5 +19,10 @@ namespace Entities
 
         //Foreign Keys
         public long IdMode { get; set; }
+
+        // Navigation Properties
+        public ModeEntity Mode { get; set; }
+
+        public ICollection<SceneEntity> Scenes { get; set; }
     }
 }
