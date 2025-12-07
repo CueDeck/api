@@ -19,5 +19,11 @@ namespace Entities
 
         //Foreign Keys
         public long IdSpectacle { get; set; }
+
+        // Navigation Properties
+
+        public SpectacleEntity Spectacle { get; set; }
+
+        public ICollection<SceneEntity> Scenes { get; set; }
     }
 }
