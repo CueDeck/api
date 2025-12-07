@@ -16,5 +16,10 @@ namespace Entities
         public string Manufacturer { get; set; }
 
         public string Reference { get; set; }
+
+        // Navigation property
+        public ICollection<UserEntity> Users { get; set; }
+
+        public ICollection<ModeEntity> Modes { get; set; }
     }
 }
