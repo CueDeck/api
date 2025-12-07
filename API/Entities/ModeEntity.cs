@@ -14,5 +14,12 @@ namespace Entities
 
         //Foreign Keys
         public long IdFixture { get; set; }
+
+        //Navigation Properties
+        public FixtureEntity Fixture { get; set; }
+
+        public ICollection<SpectacleFixtureEntity> SpectacleFixtures { get; set; }
+
+        public ICollection<ChannelEntity> Channels { get; set; }
     }
 }
