@@ -26,6 +26,10 @@ namespace ContextLib
 
         public DbSet<ChannelEntity> ChannelsSet { get; set; }
 
+        public RegieMasterContext() : base()
+        { }
+
+
         public RegieMasterContext(DbContextOptions<RegieMasterContext> options) : base(options)
         { }
 
