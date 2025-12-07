@@ -16,8 +16,5 @@ namespace Entities
         public string Manufacturer { get; set; }
 
         public string Reference { get; set; }
-
-        //Foreign Keys
-        public long IdUser { get; set; }
     }
 }
