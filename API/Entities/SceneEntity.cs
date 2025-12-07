@@ -25,5 +25,14 @@ namespace Entities
 
         //Foreign Keys
         public long IdSpectacle { get; set; }
+
+        // Navigation Properties
+        public SpectacleEntity Spectacle { get; set; }
+
+        public ICollection<SequenceEntity> Sequences { get; set; }
+
+        public ICollection<SpectacleFixtureEntity> SpectacleFixtures { get; set; }
+
+        public ICollection<ChannelEntity> Channels { get; set; }
     }
 }
