@@ -1,0 +1,28 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Model
+{
+    public class SceneModel
+    {
+        public long Id { get; private init; }
+
+        public string Name { get; set; }
+
+        public int Time { get; set; }
+
+        public int FadeIn { get; set; }
+
+        public int FadeOut { get; set; }
+
+        public int Intensity { get; set; }
+
+        public DateOnly Date { get; set; }
+
+        public long IdSpectacle { get; private init; }
+
+    }
+}
