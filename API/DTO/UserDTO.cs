@@ -6,17 +6,14 @@ namespace DTO
     public class UserDTO : IdentityUser
     {
         /// <summary>
-        /// 
+        /// Gets or sets the nickname of the user.
         /// </summary>
-        public string? Name { get; set; }
+        public string? Nickname { get; set; }
 
         /// <summary>
-        /// 
+        /// Gets or sets a value indicating whether the user has administrative privileges.
         /// </summary>
         public bool IsAdmin { get; set; }
-
-
-        public string? Nickname { get; set; }
 
     }
 
