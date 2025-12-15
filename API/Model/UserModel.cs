@@ -19,5 +19,8 @@ namespace Model
         public bool IsAdmin { get; set; }
 
         // HashSet
+        public HashSet<FixtureModel> FixtureModels { get; set; } = new HashSet<FixtureModel>();
+
+        public HashSet<SpectacleModel> SpectacleModels { get; set; } = new HashSet<SpectacleModel>();
     }
 }

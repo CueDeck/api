@@ -24,5 +24,14 @@ namespace Model
 
         public long IdSpectacle { get; private init; }
 
+        // HashSet
+        public HashSet<SpectacleModel> SpectacleModels { get; set; } = new HashSet<SpectacleModel>();
+
+        public HashSet<SequenceModel> SequenceModels { get; set; } = new HashSet<SequenceModel>();
+
+        public HashSet<SpectacleFixtureModel> SpectacleFixtureModels { get; set; } = new HashSet<SpectacleFixtureModel>();
+
+        public HashSet<ChannelModel> ChannelModels { get; set; } = new HashSet<ChannelModel>();
+
     }
 }

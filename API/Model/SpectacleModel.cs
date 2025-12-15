@@ -13,5 +13,12 @@ namespace Model
         public string Name { get; set; }
 
         // HashSet
+        public HashSet<UserModel> UserModels { get; set; } = new HashSet<UserModel>();
+
+        public HashSet<SequenceModel> SequenceModels { get; set; } = new HashSet<SequenceModel>();
+
+        public HashSet<SceneModel> SceneModels { get; set; } = new HashSet<SceneModel>();
+
+        public HashSet<SpectacleFixtureModel> SpectacleFixtureModels { get; set; } = new HashSet<SpectacleFixtureModel>();
     }
 }

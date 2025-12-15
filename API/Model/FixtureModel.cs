@@ -17,6 +17,8 @@ namespace Model
         public string Reference { get; set; }
 
         // HashSet
+        public HashSet<UserModel> UserModels { get; set; } = new HashSet<UserModel>();
 
+        public HashSet<ModeModel> ModeModels { get; set; } = new HashSet<ModeModel>();
     }
 }

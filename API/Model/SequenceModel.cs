@@ -19,6 +19,9 @@ namespace Model
         public long IdSpectacle { get; private init; }
 
         // HashSet
+        public HashSet<SpectacleModel> SpectacleModels { get; set; } = new HashSet<SpectacleModel>();
+
+        public HashSet<SceneModel> SceneModels { get; set; } = new HashSet<SceneModel>();
 
     }
 }

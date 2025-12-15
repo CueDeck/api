@@ -18,5 +18,10 @@ namespace Model
 
         public long IdMode { get; private init; }
 
+        // HashSet
+        public HashSet<ModeModel> ModeModels { get; set; } = new HashSet<ModeModel>();
+
+        public HashSet<SceneModel> SceneModels { get; set; } = new HashSet<SceneModel>();
+
     }
 }

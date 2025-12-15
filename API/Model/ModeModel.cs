@@ -15,6 +15,10 @@ namespace Model
         public long IdFixture { get; private init; }
 
         // HashSet
+        public HashSet<FixtureModel> FixtureModels { get; set; } = new HashSet<FixtureModel>();
 
+        public HashSet<SpectacleFixtureModel> SpectacleFixtureModels { get; set; } = new HashSet<SpectacleFixtureModel>();
+
+        public HashSet<ChannelModel> ChannelModels { get; set; } = new HashSet<ChannelModel>();
     }
 }
