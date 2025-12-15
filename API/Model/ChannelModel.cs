@@ -23,5 +23,13 @@ namespace Model
 
         public HashSet<SceneModel> SceneModels { get; set; } = new HashSet<SceneModel>();
 
+        public ChannelModel(long id, ChannelType type, bool isTechnical, int numChannel, long idMode)
+        {
+            Id = id;
+            Type = type;
+            IsTechnical = isTechnical;
+            NumChannel = numChannel;
+            IdMode = idMode;
+        }
     }
 }

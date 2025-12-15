@@ -23,5 +23,13 @@ namespace Model
 
         public HashSet<SceneModel> SceneModels { get; set; } = new HashSet<SceneModel>();
 
+        public SequenceModel(long id, string name, DateOnly dateCreation, DateOnly dateLastModification, long idSpectacle)
+        {
+            Id = id;
+            Name = name;
+            DateCreation = dateCreation;
+            DateLastModification = dateLastModification;
+            IdSpectacle = idSpectacle;
+        }
     }
 }

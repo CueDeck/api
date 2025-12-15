@@ -33,5 +33,16 @@ namespace Model
 
         public HashSet<ChannelModel> ChannelModels { get; set; } = new HashSet<ChannelModel>();
 
+        public SceneModel(long id, string name, int time, int fadeIn, int fadeOut, int intensity, DateOnly date, long idSpectacle)
+        {
+            Id = id;
+            Name = name;
+            Time = time;
+            FadeIn = fadeIn;
+            FadeOut = fadeOut;
+            Intensity = intensity;
+            Date = date;
+            IdSpectacle = idSpectacle;
+        }
     }
 }

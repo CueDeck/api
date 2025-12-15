@@ -20,5 +20,11 @@ namespace Model
         public HashSet<SceneModel> SceneModels { get; set; } = new HashSet<SceneModel>();
 
         public HashSet<SpectacleFixtureModel> SpectacleFixtureModels { get; set; } = new HashSet<SpectacleFixtureModel>();
+
+        public SpectacleModel(long id, string name)
+        {
+            Id = id;
+            Name = name;
+        }
     }
 }

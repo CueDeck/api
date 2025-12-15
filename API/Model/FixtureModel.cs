@@ -20,5 +20,13 @@ namespace Model
         public HashSet<UserModel> UserModels { get; set; } = new HashSet<UserModel>();
 
         public HashSet<ModeModel> ModeModels { get; set; } = new HashSet<ModeModel>();
+
+        public FixtureModel(long id, string name, string manufacturer, string reference)
+        {
+            Id = id;
+            Name = name;
+            Manufacturer = manufacturer;
+            Reference = reference;
+        }
     }
 }

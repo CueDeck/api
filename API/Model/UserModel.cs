@@ -22,5 +22,14 @@ namespace Model
         public HashSet<FixtureModel> FixtureModels { get; set; } = new HashSet<FixtureModel>();
 
         public HashSet<SpectacleModel> SpectacleModels { get; set; } = new HashSet<SpectacleModel>();
+
+        public UserModel(long id, string email, string username, string password, bool isAdmin)
+        {
+            Id = id;
+            Email = email;
+            Username = username;
+            Password = password;
+            IsAdmin = isAdmin;
+        }
     }
 }

@@ -20,5 +20,12 @@ namespace Model
         public HashSet<SpectacleFixtureModel> SpectacleFixtureModels { get; set; } = new HashSet<SpectacleFixtureModel>();
 
         public HashSet<ChannelModel> ChannelModels { get; set; } = new HashSet<ChannelModel>();
+
+        public ModeModel(long id, string name, long idFixture)
+        {
+            Id = id;
+            Name = name;
+            IdFixture = idFixture;
+        }
     }
 }
