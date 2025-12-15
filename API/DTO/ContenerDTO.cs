@@ -2,7 +2,7 @@
 
 namespace DTO
 {
-    public abstract class ContenerDTO
+    public abstract class ContenerDTO : ElementDTO
     {
         /// <summary>
         /// Gets or sets the name associated with the object.
