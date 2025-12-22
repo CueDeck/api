@@ -15,17 +15,17 @@ namespace RegieMaster_API.Controllers
     [Route("api/v{version:apiVersion}/fixtures")]
     public class FixtureController : ControllerBase
     {
-        private readonly IGenericRespository<FixtureDTO> _service;
+        private readonly IGenericRespository<FixtureDto> _service;
         private readonly ILogger<FixtureController> _logger;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="FixtureController"/> class.
         /// </summary>
-        /// <param name="service">The service used to manage <see cref="FixtureDTO"/> objects. This service provides the core business logic
+        /// <param name="service">The service used to manage <see cref="FixtureDto"/> objects. This service provides the core business logic
         /// for fixture-related operations.</param>
         /// <param name="logger">The logger instance used to log diagnostic and operational information for the controller.</param>
 
-        public FixtureController(IGenericRespository<FixtureDTO> service, ILogger<FixtureController> logger)
+        public FixtureController(IGenericRespository<FixtureDto> service, ILogger<FixtureController> logger)
         {
             _service = service;
             _logger = logger;
@@ -48,7 +48,7 @@ namespace RegieMaster_API.Controllers
         /// specified criteria.</description></item> <item><description>500 Internal Server Error: An unexpected error
         /// occurred on the server.</description></item> </list></returns>
         [HttpGet]
-        [Authorize(Roles = "USER")]
+        //[Authorize(Roles = "USER")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
@@ -66,7 +66,7 @@ namespace RegieMaster_API.Controllers
         /// Inserts a new fixture into the system.
         /// </summary>
         /// <remarks>This method requires the caller to be authorized with the "USER" role. The fixture
-        /// data is provided in the request body as a <see cref="FixtureDTO"/> object.</remarks>
+        /// data is provided in the request body as a <see cref="FixtureDto"/> object.</remarks>
         /// <param name="fixture">The fixture data to be inserted. The <paramref name="fixture"/> object must have an ID of 0 to indicate a
         /// new fixture.</param>
         /// <returns>An <see cref="IActionResult"/> representing the result of the operation: <list type="bullet">
@@ -82,7 +82,7 @@ namespace RegieMaster_API.Controllers
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> PostFixture([FromBody] FixtureDTO fixture)
+        public async Task<IActionResult> PostFixture([FromBody] FixtureDto fixture)
         {
             _logger.LogInformation("Inserting new fixture: {@Fixture}", fixture);
             var result = await _service.Insert(fixture);
@@ -114,7 +114,7 @@ namespace RegieMaster_API.Controllers
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> PutFixture(int id, [FromBody] FixtureDTO fixture)
+        public async Task<IActionResult> PutFixture(int id, [FromBody] FixtureDto fixture)
         {
             _logger.LogInformation("Updating fixture with ID: {Id}, New Data: {@Fixture}", id, fixture);
             var result = await _service.Update(id, fixture);
@@ -126,7 +126,7 @@ namespace RegieMaster_API.Controllers
         }
 
         /// <summary>
-        /// Deletes a FixtureDTO object by its ID.
+        /// Deletes a FixtureDto object by its ID.
         /// </summary>
         /// <param name="id"></param>
         /// <returns> A OK response if the fixture is deleted; otherwise, a NotFound response.

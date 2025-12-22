@@ -1,6 +1,6 @@
 ﻿namespace DTO
 {
-    public class ChannelDTO
+    public class ChannelDto
     {
         /// <summary>
         /// Gets or sets the unique identifier for the entity.

@@ -2,7 +2,7 @@
 
 namespace DTO
 {
-    public abstract class ContenerDTO : ElementDTO
+    public abstract class ContenerDto : ElementDto
     {
         /// <summary>
         /// Gets or sets the name associated with the object.
@@ -10,8 +10,8 @@ namespace DTO
         public string Name { get; set; } = string.Empty;
 
         /// <summary>
-        /// Gets or sets the collection of elements represented as <see cref="ElementDTO"/> objects.
+        /// Gets or sets the collection of elements represented as <see cref="ElementDto"/> objects.
         /// </summary>
-        public Collection<ElementDTO> Elements { get; set; } = [];
+        public Collection<ElementDto> Elements { get; set; } = [];
     }
 }

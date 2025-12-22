@@ -4,30 +4,30 @@ using Shared;
 
 namespace StubbedDtoLib
 {
-    public class StubbedFixtureService : IGenericRespository<FixtureDTO>
+    public class StubbedFixtureService : IGenericRespository<FixtureDto>
     {
-        private List<FixtureDTO> _fixtures;
+        private List<FixtureDto> _fixtures;
 
         public StubbedFixtureService()
         {
 
             _fixtures =
             [
-               new FixtureDTO
+               new FixtureDto
                {
                     Id = 1,
                     Name = "Fixture One",
                     Manufacturer = "Manufacturer A",
                     Reference = "Ref001"                    
                },
-               new FixtureDTO
+               new FixtureDto
                {
                    Id = 2,
                    Name = "Fixture Two",
                    Manufacturer = "Manufacturer B",
                    Reference = "Ref002"
                },
-               new FixtureDTO
+               new FixtureDto
                {
                    Id = 3,
                    Name = "Fixture Three",
@@ -43,9 +43,9 @@ namespace StubbedDtoLib
         /// </summary>
         /// <param name="fixtures"></param>
         /// <param name="criteria"></param>
-        /// <returns> The ordered list of FixtureDTO objects.
+        /// <returns> The ordered list of FixtureDto objects.
         /// </returns>
-        private IEnumerable<FixtureDTO> CriteriaToOrderBy(IEnumerable<FixtureDTO> fixtures, string criteria)
+        private IEnumerable<FixtureDto> CriteriaToOrderBy(IEnumerable<FixtureDto> fixtures, string criteria)
         {
             switch (criteria)
             {
@@ -59,16 +59,16 @@ namespace StubbedDtoLib
         }
 
         /// <summary>
-        /// Fetches a paginated list of FixtureDTO objects based on the provided index, count, and criteria.
+        /// Fetches a paginated list of FixtureDto objects based on the provided index, count, and criteria.
         /// </summary>
         /// <param name="index"> The page index (0-based). </param>
         /// <param name="count"> The number of items per page. </param>
-        /// <returns> A task that represents the asynchronous operation. The task result contains an enumerable of FixtureDTO objects.
+        /// <returns> A task that represents the asynchronous operation. The task result contains an enumerable of FixtureDto objects.
         /// </returns>
-        public Task<PagingResult<FixtureDTO>> GetAll(int index, int count)
+        public Task<PagingResult<FixtureDto>> GetAll(int index, int count)
         {
             var orderingItem = CriteriaToOrderBy(_fixtures, "ById");
-            var paginateResult = new PagingResult<FixtureDTO>
+            var paginateResult = new PagingResult<FixtureDto>
             {
                 TotalCount = _fixtures.Count(),
                 CountPerPage = count,
@@ -81,43 +81,43 @@ namespace StubbedDtoLib
         private int _lastId = 3;
 
         /// <summary>
-        /// Inserts a new FixtureDTO object into the collection.
+        /// Inserts a new FixtureDto object into the collection.
         /// </summary>
-        /// <param name="fixture"> The FixtureDTO object to insert. </param>
-        /// <returns> A task that represents the asynchronous operation. The task result contains the inserted FixtureDTO object, or null if the insertion failed. </returns>
-        public Task<FixtureDTO?> Insert(FixtureDTO fixture)
+        /// <param name="fixture"> The FixtureDto object to insert. </param>
+        /// <returns> A task that represents the asynchronous operation. The task result contains the inserted FixtureDto object, or null if the insertion failed. </returns>
+        public Task<FixtureDto?> Insert(FixtureDto fixture)
         {
-            if (fixture.Id != 0) return Task.FromResult<FixtureDTO?>(null);
+            if (fixture.Id != 0) return Task.FromResult<FixtureDto?>(null);
             fixture.Id = ++_lastId;
             _fixtures.Add(fixture);
-            return Task.FromResult<FixtureDTO?>(fixture);
+            return Task.FromResult<FixtureDto?>(fixture);
         }
 
         /// <summary>
-        /// Updates an existing FixtureDTO object in the collection.
+        /// Updates an existing FixtureDto object in the collection.
         /// </summary>
-        /// <param name="id"> The ID of the FixtureDTO object to update. </param>
-        /// <param name="fixture"> The FixtureDTO object with updated values. </param>
-        /// <returns> A task that represents the asynchronous operation. The task result contains the updated FixtureDTO object, or null if the update failed.
+        /// <param name="id"> The ID of the FixtureDto object to update. </param>
+        /// <param name="fixture"> The FixtureDto object with updated values. </param>
+        /// <returns> A task that represents the asynchronous operation. The task result contains the updated FixtureDto object, or null if the update failed.
         /// </returns>
-        public Task<FixtureDTO?> Update(object id, FixtureDTO fixture)
+        public Task<FixtureDto?> Update(object id, FixtureDto fixture)
         {
             if (id.GetType() == typeof(int))
             {
                 var fixtureToUpdate = _fixtures.SingleOrDefault(f => f.Id == (int)id);
-                if (fixtureToUpdate == null) return Task.FromResult<FixtureDTO?>(null);
+                if (fixtureToUpdate == null) return Task.FromResult<FixtureDto?>(null);
                 fixtureToUpdate.Name = fixture.Name;
                 fixtureToUpdate.Manufacturer = fixture.Manufacturer;
                 fixtureToUpdate.Reference = fixture.Reference;
-                return Task.FromResult<FixtureDTO?>(fixtureToUpdate);
+                return Task.FromResult<FixtureDto?>(fixtureToUpdate);
             }
-            return Task.FromResult<FixtureDTO?>(null);
+            return Task.FromResult<FixtureDto?>(null);
         }
 
         /// <summary>
-        /// Deletes a FixtureDTO object from the collection by its ID.
+        /// Deletes a FixtureDto object from the collection by its ID.
         /// </summary>
-        /// <param name="id"> The ID of the FixtureDTO object to delete. </param>
+        /// <param name="id"> The ID of the FixtureDto object to delete. </param>
         /// <returns> A task that represents the asynchronous operation. The task result contains true if the deletion was successful; otherwise, false. </returns>
         public Task<bool> Delete(object id)
         {
@@ -129,22 +129,22 @@ namespace StubbedDtoLib
             return Task.FromResult(false);
         }
 
-        public Task<FixtureDTO?> GetById(object id)
+        public Task<FixtureDto?> GetById(object id)
         {
             if (id.GetType() == typeof(int))
             {
-                foreach (FixtureDTO fixture in _fixtures)
+                foreach (FixtureDto fixture in _fixtures)
                 {
                     if (fixture.Id == (int)id)
                     {
-                        return Task.FromResult<FixtureDTO?>(fixture);
+                        return Task.FromResult<FixtureDto?>(fixture);
                     }
                 }
             }
-            return Task.FromResult<FixtureDTO?>(null);
+            return Task.FromResult<FixtureDto?>(null);
         }
 
-        public Task<FixtureDTO?> GetById(params object[] id)
+        public Task<FixtureDto?> GetById(params object[] id)
         {
             throw new NotImplementedException();
         }

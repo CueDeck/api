@@ -12,7 +12,7 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 // Activate Identity APIs
 builder.Services
-    .AddIdentityApiEndpoints<ApplicationUser>(options =>
+    .AddIdentityApiEndpoints<UserEntity>(options =>
     {
         options.SignIn.RequireConfirmedEmail = true;
         options.User.RequireUniqueEmail = true;
@@ -30,7 +30,7 @@ builder.Services
 builder.Services.AddDbContext<ApplicationDbContext>(
     options => options.UseInMemoryDatabase("AppDb"));
 
-builder.Services.AddSingleton<IGenericRespository<FixtureDTO>, StubbedFixtureService>();
+builder.Services.AddSingleton<IGenericRespository<FixtureDto>, StubbedFixtureService>();
 builder.Services.AddControllers();
 
 

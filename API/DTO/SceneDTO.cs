@@ -1,6 +1,6 @@
 ﻿namespace DTO
 {
-    public class SceneDTO : ContenerDTO
+    public class SceneDto : ContenerDto
     {
         /// <summary>
         /// Gets or sets the time value, in seconds.

@@ -1,6 +1,6 @@
 ﻿namespace DTO
 {
-    public class FixtureDTO : ContenerDTO
+    public class FixtureDto : ContenerDto
     {
         /// <summary>
         /// Gets or sets the name of the manufacturer.

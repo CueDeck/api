@@ -9,7 +9,7 @@ namespace RegieMaster_API
     /// <summary>
     /// Context for the application database
     /// </summary>
-    public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
+    public class ApplicationDbContext : IdentityDbContext<UserEntity>
     {
         /// <summary>
         /// Constructor for the application DB context
@@ -21,7 +21,7 @@ namespace RegieMaster_API
             Database.EnsureCreated(); // ensure DB is created at initialization
         }
 
-        static PasswordHasher<ApplicationUser> hasher = new();
+        static PasswordHasher<UserEntity> hasher = new();
 
         /// <summary>
         /// Configure the model creating
@@ -55,8 +55,8 @@ namespace RegieMaster_API
             var alias = CreateUser(ADMIN_ID, ADMIN_EMAIL, ADMIN_PASSWORD, ADMIN_NICKNAME);
             var userTemp = CreateUser(USER_ID, USER_EMAIL, USER_PASSEWORD, USER_NICKNAME);
 
-            builder.Entity<ApplicationUser>().HasData(alias); // Add the user to the DB
-            builder.Entity<ApplicationUser>().HasData(userTemp);
+            builder.Entity<UserEntity>().HasData(alias); // Add the user to the DB
+            builder.Entity<UserEntity>().HasData(userTemp);
 
             // Add the admin role
             builder.Entity<IdentityUserRole<string>>().HasData(
@@ -67,9 +67,9 @@ namespace RegieMaster_API
             );
         }
 
-        ApplicationUser CreateUser(string id, string email, string password, string nickName)
+        UserEntity CreateUser(string id, string email, string password, string nickName)
         {
-            ApplicationUser user = new()
+            UserEntity user = new()
             {
                 Id = id,
                 Email = email,

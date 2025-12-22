@@ -1,6 +1,6 @@
 ﻿namespace DTO
 {
-    public class TaskDTO : ElementDTO
+    public class TaskDto : ElementDto
     {
         /// <summary>
         /// Gets or sets the name of the task.

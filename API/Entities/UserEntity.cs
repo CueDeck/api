@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Microsoft.AspNetCore.Identity;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -7,16 +8,16 @@ using System.Threading.Tasks;
 namespace Entities
 {
     // Primary Key: Id
-    public class UserEntity
+    public class UserEntity : IdentityUser 
     {
-        public long Id { get; set; }
+        /// <summary>
+        /// Gets or sets the nickname of the user.
+        /// </summary>
+        public string? Nickname { get; set; }
 
-        public string Email { get; set; }
-
-        public string Username { get; set; }
-
-        public string Password { get; set; }
-
+        /// <summary>
+        /// Gets or sets a value indicating whether the user has administrative privileges.
+        /// </summary>
         public bool IsAdmin { get; set; }
 
         // Navigation property
