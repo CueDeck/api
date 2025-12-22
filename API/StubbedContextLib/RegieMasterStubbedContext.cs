@@ -21,9 +21,10 @@ namespace StubbedContextLib
             base.OnModelCreating(modelBuilder);
 
             // Seed a minimal coherent graph to validate migrations and database creation
+            // THAT'S SHITTY & I'LL FIX IT LATER (maybe)
             modelBuilder.Entity<UserEntity>().HasData(
-                new UserEntity { Id = 1, Email = "admin@example.com", Username = "admin", Password = "admin123", IsAdmin = true },
-                new UserEntity { Id = 2, Email = "user@example.com", Username = "tech", Password = "tech123", IsAdmin = false }
+                new UserEntity { Id = 1, Email = "admin@example.com", UserName = "admin", Password = "admin123", IsAdmin = true },
+                new UserEntity { Id = 2, Email = "user@example.com", UserName = "tech", Password = "tech123", IsAdmin = false }
             );
 
             modelBuilder.Entity<FixtureEntity>().HasData(

@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 namespace Entities
 {
     // Primary Key: Id
-    public class UserEntity : IdentityUser 
+    public class UserEntity : IdentityUser<int>
     {
         /// <summary>
         /// Gets or sets the nickname of the user.
@@ -19,6 +19,9 @@ namespace Entities
         /// Gets or sets a value indicating whether the user has administrative privileges.
         /// </summary>
         public bool IsAdmin { get; set; }
+
+        /// THAT'S A SHIT TEMPORARY FIX UNTIL I FIX IT LATER (maybe)
+        public string Password { get; set; }
 
         // Navigation property
         public ICollection<FixtureEntity> Fixtures { get; set; }
