@@ -24,8 +24,8 @@ namespace Entities
         public string Password { get; set; }
 
         // Navigation property
-        public ICollection<FixtureEntity> Fixtures { get; set; }
+        public ICollection<FixtureEntity> Fixtures { get; set; } = [];
 
-        public ICollection<SpectacleEntity> Spectacles { get; set; }
+        public ICollection<SpectacleEntity> Spectacles { get; set; } = [];
     }
 }
