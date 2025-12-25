@@ -1,12 +1,7 @@
 ﻿namespace DTO
 {
-    public class ChannelDto
+    public class ChannelDto : ElementDto
     {
-        /// <summary>
-        /// Gets or sets the unique identifier for the entity.
-        /// </summary>
-        public int Id { get; set; }
-
         /// <summary>
         /// Gets or sets the integer value associated with this instance.
         /// </summary>
