@@ -7,5 +7,14 @@
         public long CountPerPage { get; set; }
         public IEnumerable<T> Items { get; set; } = null!;
 
+        public PagingResult() { }
+
+        public PagingResult(IEnumerable<T> items, long totalCount, long pageIndex, long countPerPage)
+        {
+            Items = items;
+            TotalCount = totalCount;
+            PageIndex = pageIndex;
+            CountPerPage = countPerPage;
+        }
     }
 }

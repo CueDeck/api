@@ -21,6 +21,12 @@ namespace ContextLib
 
         public DbSet<ChannelEntity> ChannelsSet { get; set; }
 
+        public RegieMasterSqlServerContext(DbContextOptions<RegieMasterSqlServerContext> options)
+            : base(options)
+        {
+            Database.EnsureCreated(); // ensure DB is created at initialization
+        }
+
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
             => optionsBuilder.UseSqlServer(@"Server=(localdb)\mssqllocaldb;Database=RegieMasterDb;Trusted_Connection=True;");
 

@@ -10,33 +10,27 @@ namespace RegieMaster_API.Controllers
     /// <summary>
     /// Controller for all fixture operations.
     /// </summary>
+    /// <remarks>
+    /// Initializes a new instance of the <see cref="FixturesController"/> class.
+    /// </remarks>
+    /// <param name="service">The service used to manage <see cref="FixtureDto"/> objects. This service provides the core business logic
+    /// for fixture-related operations.</param>
+    /// <param name="logger">The logger instance used to log diagnostic and operational information for the controller.</param>
     [ApiController]
     [ApiVersion("2.0")]
     [Route("api/v{version:apiVersion}/fixtures")]
-    public class FixtureController : ControllerBase
+    public class FixturesController(IGenericService<FixtureDto, FixtureDto> service, ILogger<FixturesController> logger) : ControllerBase
     {
-        private readonly IGenericRespository<FixtureDto> _service;
-        private readonly ILogger<FixtureController> _logger;
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="FixtureController"/> class.
-        /// </summary>
-        /// <param name="service">The service used to manage <see cref="FixtureDto"/> objects. This service provides the core business logic
-        /// for fixture-related operations.</param>
-        /// <param name="logger">The logger instance used to log diagnostic and operational information for the controller.</param>
-
-        public FixtureController(IGenericRespository<FixtureDto> service, ILogger<FixtureController> logger)
-        {
-            _service = service;
-            _logger = logger;
-        }
+        private readonly IGenericService<FixtureDto, FixtureDto> _service = service;
+        private readonly ILogger<FixturesController> _logger = logger;
 
         /// <summary>
         /// Retrieves a paginated list of fixtures based on the specified criteria.
         /// </summary>
         /// <remarks>This endpoint requires the user to be authorized with the "USER" role. The method
         /// supports pagination and filtering to efficiently retrieve fixtures. Ensure that the <paramref name="index"/>
-        /// and <paramref name="count"/> parameters are within valid ranges to avoid errors.</remarks>
+        /// and <paramref name="count"/> parameters are within valid ranges to avoid errors.
+        /// </remarks>
         /// <param name="index">The zero-based index of the first fixture to retrieve. Must be non-negative.</param>
         /// <param name="count">The maximum number of fixtures to retrieve. Must be greater than zero.</param>
         /// <param name="crtiteria">The criteria used to filter or sort the fixtures. Defaults to "ById".</param>
@@ -90,7 +84,7 @@ namespace RegieMaster_API.Controllers
             {
                 return BadRequest("Fixture ID must be 0 for new fixtures.");
             }
-            return Created(nameof(PostFixture), result);
+            return CreatedAtAction(nameof(GetFixtures), new { id = result.Id }, result);
         }
 
 
@@ -122,7 +116,7 @@ namespace RegieMaster_API.Controllers
             {
                 return NotFound("Fixture not found.");
             }
-            return Created(nameof(PutFixture), result);
+            return Ok(result);
         }
 
         /// <summary>

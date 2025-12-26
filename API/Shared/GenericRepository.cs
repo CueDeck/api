@@ -14,102 +14,52 @@ namespace Shared
     /// entities. This repository is intended to be used as a base for data access layers that require reusable and
     /// type-safe CRUD operations.</remarks>
     /// <typeparam name="TEntity">The type of the entity managed by the repository. Must be a reference type.</typeparam>
-    public class GenericRepository<TEntity> : IGenericRespository<TEntity> where TEntity : class
+    public class GenericRepository<TEntity>(DbContext context) : IGenericRepository<TEntity> where TEntity : class
     {
-        public DbContext Context { get; set; }
-        public DbSet<TEntity> Set { get; set; }
+        private readonly DbSet<TEntity> _set = context.Set<TEntity>();
 
-        public GenericRepository(DbContext context)
+        public async Task<PagingResult<TEntity>> GetAll(int index = 0, int count = 10)
         {
-            Context = context;
-            Set = Context.Set<TEntity>();
+            var total = await _set.CountAsync();
+            var items =  await _set.Skip(index * count).Take(count).ToListAsync();
+            return new PagingResult<TEntity>(items, total, index, count);
         }
 
-        public Task<PagingResult<TEntity>> GetAll(int index = 0, int count = 1)
+        public async Task<TEntity?> GetById(params object[] id)
+            => await _set.FindAsync(id);
+
+        public async Task<PagingResult<TEntity>> Find(Expression<Func<TEntity, bool>> predicate, int index = 0, int count = 10)
         {
-            return Task.FromResult(GetItems(index, count));
+            IQueryable<TEntity> query = _set.Where(predicate);
+            var total = await query.CountAsync();
+            var items = await query.Skip(index * count).Take(count).ToListAsync();
+
+            return new PagingResult<TEntity>(items, total, index, count);
         }
 
-        public virtual async Task<TEntity?> GetById(params object[] id)
-        => await Set.FindAsync(id);
-
-        public virtual PagingResult<TEntity> GetItems(Expression<Func<TEntity, bool>>? filter = null,
-                                             int index = 0, int count = 10,
-                                             params string[] includeProperties)
-            => GetItems(filter, null, index, count, includeProperties);
-
-        public virtual PagingResult<TEntity> GetItems(Func<IQueryable<TEntity>, IOrderedQueryable<TEntity>>? orderBy = null,
-                                             int index = 0, int count = 10,
-                                             params string[] includeProperties)
-            => GetItems(null, orderBy, index, count, includeProperties);
-
-        public virtual PagingResult<TEntity> GetItems(int index = 0, int count = 10,
-                                             params string[] includeProperties)
-            => GetItems(null, null, index, count, includeProperties);
-
-        public virtual PagingResult<TEntity> GetItems(Expression<Func<TEntity, bool>>? filter = null,
-                                             Func<IQueryable<TEntity>, IOrderedQueryable<TEntity>>? orderBy = null,
-                                             int index = 0, int count = 10,
-                                             params string[] includeProperties)
+        public async Task<TEntity?> Insert(TEntity t)
         {
-            IQueryable<TEntity> query = Set;
-            if (filter != null)
-            {
-                query = query.Where(filter);
-            }
-            foreach (string includeProperty in includeProperties)
-            {
-                query = query.Include(includeProperty);
-            }
-            long totalCount = query.LongCount();
-            if (orderBy != null)
-            {
-                query = orderBy(query);
-            }
-            return new PagingResult<TEntity>
-            {
-                TotalCount = totalCount,
-                PageIndex = index,
-                CountPerPage = count,
-                Items = query.Skip(index * count)
-                        .Take(count)
-                        .ToList()
-            };
+            var entry = await _set.AddAsync(t);
+            return entry.Entity;
+
         }
 
-        public virtual Task<TEntity?> Insert(TEntity entity)
+        public async Task<TEntity?> Update(object id, TEntity t)
         {
-            if (Set.Entry(entity).IsKeySet)
-                return Task.FromResult<TEntity?>(null);
-            var entry = Set.Add(entity);
-            return Task.FromResult<TEntity?>(entry.Entity);
+            var existing = await _set.FindAsync(id);
+            if (existing == null) return null;
+
+            _set.Entry(existing).CurrentValues.SetValues(t);
+            return existing;
         }
 
-        public virtual void Insert(params TEntity[] entities)
+        public async Task<bool> Delete(object id)
         {
-            foreach (var entity in entities)
-            {
-                Insert(entity);
-            }
-        }
+            var existing = await _set.FindAsync(id);
+            if (existing == null) return false;
 
-        public virtual async Task<bool> Delete(object id)
-        {
-            TEntity? entity = Set.Find(id);
-            if (entity == null) return false;
-            Delete(entity);
+            _set.Remove(existing);
             return true;
-        }
-
-        public virtual void Delete(TEntity entity)
-        {
-            Set.Remove(entity);
-        }
-
-        public virtual Task<TEntity> Update(object id, TEntity entity)
-        {
-            Set.Update(entity);
-            return Task.FromResult(entity);
         }
     }
 }
