@@ -20,9 +20,6 @@ namespace Entities
         /// </summary>
         public bool IsAdmin { get; set; }
 
-        /// THAT'S A SHIT TEMPORARY FIX UNTIL I FIX IT LATER (maybe)
-        public string Password { get; set; }
-
         // Navigation property
         public ICollection<FixtureEntity> Fixtures { get; set; } = [];
 
