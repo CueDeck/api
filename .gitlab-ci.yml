@@ -26,7 +26,7 @@ build-swagger-json:
     - dotnet restore RegieMaster_API/RegieMaster_API.csproj
     - dotnet build RegieMaster_API/RegieMaster_API.csproj
     - dotnet publish RegieMaster_API/RegieMaster_API.csproj
-    - cd '$CI_PROJECT_DIR'
+    - cd $CI_PROJECT_DIR
     - dotnet tool run nswag aspnetcore2openapi /project:$PROJECT_PATH /output:$CI_PROJECT_DIR/docs/swagger.json
     - cat '$CI_PROJECT_DIR/docs/swagger.json'
   artifacts:
