@@ -65,6 +65,10 @@ build-swagger:
 push-swagger:
   extends: .push-documentation-image
   stage: 📦️ push
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "master"'
+      when: on_success
+    - when: never
   needs:
     - job: build-api
       artifacts: true
