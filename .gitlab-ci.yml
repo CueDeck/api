@@ -21,14 +21,14 @@ build-swagger-json:
   script: 
     - dotnet new tool-manifest
     - dotnet tool install NSwag.ConsoleCore
-    - mkdir -p $CI_PROJECT_DIR/docs
+    - mkdir -p '$CI_PROJECT_DIR/docs'
     - cd 'API/'
     - dotnet restore RegieMaster_API/RegieMaster_API.csproj
     - dotnet build RegieMaster_API/RegieMaster_API.csproj
     - dotnet publish RegieMaster_API/RegieMaster_API.csproj
-    - cd $CI_PROJECT_DIR
+    - cd '$CI_PROJECT_DIR'
     - dotnet tool run nswag aspnetcore2openapi /project:$PROJECT_PATH /output:$CI_PROJECT_DIR/docs/swagger.json
-    - cat $CI_PROJECT_DIR/docs/swagger.json
+    - cat '$CI_PROJECT_DIR/docs/swagger.json'
   artifacts:
     paths:
       - docs/*
@@ -43,7 +43,9 @@ build-api:
     DESTINATION_REGISTRY_IMAGE_NAME: '$CI_REGISTRY_IMAGE/api'
   allow_failure: true
   rules:
-    - when: on_success
+    - if: '$CI_COMMIT_BRANCH == "master"'
+      when: on_success
+    - when: never
 
 build-swagger:
   extends: .build-documentation
@@ -54,7 +56,9 @@ build-swagger:
     DOC_TYPE: 'SWAGGER'
   allow_failure: true
   rules:
-    - when: on_success
+    - if: '$CI_COMMIT_BRANCH == "master"'
+      when: on_success
+    - when: never
   needs:
     - job: build-swagger-json
 
@@ -90,35 +94,39 @@ deploy-api:
   stage: 🚀 deploy
   variables:
     CONTAINER_NAME: regie-master
-    CONTAINER_IMAGE_PATH: "$CI_REGISTRY_IMAGE/api:$CI_COMMIT_REF_SLUG"
+    CONTAINER_IMAGE_PATH: '$CI_REGISTRY_IMAGE/api:latest'
     NAMESPACE_NAME: iut-inf63-projets-etudiants-sae-assistant-regie
-    NAMESPACE_TOKEN: "$CI_NAMESPACE_TOKEN"
+    NAMESPACE_TOKEN: '$CI_NAMESPACE_TOKEN'
     CONTAINER_RAM: 500M
     CONTAINER_CPU: 0.1
   allow_failure: true
   rules:
-    - when: on_success
+    - if: '$CI_COMMIT_BRANCH == "master"'
+      when: on_success
+    - when: never
 
 deploy-swagger:
   extends: .deploy-image
   stage: 🚀 deploy
   variables:
     CONTAINER_NAME: regie-master-swagger
-    CONTAINER_IMAGE_PATH: "$CI_REGISTRY_IMAGE/swagger:$CI_COMMIT_REF_SLUG"
+    CONTAINER_IMAGE_PATH: '$CI_REGISTRY_IMAGE/swagger:latest'
     NAMESPACE_NAME: iut-inf63-projets-etudiants-sae-assistant-regie
-    NAMESPACE_TOKEN: "$CI_NAMESPACE_TOKEN"
+    NAMESPACE_TOKEN: '$CI_NAMESPACE_TOKEN'
   allow_failure: true
   rules:
-    - when: on_success
+    - if: '$CI_COMMIT_BRANCH == "master"'
+      when: on_success
+    - when: never
 
 sonarqube-check:
   stage: 🔎 sonar
   image: mcr.microsoft.com/dotnet/sdk:9.0
   variables:
-    SONAR_USER_HOME: $CI_PROJECT_DIR/.sonar  # Defines the location of the analysis task cache
+    SONAR_USER_HOME: '$CI_PROJECT_DIR/.sonar'  # Defines the location of the analysis task cache
     GIT_DEPTH: "0"  # Tells git to fetch all the branches of the project, required by the analysis task
   cache:
-    key: $CI_JOB_NAME
+    key: '$CI_JOB_NAME'
     paths:
       - .sonar/cache
   script: 
