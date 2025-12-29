@@ -18,8 +18,6 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Shared", "Shared\Shared.csp
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "StubbedDtoLib", "StubbedDtoLib\StubbedDtoLib.csproj", "{EA59A7D9-3994-444F-8931-81CC8AA144B7}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Dto.Tests", "..\tests\Dto.Tests\Dto.Tests.csproj", "{CE0362B1-E997-3713-0CBF-41B2F84062DD}"
-EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -58,10 +56,6 @@ Global
 		{EA59A7D9-3994-444F-8931-81CC8AA144B7}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{EA59A7D9-3994-444F-8931-81CC8AA144B7}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{EA59A7D9-3994-444F-8931-81CC8AA144B7}.Release|Any CPU.Build.0 = Release|Any CPU
-		{CE0362B1-E997-3713-0CBF-41B2F84062DD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{CE0362B1-E997-3713-0CBF-41B2F84062DD}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{CE0362B1-E997-3713-0CBF-41B2F84062DD}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{CE0362B1-E997-3713-0CBF-41B2F84062DD}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
