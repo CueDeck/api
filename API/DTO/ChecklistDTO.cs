@@ -1,6 +1,6 @@
 ﻿namespace DTO
 {
-    public class ChecklistDto : ContenerDto
+    public class ChecklistDto : ContainerDto
     {
     }
 }

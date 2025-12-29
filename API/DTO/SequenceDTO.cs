@@ -1,6 +1,6 @@
 ﻿namespace DTO
 {
-    public class SequenceDto : ContenerDto
+    public class SequenceDto : ContainerDto
     {
         /// <summary>
         /// Gets or sets the date and time when the object was created.

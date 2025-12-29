@@ -1,6 +1,6 @@
 ﻿namespace DTO
 {
-    public class SpectacleDto : ContenerDto
+    public class SpectacleDto : ContainerDto
     {
     }
 }
