@@ -1,9 +1,13 @@
-﻿using Entities;
+﻿using ContextLib.Configuration;
+using Entities;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 
 namespace ContextLib
 {
-    public class RegieMasterSqlServerContext : DbContext
+    public class RegieMasterSqlServerContext : IdentityDbContext<UserEntity, IdentityRole<int>, int>
     {
         public DbSet<UserEntity> UsersSet { get; set; }
 
@@ -21,18 +25,34 @@ namespace ContextLib
 
         public DbSet<ChannelEntity> ChannelsSet { get; set; }
 
+        /// <summary>
+        /// Constructor for the application DB context
+        /// </summary>
+        /// <param name="options"> Options for the DB context. </param>
         public RegieMasterSqlServerContext(DbContextOptions<RegieMasterSqlServerContext> options)
             : base(options)
         {
-            Database.EnsureCreated(); // ensure DB is created at initialization
+            //Database.EnsureCreated(); // ensure DB is created at initialization
         }
 
+        private static readonly PasswordHasher<UserEntity> hasher = new();
+
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
-            => optionsBuilder.UseSqlServer(@"Server=(localdb)\mssqllocaldb;Database=RegieMasterDb;Trusted_Connection=True;");
+        {
+            optionsBuilder.
+                UseSqlServer(@"Server=(localdb)\mssqllocaldb;Database=RegieMasterDb;Trusted_Connection=True;")
+                .ConfigureWarnings(warnings => warnings.Ignore(RelationalEventId.PendingModelChangesWarning));
+
+        }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
+            base.OnModelCreating(modelBuilder);
+
             modelBuilder.ApplyConfigurationsFromAssembly(typeof(RegieMasterSqlServerContext).Assembly);
+
+            // Seed deterministic Identity users and roles
+            modelBuilder.SeedDefaultUsersAndRoles();
         }
     }
 }

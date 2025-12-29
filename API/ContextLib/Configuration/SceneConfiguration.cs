@@ -1,7 +1,6 @@
 ﻿using Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using System.Reflection.Emit;
 
 namespace ContextLib.Configuration
 {
@@ -13,17 +12,29 @@ namespace ContextLib.Configuration
             builder.HasMany(sf => sf.SpectacleFixtures)
                 .WithMany(sc => sc.Scenes)
                 .UsingEntity<SceneSpectacleFixtureEntity>(
-                    ssf => ssf.HasOne<SpectacleFixtureEntity>().WithMany().HasForeignKey(fk => fk.IdSpectacleFixture),
-                    ssf => ssf.HasOne<SceneEntity>().WithMany().HasForeignKey(fk => fk.IdScene)
-                    );
+                    ssf => ssf.HasOne<SpectacleFixtureEntity>()
+                              .WithMany()
+                              .HasForeignKey(fk => fk.IdSpectacleFixture)
+                              .OnDelete(DeleteBehavior.NoAction),
+                    ssf => ssf.HasOne<SceneEntity>()
+                              .WithMany()
+                              .HasForeignKey(fk => fk.IdScene)
+                              .OnDelete(DeleteBehavior.NoAction) 
+                );
 
             // Scene - Channel : Many to Many
             builder.HasMany(c => c.Channels)
                 .WithMany(sc => sc.Scenes)
                 .UsingEntity<ConfigurationEntity>(
-                    c => c.HasOne<ChannelEntity>().WithMany().HasForeignKey(fk => fk.IdChannel),
-                    c => c.HasOne<SceneEntity>().WithMany().HasForeignKey(fk => fk.IdScene)
-                    );
+                    c => c.HasOne<ChannelEntity>()
+                          .WithMany()
+                          .HasForeignKey(fk => fk.IdChannel)
+                          .OnDelete(DeleteBehavior.NoAction),
+                    c => c.HasOne<SceneEntity>()
+                          .WithMany()
+                          .HasForeignKey(fk => fk.IdScene)
+                          .OnDelete(DeleteBehavior.NoAction) 
+                );
         }
     }
 }

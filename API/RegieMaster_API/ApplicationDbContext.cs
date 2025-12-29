@@ -31,9 +31,6 @@ namespace RegieMaster_API
         {
             base.OnModelCreating(builder);
 
-            // string ROLE_ADMIN_ID = Guid.NewGuid().ToString();
-            // string ROLE_USER_ID = Guid.NewGuid().ToString();
-
             const int ROLE_ADMIN_ID = 1;
             const int ROLE_USER_ID = 2;
 
@@ -43,14 +40,12 @@ namespace RegieMaster_API
             );
 
             // Temp user admin
-            // string ADMIN_ID = Guid.NewGuid().ToString();
             const int ADMIN_ID = 1;
             string ADMIN_EMAIL = "world.overlord@gmail.com";
             string ADMIN_PASSWORD = "Pw1234$";
             string ADMIN_NICKNAME = "WorldOverLord";
 
             // Temp user
-            // string USER_ID = Guid.NewGuid().ToString();
             const int USER_ID = 2;
             string USER_EMAIL = "user.test@gmail.com";
             string USER_PASSEWORD = "Pw9874*";

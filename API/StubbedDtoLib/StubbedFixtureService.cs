@@ -126,7 +126,7 @@ namespace StubbedDtoLib
         /// <param name="count"> The number of items per page. </param>
         /// <returns> A task that represents the asynchronous operation. The task result contains an enumerable of FixtureDto objects.
         /// </returns>
-        public Task<PagingResult<FixtureDto>> GetAll(int index = 0, int count = 10)
+        public Task<PagingResult<FixtureDto>> GetAll(int index, int count)
         {
             var items = _fixtures.Skip(index * count).Take(count).ToList();
             var result = new PagingResult<FixtureDto>(items, _fixtures.Count, index, count);

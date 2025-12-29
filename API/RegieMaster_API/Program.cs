@@ -18,9 +18,9 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services
     .AddIdentityApiEndpoints<UserEntity>(options =>
     {
-        //options.SignIn.RequireConfirmedEmail = true;
-        //options.User.RequireUniqueEmail = true;
-        //options.Password.RequiredLength = 8;
+        /*options.SignIn.RequireConfirmedEmail = true;
+        options.User.RequireUniqueEmail = true;
+        options.Password.RequiredLength = 8;*/
         options.Password.RequireDigit = true;
         options.Password.RequireUppercase = true;
         options.Password.RequireLowercase = true;

@@ -13,9 +13,15 @@ namespace ContextLib.Configuration
             builder.HasMany(s => s.Scenes)
                 .WithMany(sq => sq.Sequences)
                 .UsingEntity<SequenceSceneEntity>(
-                    ss => ss.HasOne<SceneEntity>().WithMany().HasForeignKey(fk => fk.IdScene),
-                    ss => ss.HasOne<SequenceEntity>().WithMany().HasForeignKey(fk => fk.IdSequence)
-                    );
+                    ss => ss.HasOne<SceneEntity>()
+                            .WithMany()
+                            .HasForeignKey(fk => fk.IdScene)
+                            .OnDelete(DeleteBehavior.Restrict),
+                    ss => ss.HasOne<SequenceEntity>()
+                            .WithMany()
+                            .HasForeignKey(fk => fk.IdSequence)
+                            .OnDelete(DeleteBehavior.Restrict)
+                );
         }
     }
 }
