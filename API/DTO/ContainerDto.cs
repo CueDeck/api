@@ -1,4 +1,5 @@
 ﻿using System.Collections.ObjectModel;
+using System.Diagnostics.CodeAnalysis;
 
 namespace DTO
 {
@@ -7,6 +8,7 @@ namespace DTO
         /// <summary>
         /// Gets or sets the name associated with the object.
         /// </summary>
+        [ExcludeFromCodeCoverage]
         public string Name { get; set; } = string.Empty;
 
         /// <summary>
