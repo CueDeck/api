@@ -137,7 +137,7 @@ sonarqube-check:
     - apt-get install --yes openjdk-17-jre
     - dotnet tool install --global dotnet-sonarscanner
     - export PATH="$PATH:$HOME/.dotnet/tools"
-    - 'dotnet sonarscanner begin /k:"RegieMaster_SonarQube" /d:sonar.login="$SONAR_TOKEN" /d:"sonar.host.url=$SONAR_HOST_URL" /d:sonar.coverage.exclusions="**/Program.cs,**/Migrations/**"'
+    - 'dotnet sonarscanner begin /k:"RegieMaster_SonarQube" /d:sonar.login="$SONAR_TOKEN" /d:"sonar.host.url=$SONAR_HOST_URL" /d:sonar.coverage.exclusions="**/Program.cs,**/Migrations/**" /d:sonar.cpd.exclusions="**/Migrations/**"'
     - dotnet build API/API_EF.sln
     - dotnet test tests/Tests.sln --no-build --collect:"XPlat Code Coverage" -- DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.Format=opencover
     - 'dotnet sonarscanner end /d:sonar.login="$SONAR_TOKEN"'
