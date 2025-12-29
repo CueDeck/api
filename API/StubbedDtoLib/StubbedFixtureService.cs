@@ -127,7 +127,6 @@ namespace StubbedDtoLib
 
         private int _lastId = 4;
 
-
         /// <summary>
         /// Orders the fixtures based on the given criteria.
         /// </summary>
@@ -147,92 +146,6 @@ namespace StubbedDtoLib
                     return fixtures.OrderBy(item => item.Id);
             }
         }
-
-        /*
-        public Task<PagingResult<FixtureDto>> GetAll(int index, int count)
-        {
-            var orderingItem = CriteriaToOrderBy(_fixtures, "ById");
-            var paginateResult = new PagingResult<FixtureDto>
-            {
-                TotalCount = _fixtures.Count(),
-                CountPerPage = count,
-                PageIndex = index,
-                Items = orderingItem.Skip(index * count).Take(count).ToList()
-            };
-            return Task.FromResult(paginateResult);
-        }
-
-        private int _lastId = 3;
-
-        
-        public Task<FixtureDto?> Insert(FixtureDto fixture)
-        {
-            if (fixture.Id != 0) return Task.FromResult<FixtureDto?>(null);
-
-            fixture.Id = ++_lastId;
-
-            int lastElementId = _fixtures.SelectMany(f => f.Elements).SelectMany(e => (e as ContenerDto)?.Elements ?? new Collection<ElementDto>()).Max(e => (int?)e.Id) ?? 1000;
-
-            foreach (var mode in fixture.Elements.OfType<ContenerDto>())
-            {
-                mode.Id = ++lastElementId;
-                foreach (var channel in mode.Elements)
-                {
-                    channel.Id = ++lastElementId;
-                }
-            }
-
-            _fixtures.Add(fixture);
-            return Task.FromResult<FixtureDto?>(fixture);
-        }
-
-        
-        public Task<FixtureDto?> Update(object id, FixtureDto fixture)
-        {
-            if (id is not int intId) return Task.FromResult<FixtureDto?>(null);
-
-            var existing = _fixtures.SingleOrDefault(f => f.Id == intId);
-            if (existing == null) return Task.FromResult<FixtureDto?>(null);
-
-            existing.Name = fixture.Name;
-            existing.Manufacturer = fixture.Manufacturer;
-            existing.Reference = fixture.Reference;
-            existing.Address = fixture.Address;
-
-            if (fixture.Elements != null && fixture.Elements.Any())
-            {
-                existing.Elements = fixture.Elements;
-            }
-
-            return Task.FromResult<FixtureDto?>(existing);
-        }
-
-        
-        public Task<bool> Delete(object id)
-        {
-            if (id.GetType() == typeof(int))
-            {
-                var fixtureToDelete = _fixtures.SingleOrDefault(f => f.Id == (int)id);
-                return Task.FromResult(fixtureToDelete != null && _fixtures.Remove(fixtureToDelete));
-            }
-            return Task.FromResult(false);
-        }
-
-        public Task<FixtureDto?> GetById(object id)
-        {
-            if (id.GetType() == typeof(int))
-            {
-                foreach (FixtureDto fixture in _fixtures)
-                {
-                    if (fixture.Id == (int)id)
-                    {
-                        return Task.FromResult<FixtureDto?>(fixture);
-                    }
-                }
-            }
-            return Task.FromResult<FixtureDto?>(null);
-        }
-        */
 
         /// <summary>
         /// Fetches a paginated list of FixtureDto objects based on the provided index, count, and criteria.

@@ -29,6 +29,7 @@
     /// logic for a specific entity, supporting operations such as querying, adding, updating, and deleting
     /// entities.</remarks>
     /// <typeparam name="T">The type of entity that the repository manages. Must be a reference type.</typeparam>
+    // YOU NEED TO DELETE THIS THING ONCE YOU FIX ALL THE REFERENCES
     public interface IGenericRespository<T> : IGenericService<T, T> where T : class
     {
 
