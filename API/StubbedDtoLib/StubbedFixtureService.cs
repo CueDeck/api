@@ -7,123 +7,95 @@ namespace StubbedDtoLib
 {
     public class StubbedFixtureService : IGenericService<FixtureDto, FixtureDto>
     {
-        private readonly List<FixtureDto> _fixtures =
-        [
-            new FixtureDto
+        private static ChannelDto CreateChannel(int id, int value, string type, bool isTechnical) =>
+            new()
             {
-                Id = 1,
-                Name = "PAR LED RGB",
-                Manufacturer = "Stairville",
-                Reference = "PAR-RGB-001",
-                Address = 1,
-                Elements =
-                [
-                    new ModeDto
-                    {
-                        Id = 101,
-                        Name = "8 CH",
-                        Elements =
-                        [
-                            new ChannelDto { Id = 1001, Value = 1, ChannelType = "Dimmer", IsTechnical = true },
-                            new ChannelDto { Id = 1002, Value = 2, ChannelType = "Red", IsTechnical = false },
-                            new ChannelDto { Id = 1003, Value = 3, ChannelType = "Green", IsTechnical = false },
-                            new ChannelDto { Id = 1004, Value = 4, ChannelType = "Blue", IsTechnical = false },
-                            new ChannelDto { Id = 1005, Value = 5, ChannelType = "Strobe", IsTechnical = true },
-                            new ChannelDto { Id = 1006, Value = 6, ChannelType = "Macro", IsTechnical = false },
-                            new ChannelDto { Id = 1007, Value = 7, ChannelType = "Speed", IsTechnical = true },
-                            new ChannelDto { Id = 1008, Value = 8, ChannelType = "Reset", IsTechnical = true }
-                        ]
-                    }
-                ]
-            },
-            new FixtureDto
-            {
-                Id = 2,
-                Name = "Moving Head Spot",
-                Manufacturer = "Martin",
-                Reference = "MH-SPOT-250",
-                Address = 20,
-                Elements =
-                [
-                    new ModeDto
-                    {
-                        Id = 102,
-                        Name = "16 CH",
-                        Elements =
-                        [
-                            new ChannelDto { Id = 2001, Value = 1, ChannelType = "Pan", IsTechnical = true },
-                            new ChannelDto { Id = 2002, Value = 2, ChannelType = "Tilt", IsTechnical = true },
-                            new ChannelDto { Id = 2003, Value = 3, ChannelType = "Pan Fine", IsTechnical = true },
-                            new ChannelDto { Id = 2004, Value = 4, ChannelType = "Tilt Fine", IsTechnical = true },
-                            new ChannelDto { Id = 2005, Value = 5, ChannelType = "Color", IsTechnical = false },
-                            new ChannelDto { Id = 2006, Value = 6, ChannelType = "Gobo", IsTechnical = false },
-                            new ChannelDto { Id = 2007, Value = 7, ChannelType = "Gobo Rotate", IsTechnical = false },
-                            new ChannelDto { Id = 2008, Value = 8, ChannelType = "Prism", IsTechnical = false },
-                            new ChannelDto { Id = 2009, Value = 9, ChannelType = "Focus", IsTechnical = false },
-                            new ChannelDto { Id = 2010, Value = 10, ChannelType = "Zoom", IsTechnical = false },
-                            new ChannelDto { Id = 2011, Value = 11, ChannelType = "Dimmer", IsTechnical = true },
-                            new ChannelDto { Id = 2012, Value = 12, ChannelType = "Strobe", IsTechnical = true },
-                            new ChannelDto { Id = 2013, Value = 13, ChannelType = "Macro", IsTechnical = false },
-                            new ChannelDto { Id = 2014, Value = 14, ChannelType = "Speed", IsTechnical = true },
-                            new ChannelDto { Id = 2015, Value = 15, ChannelType = "Control", IsTechnical = true },
-                            new ChannelDto { Id = 2016, Value = 16, ChannelType = "Reset", IsTechnical = true }
-                        ]
-                    }
-                ]
-            },
+                Id = id,
+                Value = value,
+                ChannelType = type,
+                IsTechnical = isTechnical
+            };
 
-            new FixtureDto
+        private static ModeDto CreateMode(int id, string name, params ChannelDto[] channels) =>
+            new()
             {
-                Id = 3,
-                Name = "Blinder 2x650W",
-                Manufacturer = "Showtec",
-                Reference = "BLINDER-02",
-                Address = 50,
-                Elements =
-                [
-                    new ModeDto
-                    {
-                        Id = 103,
-                        Name = "2 CH",
-                        Elements =
-                        [
-                            new ChannelDto { Id = 3001, Value = 1, ChannelType = "Lamp 1", IsTechnical = false },
-                            new ChannelDto { Id = 3002, Value = 2, ChannelType = "Lamp 2", IsTechnical = false }
-                        ]
-                    }
-                ]
-            },
+                Id = id,
+                Name = name,
+                Elements = new Collection<ElementDto>([.. channels.Cast<ElementDto>()])
+            };
 
-            new FixtureDto
+
+        private static FixtureDto CreateFixture(int id, string name, string manufacturer, string reference, int address, params ModeDto[] modes) =>
+            new()
             {
-                Id = 4,
-                Name = "Laser RGB",
-                Manufacturer = "Cameo",
-                Reference = "LASER-RGB-500",
-                Address = 60,
-                Elements =
-                [
-                    new ModeDto
-                    {
-                        Id = 104,
-                        Name = "10 CH",
-                        Elements =
-                        [
-                            new ChannelDto { Id = 4001, Value = 1, ChannelType = "Dimmer", IsTechnical = true },
-                            new ChannelDto { Id = 4002, Value = 2, ChannelType = "Red", IsTechnical = false },
-                            new ChannelDto { Id = 4003, Value = 3, ChannelType = "Green", IsTechnical = false },
-                            new ChannelDto { Id = 4004, Value = 4, ChannelType = "Blue", IsTechnical = false },
-                            new ChannelDto { Id = 4005, Value = 5, ChannelType = "Pattern", IsTechnical = false },
-                            new ChannelDto { Id = 4006, Value = 6, ChannelType = "Rotation", IsTechnical = false },
-                            new ChannelDto { Id = 4007, Value = 7, ChannelType = "Zoom", IsTechnical = false },
-                            new ChannelDto { Id = 4008, Value = 8, ChannelType = "Speed", IsTechnical = true },
-                            new ChannelDto { Id = 4009, Value = 9, ChannelType = "Control", IsTechnical = true },
-                            new ChannelDto { Id = 4010, Value = 10, ChannelType = "Reset", IsTechnical = true }
-                        ]
-                    }
-                ]
-            }
-        ];
+                Id = id,
+                Name = name,
+                Manufacturer = manufacturer,
+                Reference = reference,
+                Address = address,
+                Elements = new Collection<ElementDto>([.. modes.Cast<ElementDto>()])
+            };
+
+        private readonly List<FixtureDto> _fixtures = new()
+{
+    CreateFixture(
+        1, "PAR LED RGB", "Stairville", "PAR-RGB-001", 1,
+        CreateMode(101, "8 CH",
+            CreateChannel(1001, 1, "Dimmer", true),
+            CreateChannel(1002, 2, "Red", false),
+            CreateChannel(1003, 3, "Green", false),
+            CreateChannel(1004, 4, "Blue", false),
+            CreateChannel(1005, 5, "Strobe", true),
+            CreateChannel(1006, 6, "Macro", false),
+            CreateChannel(1007, 7, "Speed", true),
+            CreateChannel(1008, 8, "Reset", true)
+        )
+    ),
+    CreateFixture(
+        2, "Moving Head Spot", "Martin", "MH-SPOT-250", 20,
+        CreateMode(102, "16 CH",
+            CreateChannel(2001, 1, "Pan", true),
+            CreateChannel(2002, 2, "Tilt", true),
+            CreateChannel(2003, 3, "Pan Fine", true),
+            CreateChannel(2004, 4, "Tilt Fine", true),
+            CreateChannel(2005, 5, "Color", false),
+            CreateChannel(2006, 6, "Gobo", false),
+            CreateChannel(2007, 7, "Gobo Rotate", false),
+            CreateChannel(2008, 8, "Prism", false),
+            CreateChannel(2009, 9, "Focus", false),
+            CreateChannel(2010, 10, "Zoom", false),
+            CreateChannel(2011, 11, "Dimmer", true),
+            CreateChannel(2012, 12, "Strobe", true),
+            CreateChannel(2013, 13, "Macro", false),
+            CreateChannel(2014, 14, "Speed", true),
+            CreateChannel(2015, 15, "Control", true),
+            CreateChannel(2016, 16, "Reset", true)
+        )
+    ),
+    CreateFixture(
+        3, "Blinder 2x650W", "Showtec", "BLINDER-02", 50,
+        CreateMode(103, "2 CH",
+            CreateChannel(3001, 1, "Lamp 1", false),
+            CreateChannel(3002, 2, "Lamp 2", false)
+        )
+    ),
+    CreateFixture(
+        4, "Laser RGB", "Cameo", "LASER-RGB-500", 60,
+        CreateMode(104, "10 CH",
+            CreateChannel(4001, 1, "Dimmer", true),
+            CreateChannel(4002, 2, "Red", false),
+            CreateChannel(4003, 3, "Green", false),
+            CreateChannel(4004, 4, "Blue", false),
+            CreateChannel(4005, 5, "Pattern", false),
+            CreateChannel(4006, 6, "Rotation", false),
+            CreateChannel(4007, 7, "Zoom", false),
+            CreateChannel(4008, 8, "Speed", true),
+            CreateChannel(4009, 9, "Control", true),
+            CreateChannel(4010, 10, "Reset", true)
+        )
+    )
+};
+
 
         private int _lastId = 4;
 
