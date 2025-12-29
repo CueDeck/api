@@ -90,8 +90,7 @@ tests:
   # You may want to define separate testing jobs for different types of testing
   # (e.g. integration tests, unit tests etc).
   script:
-    - cd 'API/'
-    - 'dotnet test --no-restore'
+    - dotnet test ./tests --no-restore
 
 deploy-api:
   extends: .deploy-image
