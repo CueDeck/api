@@ -3,6 +3,7 @@ stages:
   - 📦️ push
   - 🧪 test
   - 🚀 deploy
+  - 🔎 sonar
 
 include:
   - project: 'IUT_INF63/generic-ci' # Référence au projet gitlab contenant les scripts ci génériques
@@ -42,7 +43,9 @@ build-api:
     DESTINATION_REGISTRY_IMAGE_NAME: '$CI_REGISTRY_IMAGE/api'
   allow_failure: true
   rules:
-    - when: on_success
+    - if: '$CI_COMMIT_BRANCH == "master"'
+      when: on_success
+    - when: never
 
 build-swagger:
   extends: .build-documentation
@@ -53,13 +56,19 @@ build-swagger:
     DOC_TYPE: 'SWAGGER'
   allow_failure: true
   rules:
-    - when: on_success
+    - if: '$CI_COMMIT_BRANCH == "master"'
+      when: on_success
+    - when: never
   needs:
     - job: build-swagger-json
 
 push-swagger:
   extends: .push-documentation-image
   stage: 📦️ push
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "master"'
+      when: on_success
+    - when: never
   needs:
     - job: build-api
       artifacts: true
@@ -81,32 +90,55 @@ tests:
   # You may want to define separate testing jobs for different types of testing
   # (e.g. integration tests, unit tests etc).
   script:
-    - cd 'API/'
-    - 'dotnet test --no-restore'
+    - dotnet test tests/Tests.sln --no-restore
 
 deploy-api:
   extends: .deploy-image
   stage: 🚀 deploy
   variables:
     CONTAINER_NAME: regie-master
-    CONTAINER_IMAGE_PATH: "$CI_REGISTRY_IMAGE/api:$CI_COMMIT_REF_SLUG"
+    CONTAINER_IMAGE_PATH: '$CI_REGISTRY_IMAGE/api:latest'
     NAMESPACE_NAME: iut-inf63-projets-etudiants-sae-assistant-regie
-    NAMESPACE_TOKEN: "$CI_NAMESPACE_TOKEN"
+    NAMESPACE_TOKEN: '$CI_NAMESPACE_TOKEN'
     CONTAINER_RAM: 500M
     CONTAINER_CPU: 0.1
   allow_failure: true
   rules:
-    - when: on_success
+    - if: '$CI_COMMIT_BRANCH == "master"'
+      when: on_success
+    - when: never
 
 deploy-swagger:
   extends: .deploy-image
   stage: 🚀 deploy
   variables:
     CONTAINER_NAME: regie-master-swagger
-    CONTAINER_IMAGE_PATH: "$CI_REGISTRY_IMAGE/swagger:$CI_COMMIT_REF_SLUG"
+    CONTAINER_IMAGE_PATH: '$CI_REGISTRY_IMAGE/swagger:latest'
     NAMESPACE_NAME: iut-inf63-projets-etudiants-sae-assistant-regie
-    NAMESPACE_TOKEN: "$CI_NAMESPACE_TOKEN"
+    NAMESPACE_TOKEN: '$CI_NAMESPACE_TOKEN'
   allow_failure: true
   rules:
-    - when: on_success
+    - if: '$CI_COMMIT_BRANCH == "master"'
+      when: on_success
+    - when: never
 
+sonarqube-check:
+  stage: 🔎 sonar
+  image: mcr.microsoft.com/dotnet/sdk:9.0
+  variables:
+    SONAR_USER_HOME: '$CI_PROJECT_DIR/.sonar'  # Defines the location of the analysis task cache
+    GIT_DEPTH: "0"  # Tells git to fetch all the branches of the project, required by the analysis task
+  cache:
+    key: '$CI_JOB_NAME'
+    paths:
+      - .sonar/cache
+  script:
+    - apt-get update
+    - apt-get install --yes openjdk-17-jre
+    - dotnet tool install --global dotnet-sonarscanner
+    - export PATH="$PATH:$HOME/.dotnet/tools"
+    - 'dotnet sonarscanner begin /k:"RegieMaster_SonarQube" /d:sonar.login="$SONAR_TOKEN" /d:"sonar.host.url=$SONAR_HOST_URL" /d:sonar.exclusions="**/Migrations/**" /d:sonar.coverage.exclusions="**/Program.cs"'
+    - dotnet build API/API_EF.sln
+    - dotnet test tests/Tests.sln --no-build --collect:"XPlat Code Coverage" -- DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.Format=opencover
+    - 'dotnet sonarscanner end /d:sonar.login="$SONAR_TOKEN"'
+  allow_failure: true

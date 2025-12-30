@@ -429,7 +429,7 @@ namespace StubbedContextLib.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
-                    b.Property<string>("Username")
+                    b.Property<string>("UserName")
                         .IsRequired()
                         .HasColumnType("TEXT");
 
@@ -444,7 +444,7 @@ namespace StubbedContextLib.Migrations
                             Email = "admin@example.com",
                             IsAdmin = true,
                             Password = "admin123",
-                            Username = "admin"
+                            UserName = "admin"
                         },
                         new
                         {
@@ -452,7 +452,7 @@ namespace StubbedContextLib.Migrations
                             Email = "user@example.com",
                             IsAdmin = false,
                             Password = "tech123",
-                            Username = "tech"
+                            UserName = "tech"
                         });
                 });
 

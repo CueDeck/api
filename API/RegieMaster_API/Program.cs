@@ -1,8 +1,65 @@
+using Asp.Versioning;
+using ContextLib;
+using DTO;
+using Entities;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using NSwag;
+using NSwag.Generation.Processors.Security;
+using RegieMaster_API;
+using Shared;
+using StubbedDtoLib;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
+// Activate Identity APIs
+builder.Services
+    .AddIdentityApiEndpoints<UserEntity>(options =>
+    {
+        /*options.SignIn.RequireConfirmedEmail = true;
+        options.User.RequireUniqueEmail = true;
+        options.Password.RequiredLength = 8;*/
+        options.Password.RequireDigit = true;
+        options.Password.RequireUppercase = true;
+        options.Password.RequireLowercase = true;
+        options.Password.RequireNonAlphanumeric = true;
+        options.Lockout.MaxFailedAccessAttempts = 5;
+        options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
+    })
+    .AddRoles<IdentityRole<int>>()
+    .AddEntityFrameworkStores<RegieMasterSqlServerContext>()
+    .AddDefaultTokenProviders(); // needed for email confirmation, password reset etc.
+
+// builder.Services.AddDbContext<ApplicationDbContext>(
+//     options => options.UseInMemoryDatabase("AppDb"));
+
+builder.Services.AddDbContext<RegieMasterSqlServerContext>();
+
+// Stubbed service
+builder.Services.AddSingleton<IGenericService<FixtureDto, FixtureDto>, StubbedFixtureService>();
+
+// EF implementation
+// builder.Services.AddScoped<IGenericService<FixtureDto, FixtureDto>, GenericService<FixtureEntity, FixtureDto>>();
 
 builder.Services.AddControllers();
+
+
+builder.Services.AddApiVersioning(options =>
+{
+    options.AssumeDefaultVersionWhenUnspecified = true;
+    options.DefaultApiVersion = new ApiVersion(2, 0); //same as ApiVersion.Default
+    options.ReportApiVersions = true;
+})
+.AddMvc(options => { })
+.AddApiExplorer(options =>
+{
+    options.GroupNameFormat = "'v'VVV";
+    options.SubstituteApiVersionInUrl = true;
+    options.AddApiVersionParametersWhenVersionNeutral = true;
+});
+
 
 builder.Services.AddOpenApiDocument(options => {
     options.PostProcess = document =>
@@ -30,12 +87,28 @@ builder.Services.AddOpenApiDocument(options => {
         };
         // document.Servers.Add(new OpenApiServer() { Url = $"https://my-api-servers.fr/" });
     };
+    options.AddSecurity("JWT", [], new NSwag.OpenApiSecurityScheme
+    {
+        Type = OpenApiSecuritySchemeType.ApiKey,
+        Name = "Authorization",
+        In = OpenApiSecurityApiKeyLocation.Header,
+        Description = "IDK."
+    });
+    options.OperationProcessors.Add(
+        new AspNetCoreOperationSecurityScopeProcessor("JWT"));
 });
 
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
+builder.Services.AddAuthorizationBuilder()
+    .AddPolicy("RequireAdministratorRole", policy => policy.RequireRole("ADMIN"));
+
 var app = builder.Build();
+
+app.MapGroup("authentication")
+    .MapIdentityApi<UserEntity>()
+    .WithTags("Authentication");
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())

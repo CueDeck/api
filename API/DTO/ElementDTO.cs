@@ -1,6 +1,6 @@
 ﻿namespace DTO
 {
-    public abstract class ElementDTO
+    public abstract class ElementDto
     {
         /// <summary>
         /// Gets or sets the unique identifier for the entity.

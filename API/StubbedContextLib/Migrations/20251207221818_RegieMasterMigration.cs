@@ -48,7 +48,7 @@ namespace StubbedContextLib.Migrations
                     Id = table.Column<long>(type: "INTEGER", nullable: false)
                         .Annotation("Sqlite:Autoincrement", true),
                     Email = table.Column<string>(type: "TEXT", nullable: false),
-                    Username = table.Column<string>(type: "TEXT", nullable: false),
+                    UserName = table.Column<string>(type: "TEXT", nullable: false),
                     Password = table.Column<string>(type: "TEXT", nullable: false),
                     IsAdmin = table.Column<bool>(type: "INTEGER", nullable: false)
                 },
@@ -311,7 +311,7 @@ namespace StubbedContextLib.Migrations
 
             migrationBuilder.InsertData(
                 table: "UsersSet",
-                columns: new[] { "Id", "Email", "IsAdmin", "Password", "Username" },
+                columns: new[] { "Id", "Email", "IsAdmin", "Password", "UserName" },
                 values: new object[,]
                 {
                     { 1L, "admin@example.com", true, "admin123", "admin" },

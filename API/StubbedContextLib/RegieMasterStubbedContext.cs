@@ -1,5 +1,6 @@
 ﻿using ContextLib;
 using Entities;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -16,15 +17,34 @@ namespace StubbedContextLib
             base.OnConfiguring(optionsBuilder);
         }
 
+        private static readonly PasswordHasher<UserEntity> hasher = new();
+        
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
 
             // Seed a minimal coherent graph to validate migrations and database creation
-            modelBuilder.Entity<UserEntity>().HasData(
-                new UserEntity { Id = 1, Email = "admin@example.com", Username = "admin", Password = "admin123", IsAdmin = true },
-                new UserEntity { Id = 2, Email = "user@example.com", Username = "tech", Password = "tech123", IsAdmin = false }
-            );
+            var admin = new UserEntity
+            {
+                Id = 1,
+                UserName = "admin",
+                Email = "admin@example.com",
+                IsAdmin = true
+            };
+
+            admin.PasswordHash = hasher.HashPassword(admin, "Admin@123");
+
+            var user = new UserEntity
+            {
+                Id = 2,
+                UserName = "tech",
+                Email = "user@example.com",
+                IsAdmin = false
+            };
+
+            user.PasswordHash = hasher.HashPassword(user, "tech123");
+
+            modelBuilder.Entity<UserEntity>().HasData(admin, user);
 
             modelBuilder.Entity<FixtureEntity>().HasData(
                 new FixtureEntity { Id = 1, Name = "Wash 200", Manufacturer = "BeamCo", Reference = "BW-200" },

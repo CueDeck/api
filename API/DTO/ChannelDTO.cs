@@ -1,12 +1,9 @@
-﻿namespace DTO
-{
-    public class ChannelDTO
-    {
-        /// <summary>
-        /// Gets or sets the unique identifier for the entity.
-        /// </summary>
-        public int Id { get; set; }
+﻿using System.Diagnostics.CodeAnalysis;
 
+namespace DTO
+{
+    public class ChannelDto : ElementDto
+    {
         /// <summary>
         /// Gets or sets the integer value associated with this instance.
         /// </summary>
@@ -15,6 +12,7 @@
         /// <summary>
         /// Gets or sets the type of the communication channel.
         /// </summary>
+        [ExcludeFromCodeCoverage]
         public string ChannelType { get; set; } = string.Empty;
 
         /// <summary>
