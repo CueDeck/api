@@ -9,13 +9,15 @@
     /// manage data access for various entity types, supporting flexible and reusable data operations.</remarks>
     /// <typeparam name="TInput">The type of the input entity used for insert and update operations. Must be a reference type.</typeparam>
     /// <typeparam name="TOutput">The type of the output entity returned by retrieval operations. Must be a reference type.</typeparam>
-    public interface IGenericService<TInput, TOutput> where TInput : class where TOutput : class
+    public interface IGenericService<TInput, TOutput> 
+        where TInput : class 
+        where TOutput : class
     {
-        public Task<PagingResult<TOutput>> GetAll(int index = 0, int count = 1);
-        public Task<TOutput?> GetById(params object[] id);
-        public Task<TOutput?> Insert(TInput t);
-        public Task<TOutput?> Update(object id, TInput t);
-        public Task<bool> Delete(object id);
+        Task<PagingResult<TOutput>> GetAll(int index = 0, int count = 1);
+        Task<TOutput?> GetById(int id);
+        Task<TOutput?> Insert(TInput input);
+        Task<TOutput?> Update(int id, TInput input);
+        Task<bool> Delete(int id);
     }
 
     /// <summary>
@@ -27,6 +29,7 @@
     /// logic for a specific entity, supporting operations such as querying, adding, updating, and deleting
     /// entities.</remarks>
     /// <typeparam name="T">The type of entity that the repository manages. Must be a reference type.</typeparam>
+    // YOU NEED TO DELETE THIS THING ONCE YOU FIX ALL THE REFERENCES
     public interface IGenericRespository<T> : IGenericService<T, T> where T : class
     {
 

@@ -1,6 +1,6 @@
 ﻿namespace DTO
 {
-    public class ModeDTO : ContenerDTO
+    public class ModeDto : ContainerDto
     {
     }
 }
