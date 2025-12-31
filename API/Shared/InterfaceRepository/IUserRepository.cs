@@ -16,7 +16,7 @@ namespace Shared.InterfaceRepository
             int count = 10);
 
         Task<PagingResult<UserEntity>> GetUsersByName(
-            string username,
+            string nickname,
             UserOrderingCriteria criterium = UserOrderingCriteria.None,
             int index = 0,
             int count = 10);
