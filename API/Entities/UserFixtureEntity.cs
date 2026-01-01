@@ -10,7 +10,7 @@ namespace Entities
     public class UserFixtureEntity
     {
         //Foreign key
-        public int IdUser { get; set; }
+        public long IdUser { get; set; }
 
         public long IdFixture { get; set; }
     }

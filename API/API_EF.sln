@@ -18,7 +18,11 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Model", "Model\Model.csproj
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Shared", "Shared\Shared.csproj", "{DF13AAEC-3D9E-4E07-A09C-BB6A17D92531}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "StubbedDtoLib", "StubbedDtoLib\StubbedDtoLib.csproj", "{EA59A7D9-3994-444F-8931-81CC8AA144B7}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "StubbedLib", "StubbedDtoLib\StubbedLib.csproj", "{EA59A7D9-3994-444F-8931-81CC8AA144B7}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RegieMaster.Services", "Services\RegieMaster.Services.csproj", "{79BBAC64-3DDE-44E8-A442-ADA0B41F19C9}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RegieMaster.Repository", "RegieMaster.Repository\RegieMaster.Repository.csproj", "{FC89C544-C0D7-41A1-8A44-B050AC6D41D2}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -62,6 +66,14 @@ Global
 		{EA59A7D9-3994-444F-8931-81CC8AA144B7}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{EA59A7D9-3994-444F-8931-81CC8AA144B7}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{EA59A7D9-3994-444F-8931-81CC8AA144B7}.Release|Any CPU.Build.0 = Release|Any CPU
+		{79BBAC64-3DDE-44E8-A442-ADA0B41F19C9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{79BBAC64-3DDE-44E8-A442-ADA0B41F19C9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{79BBAC64-3DDE-44E8-A442-ADA0B41F19C9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{79BBAC64-3DDE-44E8-A442-ADA0B41F19C9}.Release|Any CPU.Build.0 = Release|Any CPU
+		{FC89C544-C0D7-41A1-8A44-B050AC6D41D2}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{FC89C544-C0D7-41A1-8A44-B050AC6D41D2}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{FC89C544-C0D7-41A1-8A44-B050AC6D41D2}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{FC89C544-C0D7-41A1-8A44-B050AC6D41D2}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

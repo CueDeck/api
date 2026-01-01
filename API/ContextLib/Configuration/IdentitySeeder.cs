@@ -9,12 +9,12 @@ namespace ContextLib.Configuration
         public static void SeedDefaultUsersAndRoles(this ModelBuilder modelBuilder)
         {
             // Roles
-            const int ROLE_ADMIN_ID = 1;
-            const int ROLE_USER_ID = 2;
+            const long ROLE_ADMIN_ID = 1;
+            const long ROLE_USER_ID = 2;
 
-            modelBuilder.Entity<IdentityRole<int>>().HasData(
-                new IdentityRole<int> { Id = ROLE_ADMIN_ID, Name = "ADMIN", NormalizedName = "ADMIN" },
-                new IdentityRole<int> { Id = ROLE_USER_ID, Name = "USER", NormalizedName = "USER" }
+            modelBuilder.Entity<IdentityRole<long>>().HasData(
+                new IdentityRole<long> { Id = ROLE_ADMIN_ID, Name = "ADMIN", NormalizedName = "ADMIN" },
+                new IdentityRole<long> { Id = ROLE_USER_ID, Name = "USER", NormalizedName = "USER" }
             );
 
             // Precomputed password hashes
@@ -30,13 +30,13 @@ namespace ContextLib.Configuration
             modelBuilder.Entity<UserEntity>().HasData(user);
 
             // UserRoles
-            modelBuilder.Entity<IdentityUserRole<int>>().HasData(
-                new IdentityUserRole<int> { RoleId = ROLE_ADMIN_ID, UserId = admin.Id },
-                new IdentityUserRole<int> { RoleId = ROLE_USER_ID, UserId = user.Id }
+            modelBuilder.Entity<IdentityUserRole<long>>().HasData(
+                new IdentityUserRole<long> { RoleId = ROLE_ADMIN_ID, UserId = admin.Id },
+                new IdentityUserRole<long> { RoleId = ROLE_USER_ID, UserId = user.Id }
             );
         }
 
-        private static UserEntity CreateUser(int id, string email, string nickname, string passwordHash)
+        private static UserEntity CreateUser(long id, string email, string nickname, string passwordHash)
         {
             return new UserEntity
             {

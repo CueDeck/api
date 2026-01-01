@@ -10,6 +10,10 @@ namespace Entities
     {
         RED,
         GREEN,
-        BLUE
+        BLUE,
+        DIMMER,
+        TILT,
+        PAN,
+        GENERIC
     }
 }

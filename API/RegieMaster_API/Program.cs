@@ -3,13 +3,12 @@ using ContextLib;
 using DTO;
 using Entities;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
 using NSwag;
 using NSwag.Generation.Processors.Security;
-using RegieMaster_API;
+using RegieMaster.Repository;
+using RegieMaster.Services;
 using Shared;
-using StubbedDtoLib;
+using StubbedLib;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -28,7 +27,7 @@ builder.Services
         options.Lockout.MaxFailedAccessAttempts = 5;
         options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
     })
-    .AddRoles<IdentityRole<int>>()
+    .AddRoles<IdentityRole<long>>()
     .AddEntityFrameworkStores<RegieMasterSqlServerContext>()
     .AddDefaultTokenProviders(); // needed for email confirmation, password reset etc.
 
@@ -38,10 +37,12 @@ builder.Services
 builder.Services.AddDbContext<RegieMasterSqlServerContext>();
 
 // Stubbed service
-builder.Services.AddSingleton<IGenericService<FixtureDto, FixtureDto>, StubbedFixtureService>();
+builder.Services.AddSingleton<IFixtureRepository, StubbedFixtureRepository>();
+builder.Services.AddSingleton<IGenericService<FixtureDto, FixtureDto>, FixtureService>();
 
 // EF implementation
-// builder.Services.AddScoped<IGenericService<FixtureDto, FixtureDto>, GenericService<FixtureEntity, FixtureDto>>();
+// builder.Services.AddScoped<IFixtureRepository, EfFixtureRepository>();
+// builder.Services.AddScoped<IGenericService<FixtureDto, FixtureDto>, FixtureService>();
 
 builder.Services.AddControllers();
 

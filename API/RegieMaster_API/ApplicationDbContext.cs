@@ -9,7 +9,7 @@ namespace RegieMaster_API
     /// <summary>
     /// Context for the application database
     /// </summary>
-    public class ApplicationDbContext : IdentityDbContext<UserEntity, IdentityRole<int>, int>
+    public class ApplicationDbContext : IdentityDbContext<UserEntity, IdentityRole<long>, long>
     {
         /// <summary>
         /// Constructor for the application DB context
@@ -34,19 +34,19 @@ namespace RegieMaster_API
             const int ROLE_ADMIN_ID = 1;
             const int ROLE_USER_ID = 2;
 
-            builder.Entity<IdentityRole<int>>().HasData(
-                new IdentityRole<int> { Id = ROLE_ADMIN_ID, Name = "ADMIN", NormalizedName = "ADMIN"/*, ConcurrencyStamp = ROLE_ADMIN_ID*/ },
-                new IdentityRole<int> { Id = ROLE_USER_ID, Name = "USER", NormalizedName = "USER"/*, ConcurrencyStamp = ROLE_USER_ID*/ }
+            builder.Entity<IdentityRole<long>>().HasData(
+                new IdentityRole<long> { Id = ROLE_ADMIN_ID, Name = "ADMIN", NormalizedName = "ADMIN"/*, ConcurrencyStamp = ROLE_ADMIN_ID*/ },
+                new IdentityRole<long> { Id = ROLE_USER_ID, Name = "USER", NormalizedName = "USER"/*, ConcurrencyStamp = ROLE_USER_ID*/ }
             );
 
             // Temp user admin
-            const int ADMIN_ID = 1;
+            const long ADMIN_ID = 1;
             string ADMIN_EMAIL = "world.overlord@gmail.com";
             string ADMIN_PASSWORD = "Pw1234$";
             string ADMIN_NICKNAME = "WorldOverLord";
 
             // Temp user
-            const int USER_ID = 2;
+            const long USER_ID = 2;
             string USER_EMAIL = "user.test@gmail.com";
             string USER_PASSEWORD = "Pw9874*";
             string USER_NICKNAME = "UserTest";
@@ -59,13 +59,13 @@ namespace RegieMaster_API
             builder.Entity<UserEntity>().HasData(userTemp);
 
             // Add the admin role
-            builder.Entity<IdentityUserRole<int>>().HasData(
-                new IdentityUserRole<int> { RoleId = ROLE_ADMIN_ID, UserId = alias.Id },
-                new IdentityUserRole<int> { RoleId = ROLE_USER_ID, UserId = userTemp.Id }
+            builder.Entity<IdentityUserRole<long>>().HasData(
+                new IdentityUserRole<long> { RoleId = ROLE_ADMIN_ID, UserId = alias.Id },
+                new IdentityUserRole<long> { RoleId = ROLE_USER_ID, UserId = userTemp.Id }
             );
         }
 
-        private static UserEntity CreateUser(int id, string email, string password, string nickName)
+        private static UserEntity CreateUser(long id, string email, string password, string nickName)
         {
             UserEntity user = new()
             {

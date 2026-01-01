@@ -14,10 +14,10 @@
         where TOutput : class
     {
         Task<PagingResult<TOutput>> GetAll(int index = 0, int count = 1);
-        Task<TOutput?> GetById(int id);
+        Task<TOutput?> GetById(long id);
         Task<TOutput?> Insert(TInput input);
-        Task<TOutput?> Update(int id, TInput input);
-        Task<bool> Delete(int id);
+        Task<TOutput?> Update(long id, TInput input);
+        Task<bool> Delete(long id);
     }
 
     /// <summary>

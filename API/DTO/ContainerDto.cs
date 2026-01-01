@@ -3,7 +3,7 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace DTO
 {
-    public abstract class ContainerDto : ElementDto
+    public class ContainerDto : ElementDto
     {
         /// <summary>
         /// Gets or sets the name associated with the object.
