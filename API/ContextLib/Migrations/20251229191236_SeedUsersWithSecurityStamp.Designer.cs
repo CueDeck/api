@@ -11,7 +11,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 namespace ContextLib.Migrations
 {
-    [DbContext(typeof(RegieMasterSqlServerContext))]
+    [DbContext(typeof(RegieMasterDbContext))]
     [Migration("20251229191236_SeedUsersWithSecurityStamp")]
     partial class SeedUsersWithSecurityStamp
     {

@@ -10,8 +10,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 namespace ContextLib.Migrations
 {
-    [DbContext(typeof(RegieMasterSqlServerContext))]
-    partial class RegieMasterSqlServerContextModelSnapshot : ModelSnapshot
+    [DbContext(typeof(RegieMasterDbContext))]
+    partial class RegieMasterDbContextModelSnapshot : ModelSnapshot
     {
         protected override void BuildModel(ModelBuilder modelBuilder)
         {

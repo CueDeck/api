@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore.Diagnostics;
 
 namespace ContextLib
 {
-    public class RegieMasterSqlServerContext : IdentityDbContext<UserEntity, IdentityRole<long>, long>
+    public class RegieMasterDbContext : IdentityDbContext<UserEntity, IdentityRole<long>, long>
     {
         public DbSet<UserEntity> UsersSet { get; set; }
 
@@ -29,7 +29,7 @@ namespace ContextLib
         /// Constructor for the application DB context
         /// </summary>
         /// <param name="options"> Options for the DB context. </param>
-        public RegieMasterSqlServerContext(DbContextOptions<RegieMasterSqlServerContext> options)
+        public RegieMasterDbContext(DbContextOptions<RegieMasterDbContext> options)
             : base(options)
         {
             //Database.EnsureCreated(); // ensure DB is created at initialization
@@ -49,7 +49,7 @@ namespace ContextLib
         {
             base.OnModelCreating(modelBuilder);
 
-            modelBuilder.ApplyConfigurationsFromAssembly(typeof(RegieMasterSqlServerContext).Assembly);
+            modelBuilder.ApplyConfigurationsFromAssembly(typeof(RegieMasterDbContext).Assembly);
 
             // Seed deterministic Identity users and roles
             modelBuilder.SeedDefaultUsersAndRoles();
