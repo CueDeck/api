@@ -1,10 +1,10 @@
 ﻿namespace DTO
 {
-    public abstract class ElementDto
+    public class ElementDto
     {
         /// <summary>
         /// Gets or sets the unique identifier for the entity.
         /// </summary>
-        public int Id { get; set; }
+        public long Id { get; set; }
     }
 }

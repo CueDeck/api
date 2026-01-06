@@ -14,25 +14,9 @@
         where TOutput : class
     {
         Task<PagingResult<TOutput>> GetAll(int index = 0, int count = 1);
-        Task<TOutput?> GetById(int id);
+        Task<TOutput?> GetById(long id);
         Task<TOutput?> Insert(TInput input);
-        Task<TOutput?> Update(int id, TInput input);
-        Task<bool> Delete(int id);
-    }
-
-    /// <summary>
-    /// Defines a generic repository interface for performing data access operations on entities of type <typeparamref
-    /// name="T"/>.
-    /// </summary>
-    /// <remarks>This interface extends <see cref="IGenericService{T, T}"/>, providing a contract for
-    /// repository patterns that operate on a single entity type. Implementations typically encapsulate data access
-    /// logic for a specific entity, supporting operations such as querying, adding, updating, and deleting
-    /// entities.</remarks>
-    /// <typeparam name="T">The type of entity that the repository manages. Must be a reference type.</typeparam>
-    // YOU NEED TO DELETE THIS THING ONCE YOU FIX ALL THE REFERENCES
-    public interface IGenericRespository<T> : IGenericService<T, T> where T : class
-    {
-
+        Task<TOutput?> Update(long id, TInput input);
+        Task<bool> Delete(long id);
     }
 }
-

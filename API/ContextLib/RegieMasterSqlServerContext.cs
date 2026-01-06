@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore.Diagnostics;
 
 namespace ContextLib
 {
-    public class RegieMasterSqlServerContext : IdentityDbContext<UserEntity, IdentityRole<int>, int>
+    public class RegieMasterSqlServerContext : IdentityDbContext<UserEntity, IdentityRole<long>, long>
     {
         public DbSet<UserEntity> UsersSet { get; set; }
 

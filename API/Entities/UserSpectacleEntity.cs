@@ -10,7 +10,7 @@ namespace Entities
     public class UserSpectacleEntity
     {
         //Foreign Keys
-        public int IdUser { get; set; }
+        public long IdUser { get; set; }
 
         public long IdSpectacle { get; set; }
     }

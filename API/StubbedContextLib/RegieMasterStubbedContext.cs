@@ -92,7 +92,7 @@ namespace StubbedContextLib
                     FadeIn = 5,
                     FadeOut = 5,
                     Intensity = 80,
-                    Date = new DateOnly(2024, 1, 10),
+                    Date = new DateTime(2024, 1, 10),
                     IdSpectacle = 1
                 },
                 new SceneEntity
@@ -103,7 +103,7 @@ namespace StubbedContextLib
                     FadeIn = 3,
                     FadeOut = 4,
                     Intensity = 70,
-                    Date = new DateOnly(2024, 1, 12),
+                    Date = new DateTime(2024, 1, 12),
                     IdSpectacle = 1
                 }
             );

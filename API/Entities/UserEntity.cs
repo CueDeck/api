@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 namespace Entities
 {
     // Primary Key: Id
-    public class UserEntity : IdentityUser<int>
+    public class UserEntity : IdentityUser<long>
     {
         /// <summary>
         /// Gets or sets the nickname of the user.

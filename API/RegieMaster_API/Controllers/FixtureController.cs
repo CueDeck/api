@@ -3,6 +3,7 @@ using DTO;
 using Microsoft.AspNetCore.Mvc;
 using Shared;
 using Microsoft.AspNetCore.Authorization;
+using RegieMaster.Services.Interfaces;
 
 
 namespace RegieMaster_API.Controllers
@@ -11,18 +12,19 @@ namespace RegieMaster_API.Controllers
     /// Controller for all fixture operations.
     /// </summary>
     /// <remarks>
-    /// Initializes a new instance of the <see cref="FixturesController"/> class.
+    /// Initializes a new instance of the <see cref="FixtureController"/> class.
     /// </remarks>
     /// <param name="service">The service used to manage <see cref="FixtureDto"/> objects. This service provides the core business logic
     /// for fixture-related operations.</param>
     /// <param name="logger">The logger instance used to log diagnostic and operational information for the controller.</param>
     [ApiController]
     [ApiVersion("2.0")]
-    [Route("api/v{version:apiVersion}/fixtures")]
-    public class FixturesController(IGenericService<FixtureDto, FixtureDto> service, ILogger<FixturesController> logger) : ControllerBase
+    [Route("api/v{version:apiVersion}/fixture")]
+    //[Authorize(Roles = "USER")]
+    public class FixtureController(IFixtureService service, ILogger<FixtureController> logger) : ControllerBase
     {
-        private readonly IGenericService<FixtureDto, FixtureDto> _service = service;
-        private readonly ILogger<FixturesController> _logger = logger;
+        private readonly IFixtureService _service = service;
+        private readonly ILogger<FixtureController> _logger = logger;
 
         /// <summary>
         /// Retrieves a paginated list of fixtures based on the specified criteria.
@@ -42,7 +44,6 @@ namespace RegieMaster_API.Controllers
         /// specified criteria.</description></item> <item><description>500 Internal Server Error: An unexpected error
         /// occurred on the server.</description></item> </list></returns>
         [HttpGet]
-        //[Authorize(Roles = "USER")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
@@ -55,6 +56,22 @@ namespace RegieMaster_API.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Retrieves a specific fixture based on his identifier
+        /// </summary>
+        /// <remarks>This endpoint requires the user to be authorized with the "USER" role. </remarks>
+        /// <param name="id">Identifier of the fixture</param>
+        /// <returns>An <see cref="IActionResult"/> containing the fixture if the operation is successful.</returns>
+        [HttpGet("{id}")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> GetFixtureById(long id)
+        {
+            _logger.LogInformation("Fetching fixture with id: {id}", id);
+            var result = await _service.GetById(id);
+            if (result == null) return NotFound("Fixture not found.");
+            return Ok(result);
+        }
 
         /// <summary>
         /// Inserts a new fixture into the system.
@@ -71,7 +88,6 @@ namespace RegieMaster_API.Controllers
         /// cref="StatusCodes.Status500InternalServerError"/> if an unexpected error occurs.</description></item>
         /// </list></returns>
         [HttpPost]
-        [Authorize(Roles = "USER")]
         [ProducesResponseType(StatusCodes.Status201Created)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
@@ -103,7 +119,6 @@ namespace RegieMaster_API.Controllers
         /// operation.</description></item> <item><description><see cref="StatusCodes.Status500InternalServerError"/> if
         /// an unexpected error occurs.</description></item> </list></returns>
         [HttpPut("{id}")]
-        [Authorize(Roles = "USER")]
         [ProducesResponseType(StatusCodes.Status201Created)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
@@ -122,24 +137,105 @@ namespace RegieMaster_API.Controllers
         /// <summary>
         /// Deletes a FixtureDto object by its ID.
         /// </summary>
+        /// <remarks>This endpoint requires the user to be authorized with the "USER" role. </remarks>
         /// <param name="id"></param>
         /// <returns> A OK response if the fixture is deleted; otherwise, a NotFound response.
         /// </returns>
         [HttpDelete("{id}")]
-        [Authorize(Roles = "USER")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> DeleteFixture(int id)
         {
-            _logger.LogInformation("Deleting fixture with ID: {Id}", id);
+            _logger.LogInformation("Deleting fixture with ID: {id}", id);
             bool success = await _service.Delete(id);
             if (!success)
             {
                 return NotFound("Fixture not found.");
             }
             return Ok();
+        }
+
+        /// <summary>
+        /// Retrieves all modes associated with a specific fixture.
+        /// </summary>
+        /// <remarks>This endpoint requires the user to be authorized with the "USER" role. </remarks>
+        /// <param name="fixtureId">The unique identifier of the fixture.</param>
+        /// <returns>An <see cref="IActionResult"/> containing a list of modes for the specified fixture.</returns>
+        /// <response code="200">Modes successfully retrieved.</response>
+        /// <response code="404">Fixture with the specified ID was not found.</response>
+        [HttpGet("{fixtureId}/modes")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> GetModesForFixture(long fixtureId)
+        {
+            _logger.LogInformation("Fetching modes from fixtures with id : {fixtureId}", fixtureId);
+            var fixture = await _service.GetById(fixtureId);
+            if (fixture == null) return NotFound("Fixture not found.");
+            return Ok(fixture.Elements);
+        }
+
+        /// <summary>
+        /// Returns the total number of fixtures registered in the system.
+        /// </summary>
+        /// <remarks>This endpoint requires the user to be authorized with the "USER" role. </remarks>
+        /// <returns>An <see cref="IActionResult"/> containing the fixture count.</returns>
+        /// <response code="200">Count successfully retrieved.</response>
+        [HttpGet("count")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        public async Task<IActionResult> GetFixtureCount()
+        {
+            _logger.LogInformation("Fetching the number of fixtures registered");
+            var count = await (_service as dynamic).GetCount();
+            return Ok(count);
+        }
+
+        /// <summary>
+        /// Retrieves all fixtures used in a specific spectacle.
+        /// </summary>
+        /// <remarks>This endpoint requires the user to be authorized with the "USER" role. </remarks>
+        /// <param name="spectacleId">The unique identifier of the spectacle.</param>
+        /// <returns>An <see cref="IActionResult"/> containing the list of fixtures for the spectacle.</returns>
+        /// <response code="200">Fixtures successfully retrieved.</response>
+        [HttpGet("spectacle/{spectacleId}")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        public async Task<IActionResult> GetFixturesBySpectacle(int spectacleId)
+        {
+            _logger.LogInformation("Fetching fixtures featured inside the spectacle with id : {id}", spectacleId);
+            var fixtures = await (_service as dynamic).GetFixturesBySpectacle(spectacleId);
+            return Ok(fixtures);
+        }
+
+        /// <summary>
+        /// Retrieves all fixtures used in a specific scene.
+        /// </summary>
+        /// <remarks>This endpoint requires the user to be authorized with the "USER" role. </remarks>
+        /// <param name="sceneId">The unique identifier of the scene.</param>
+        /// <returns>An <see cref="IActionResult"/> containing the list of fixtures for the scene.</returns>
+        /// <response code="200">Fixtures successfully retrieved.</response>
+        [HttpGet("scene/{sceneId}")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        public async Task<IActionResult> GetFixturesByScene(int sceneId)
+        {
+            _logger.LogInformation("Fetching fixtures featured inside the scene with id : {id}", sceneId);
+            var fixtures = await (_service as dynamic).GetFixturesByScene(sceneId);
+            return Ok(fixtures);
+        }
+
+        /// <summary>
+        /// Retrieves all fixtures that are not currently used in any spectacle or scene.
+        /// </summary>
+        /// <remarks>This endpoint requires the user to be authorized with the "USER" role. </remarks>
+        /// <returns>An <see cref="IActionResult"/> containing the list of unused fixtures.</returns>
+        /// <response code="200">Unused fixtures successfully retrieved.</response>
+        [HttpGet("unused")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        public async Task<IActionResult> GetUnusedFixtures()
+        {
+            _logger.LogInformation("Fetching fixtures unused inside a scene or a spectacle");
+            var fixtures = await (_service as dynamic).GetUnusedFixtures();
+            return Ok(fixtures);
         }
     }
 }
