@@ -22,6 +22,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "StubbedDtoLib", "StubbedDto
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Repositories", "Repositories\Repositories.csproj", "{AB41AD81-3A67-487C-B40B-BE274A4A5701}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "UnitOfWork", "UnitOfWork\UnitOfWork.csproj", "{13C7110D-7272-77C1-DD98-AE98CACEAEEF}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -68,6 +70,10 @@ Global
 		{AB41AD81-3A67-487C-B40B-BE274A4A5701}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{AB41AD81-3A67-487C-B40B-BE274A4A5701}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{AB41AD81-3A67-487C-B40B-BE274A4A5701}.Release|Any CPU.Build.0 = Release|Any CPU
+		{13C7110D-7272-77C1-DD98-AE98CACEAEEF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{13C7110D-7272-77C1-DD98-AE98CACEAEEF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{13C7110D-7272-77C1-DD98-AE98CACEAEEF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{13C7110D-7272-77C1-DD98-AE98CACEAEEF}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
