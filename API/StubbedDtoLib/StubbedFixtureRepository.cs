@@ -1,5 +1,5 @@
 ﻿using Entities;
-using RegieMaster.Repository;
+using Repositories.Interfaces;
 using Shared;
 using System.Linq.Expressions;
 

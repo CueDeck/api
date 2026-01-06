@@ -1,16 +1,12 @@
 ﻿using Entities;
+using Shared;
 using Shared.OrderingCriteria;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
-namespace Shared.InterfaceRepository
+namespace Repositories.Interfaces
 {
     public interface ISpectacleFixtureRepository : IGenericRepository<SpectacleFixtureEntity>
     {
-        Task<PagingResult<SpectacleFixtureEntity>> GetBySpectacle(
+        /*Task<PagingResult<SpectacleFixtureEntity>> GetBySpectacle(
             long spectacleId,
             SpectacleFixtureOrderingCriteria criterium = SpectacleFixtureOrderingCriteria.None,
             int index = 0,
@@ -20,6 +16,6 @@ namespace Shared.InterfaceRepository
             long modeId,
             SpectacleFixtureOrderingCriteria criterium = SpectacleFixtureOrderingCriteria.None,
             int index = 0,
-            int count = 10);
+            int count = 10);*/
     }
 }

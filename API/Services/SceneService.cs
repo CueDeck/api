@@ -1,8 +1,7 @@
 ﻿using DTO;
-using Entities;
-using RegieMaster.Repository;
 using RegieMaster.Services.Interfaces;
 using RegieMaster.Services.Mappers;
+using Repositories.Interfaces;
 using Shared;
 
 namespace RegieMaster.Services

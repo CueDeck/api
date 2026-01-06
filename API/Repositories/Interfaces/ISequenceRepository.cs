@@ -1,16 +1,12 @@
 ﻿using Entities;
+using Shared;
 using Shared.OrderingCriteria;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
-namespace Shared.InterfaceRepository
+namespace Repositories.Interfaces
 {
     public interface ISequenceRepository : IGenericRepository<SequenceEntity>
     {
-        Task<PagingResult<SequenceEntity>> GetAllSequences(
+        /*Task<PagingResult<SequenceEntity>> GetAllSequences(
             SequenceOrderingCriteria criterium = SequenceOrderingCriteria.None,
             int index = 0,
             int count = 10);
@@ -25,6 +21,6 @@ namespace Shared.InterfaceRepository
             string name,
             SequenceOrderingCriteria criterium = SequenceOrderingCriteria.None,
             int index = 0,
-            int count = 10);
+            int count = 10);*/
     }
 }

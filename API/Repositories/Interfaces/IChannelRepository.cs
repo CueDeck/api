@@ -1,16 +1,13 @@
 ﻿using Entities;
+using Shared;
 using Shared.OrderingCriteria;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
-namespace Shared.InterfaceRepository
+
+namespace Repositories.Interfaces
 {
     public interface IChannelRepository : IGenericRepository<ChannelEntity>
     {
-        Task<PagingResult<ChannelEntity>> GetAllChannels(
+        /*Task<PagingResult<ChannelEntity>> GetAllChannels(
             ChannelOrderingCriteria criterium = ChannelOrderingCriteria.None,
             int index = 0,
             int count = 10);
@@ -25,6 +22,6 @@ namespace Shared.InterfaceRepository
             long sceneId,
             ChannelOrderingCriteria criterium = ChannelOrderingCriteria.None,
             int index = 0,
-            int count = 10);
+            int count = 10);*/
     }
 }

@@ -1,13 +1,8 @@
 ﻿using ContextLib;
 using Entities;
+using Repositories.Interfaces;
 using Shared;
-using Shared.InterfaceRepository;
 using Shared.OrderingCriteria;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Repositories
 {

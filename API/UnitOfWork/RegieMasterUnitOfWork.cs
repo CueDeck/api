@@ -1,7 +1,7 @@
 ﻿using ContextLib;
 using Repositories;
+using Repositories.Interfaces;
 using Shared;
-using Shared.InterfaceRepository;
 using System;
 using System.Collections.Generic;
 using System.Linq;

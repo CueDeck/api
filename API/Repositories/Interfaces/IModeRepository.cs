@@ -1,16 +1,12 @@
 ﻿using Entities;
+using Shared;
 using Shared.OrderingCriteria;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
-namespace Shared.InterfaceRepository
+namespace Repositories.Interfaces
 {
     public interface IModeRepository : IGenericRepository<ModeEntity>
     {
-        Task<PagingResult<ModeEntity>> GetAllModes(
+        /*Task<PagingResult<ModeEntity>> GetAllModes(
             ModeOrderingCriteria criterium = ModeOrderingCriteria.None,
             int index = 0,
             int count = 10);
@@ -19,6 +15,6 @@ namespace Shared.InterfaceRepository
             long fixtureId,
             ModeOrderingCriteria criterium = ModeOrderingCriteria.None,
             int index = 0,
-            int count = 10);
+            int count = 10);*/
     }
 }

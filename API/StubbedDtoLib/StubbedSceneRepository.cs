@@ -1,5 +1,5 @@
 ﻿using Entities;
-using RegieMaster.Repository;
+using Repositories.Interfaces;
 using Shared;
 using System.Linq.Expressions;
 
@@ -16,8 +16,8 @@ namespace StubbedLib
                 Intensity = 100,
                 FadeIn = 2,
                 FadeOut = 2,
-                Channels = new List<ChannelEntity>(),
-                SpectacleFixtures = new List<SpectacleFixtureEntity>()
+                Channels = [],
+                SpectacleFixtures = []
             }
         ];
 

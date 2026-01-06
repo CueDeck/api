@@ -1,13 +1,8 @@
 ﻿using ContextLib;
 using Entities;
+using Repositories.Interfaces;
 using Shared;
-using Shared.InterfaceRepository;
 using Shared.OrderingCriteria;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Repositories
 {
@@ -43,6 +38,21 @@ namespace Repositories
             int count = 10)
         {
             return Find(sc => sc.Name.Contains(name), index, count);
+        }
+
+        public Task<bool> AddFixture(long sceneId, long fixtureId, long modeId)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task<bool> RemoveFixture(long sceneId, long fixtureId)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task<bool> UpdateChannels(long sceneId, IEnumerable<ChannelEntity> channels)
+        {
+            throw new NotImplementedException();
         }
     }
 }
