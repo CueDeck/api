@@ -2,6 +2,7 @@
 using DTO;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
+using RegieMaster.Services.Interfaces;
 using Shared;
 
 namespace RegieMaster_API.Controllers
@@ -18,9 +19,18 @@ namespace RegieMaster_API.Controllers
     [ApiController]
     [ApiVersion("2.0")]
     [Route("api/v{version:apiVersion}/scenes")]
-    public class SceneController(IGenericService<SceneDto, SceneDto> service, ILogger<SceneController> logger) : ControllerBase
+    public class SceneController(ISceneService service, ILogger<SceneController> logger) : ControllerBase
     {
-        private readonly IGenericService<SceneDto, SceneDto> _service = service;
+        private readonly ISceneService _service = service;
         private readonly ILogger<SceneController> _logger = logger;
+
+        // TODO: Implement related endpoints here
+        [HttpGet("todo")]
+        [ProducesResponseType(StatusCodes.Status501NotImplemented)]
+        public IActionResult Todo()
+        {
+            return StatusCode(501, "Not implemented yet");
+        }
+
     }
 }

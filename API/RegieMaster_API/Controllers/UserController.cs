@@ -1,7 +1,8 @@
 ﻿using Asp.Versioning;
 using DTO;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Shared;
+using RegieMaster.Services.Interfaces;
 
 namespace RegieMaster_API.Controllers
 {
@@ -17,9 +18,48 @@ namespace RegieMaster_API.Controllers
     [ApiController]
     [ApiVersion("2.0")]
     [Route("api/v{version:apiVersion}/users")]
-    public class UserController(IGenericService<UserDto, UserDto> service, ILogger<UserController> logger) : ControllerBase
+    // [Authorize(Roles = "ADMIN")]
+    public class UserController(IUserService service, ILogger<UserController> logger) : ControllerBase
     {
-        private readonly IGenericService<UserDto, UserDto> _service = service;
+        private readonly IUserService _service = service;
         private readonly ILogger<UserController> _logger = logger;
+
+        [HttpGet]
+        public async Task<IActionResult> GetAll(int index = 0, int count = 10)
+        {
+            var result = await _service.GetAll(index, count);
+            return Ok(result);
+        }
+
+        [HttpGet("{id}")]
+        public async Task<IActionResult> GetById(long id)
+        {
+            var user = await _service.GetById(id);
+            if (user == null) return NotFound();
+            return Ok(user);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Create([FromBody] UserDto dto)
+        {
+            var user = await _service.Insert(dto);
+            return CreatedAtAction(nameof(GetById), new { id = user!.Id }, user);
+        }
+
+        [HttpPut("{id}")]
+        public async Task<IActionResult> Update(long id, [FromBody] UserDto dto)
+        {
+            var user = await _service.Update(id, dto);
+            if (user == null) return NotFound();
+            return Ok(user);
+        }
+
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> Delete(long id)
+        {
+            var success = await _service.Delete(id);
+            if (!success) return NotFound();
+            return NoContent();
+        }
     }
 }

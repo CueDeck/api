@@ -1,5 +1,6 @@
 ﻿using DTO;
 using RegieMaster.Repository;
+using RegieMaster.Services.Interfaces;
 using RegieMaster.Services.Mappers;
 using Shared;
 
@@ -8,7 +9,7 @@ namespace RegieMaster.Services
     /// <summary>
     /// Provides CRUD operations and additional business logic for managing <see cref="FixtureDto"/> objects.
     /// </summary>
-    public class FixtureService : IGenericService<FixtureDto, FixtureDto>
+    public class FixtureService : IFixtureService
     {
         private readonly IFixtureRepository _repository;
 
@@ -63,7 +64,7 @@ namespace RegieMaster.Services
         /// </summary>
         /// <param name="fixtureId">The ID of the fixture.</param>
         /// <returns>A list of <see cref="ModeDto"/> objects for the fixture.</returns>
-        public async Task<List<ModeDto>> GetModesForFixture(long fixtureId)
+        public async Task<IEnumerable<ModeDto>> GetModesForFixture(long fixtureId)
         {
             var modes = await _repository.GetAllModes(fixtureId);
             return modes.Select(FixtureMapper.ToDto).ToList();
@@ -83,7 +84,7 @@ namespace RegieMaster.Services
         /// </summary>
         /// <param name="spectacleId">The ID of the spectacle.</param>
         /// <returns>A list of <see cref="FixtureDto"/> objects used in the spectacle.</returns>
-        public async Task<List<FixtureDto>> GetFixturesBySpectacle(long spectacleId)
+        public async Task<IEnumerable<FixtureDto>> GetFixturesBySpectacle(long spectacleId)
         {
             var fixtures = await _repository.GetFixturesBySpectacle(spectacleId);
             return fixtures.Select(FixtureMapper.ToDto).ToList();
@@ -94,7 +95,7 @@ namespace RegieMaster.Services
         /// </summary>
         /// <param name="sceneId">The ID of the scene.</param>
         /// <returns>A list of <see cref="FixtureDto"/> objects used in the scene.</returns>
-        public async Task<List<FixtureDto>> GetFixturesByScene(long sceneId)
+        public async Task<IEnumerable<FixtureDto>> GetFixturesByScene(long sceneId)
         {
             var fixtures = await _repository.GetFixturesByScene(sceneId);
             return fixtures.Select(FixtureMapper.ToDto).ToList();
@@ -106,7 +107,7 @@ namespace RegieMaster.Services
         /// <param name="spectacleId">Optional spectacle ID to exclude used fixtures.</param>
         /// <param name="sceneId">Optional scene ID to exclude used fixtures.</param>
         /// <returns>A list of unused <see cref="FixtureDto"/> objects.</returns>
-        public async Task<List<FixtureDto>> GetUnusedFixtures(long? spectacleId = null, long? sceneId = null)
+        public async Task<IEnumerable<FixtureDto>> GetUnusedFixtures(long? spectacleId = null, long? sceneId = null)
         {
             var fixtures = await _repository.GetUnusedFixtures(spectacleId, sceneId);
             return fixtures.Select(FixtureMapper.ToDto).ToList();

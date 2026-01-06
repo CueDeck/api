@@ -22,5 +22,14 @@ namespace RegieMaster_API.Controllers
     {
         private readonly IGenericService<SpectacleDto, SpectacleDto> _service = service;
         private readonly ILogger<SpectacleController> _logger = logger;
+
+        // TODO: Implement related endpoints here
+        [HttpGet("todo")]
+        [ProducesResponseType(StatusCodes.Status501NotImplemented)]
+        public IActionResult Todo()
+        {
+            return StatusCode(501, "Not implemented yet");
+        }
+
     }
 }

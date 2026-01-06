@@ -1,0 +1,14 @@
+﻿using DTO;
+using Shared;
+
+namespace RegieMaster.Services.Interfaces
+{
+    public interface IFixtureService : IGenericService<FixtureDto, FixtureDto>
+    {
+        Task<int> GetCount();
+        Task<IEnumerable<ModeDto>> GetModesForFixture(long fixtureId);
+        Task<IEnumerable<FixtureDto>> GetFixturesBySpectacle(long spectacleId);
+        Task<IEnumerable<FixtureDto>> GetFixturesByScene(long sceneId);
+        Task<IEnumerable<FixtureDto>> GetUnusedFixtures(long? spectacleId = null, long? sceneId = null);
+    }
+}

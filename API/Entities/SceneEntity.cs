@@ -21,7 +21,7 @@ namespace Entities
 
         public int Intensity { get; set; }
 
-        public DateOnly Date { get; set; }
+        public DateTime Date { get; set; }
 
         //Foreign Keys
         public long IdSpectacle { get; set; }

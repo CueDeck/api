@@ -7,6 +7,8 @@ using NSwag;
 using NSwag.Generation.Processors.Security;
 using RegieMaster.Repository;
 using RegieMaster.Services;
+using RegieMaster.Services.Interfaces;
+using Services;
 using Shared;
 using StubbedLib;
 
@@ -38,7 +40,13 @@ builder.Services.AddDbContext<RegieMasterSqlServerContext>();
 
 // Stubbed service
 builder.Services.AddSingleton<IFixtureRepository, StubbedFixtureRepository>();
-builder.Services.AddSingleton<IGenericService<FixtureDto, FixtureDto>, FixtureService>();
+builder.Services.AddSingleton<IFixtureService, FixtureService>();
+
+builder.Services.AddSingleton<ISceneRepository, StubbedSceneRepository>();
+builder.Services.AddSingleton<ISceneService, SceneService>();
+
+builder.Services.AddSingleton<IUserRepository, StubbedUserRepository>();
+builder.Services.AddSingleton<IUserService, UserService>();
 
 // EF implementation
 // builder.Services.AddScoped<IFixtureRepository, EfFixtureRepository>();
@@ -107,9 +115,9 @@ builder.Services.AddAuthorizationBuilder()
 
 var app = builder.Build();
 
-app.MapGroup("authentication")
+app.MapGroup("auth")
     .MapIdentityApi<UserEntity>()
-    .WithTags("Authentication");
+    .WithTags("Auth");
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())

@@ -3,6 +3,7 @@ using DTO;
 using Microsoft.AspNetCore.Mvc;
 using Shared;
 using Microsoft.AspNetCore.Authorization;
+using RegieMaster.Services.Interfaces;
 
 
 namespace RegieMaster_API.Controllers
@@ -11,18 +12,19 @@ namespace RegieMaster_API.Controllers
     /// Controller for all fixture operations.
     /// </summary>
     /// <remarks>
-    /// Initializes a new instance of the <see cref="FixturesController"/> class.
+    /// Initializes a new instance of the <see cref="FixtureController"/> class.
     /// </remarks>
     /// <param name="service">The service used to manage <see cref="FixtureDto"/> objects. This service provides the core business logic
     /// for fixture-related operations.</param>
     /// <param name="logger">The logger instance used to log diagnostic and operational information for the controller.</param>
     [ApiController]
     [ApiVersion("2.0")]
-    [Route("api/v{version:apiVersion}/fixtures")]
-    public class FixturesController(IGenericService<FixtureDto, FixtureDto> service, ILogger<FixturesController> logger) : ControllerBase
+    [Route("api/v{version:apiVersion}/fixture")]
+    //[Authorize(Roles = "USER")]
+    public class FixtureController(IFixtureService service, ILogger<FixtureController> logger) : ControllerBase
     {
-        private readonly IGenericService<FixtureDto, FixtureDto> _service = service;
-        private readonly ILogger<FixturesController> _logger = logger;
+        private readonly IFixtureService _service = service;
+        private readonly ILogger<FixtureController> _logger = logger;
 
         /// <summary>
         /// Retrieves a paginated list of fixtures based on the specified criteria.
@@ -42,7 +44,6 @@ namespace RegieMaster_API.Controllers
         /// specified criteria.</description></item> <item><description>500 Internal Server Error: An unexpected error
         /// occurred on the server.</description></item> </list></returns>
         [HttpGet]
-        //[Authorize(Roles = "USER")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
@@ -58,6 +59,7 @@ namespace RegieMaster_API.Controllers
         /// <summary>
         /// Retrieves a specific fixture based on his identifier
         /// </summary>
+        /// <remarks>This endpoint requires the user to be authorized with the "USER" role. </remarks>
         /// <param name="id">Identifier of the fixture</param>
         /// <returns>An <see cref="IActionResult"/> containing the fixture if the operation is successful.</returns>
         [HttpGet("{id}")]
@@ -86,7 +88,6 @@ namespace RegieMaster_API.Controllers
         /// cref="StatusCodes.Status500InternalServerError"/> if an unexpected error occurs.</description></item>
         /// </list></returns>
         [HttpPost]
-        //[Authorize(Roles = "USER")]
         [ProducesResponseType(StatusCodes.Status201Created)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
@@ -118,7 +119,6 @@ namespace RegieMaster_API.Controllers
         /// operation.</description></item> <item><description><see cref="StatusCodes.Status500InternalServerError"/> if
         /// an unexpected error occurs.</description></item> </list></returns>
         [HttpPut("{id}")]
-        //[Authorize(Roles = "USER")]
         [ProducesResponseType(StatusCodes.Status201Created)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
@@ -137,11 +137,11 @@ namespace RegieMaster_API.Controllers
         /// <summary>
         /// Deletes a FixtureDto object by its ID.
         /// </summary>
+        /// <remarks>This endpoint requires the user to be authorized with the "USER" role. </remarks>
         /// <param name="id"></param>
         /// <returns> A OK response if the fixture is deleted; otherwise, a NotFound response.
         /// </returns>
         [HttpDelete("{id}")]
-        //[Authorize(Roles = "USER")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
@@ -160,6 +160,7 @@ namespace RegieMaster_API.Controllers
         /// <summary>
         /// Retrieves all modes associated with a specific fixture.
         /// </summary>
+        /// <remarks>This endpoint requires the user to be authorized with the "USER" role. </remarks>
         /// <param name="fixtureId">The unique identifier of the fixture.</param>
         /// <returns>An <see cref="IActionResult"/> containing a list of modes for the specified fixture.</returns>
         /// <response code="200">Modes successfully retrieved.</response>
@@ -178,6 +179,7 @@ namespace RegieMaster_API.Controllers
         /// <summary>
         /// Returns the total number of fixtures registered in the system.
         /// </summary>
+        /// <remarks>This endpoint requires the user to be authorized with the "USER" role. </remarks>
         /// <returns>An <see cref="IActionResult"/> containing the fixture count.</returns>
         /// <response code="200">Count successfully retrieved.</response>
         [HttpGet("count")]
@@ -192,6 +194,7 @@ namespace RegieMaster_API.Controllers
         /// <summary>
         /// Retrieves all fixtures used in a specific spectacle.
         /// </summary>
+        /// <remarks>This endpoint requires the user to be authorized with the "USER" role. </remarks>
         /// <param name="spectacleId">The unique identifier of the spectacle.</param>
         /// <returns>An <see cref="IActionResult"/> containing the list of fixtures for the spectacle.</returns>
         /// <response code="200">Fixtures successfully retrieved.</response>
@@ -207,6 +210,7 @@ namespace RegieMaster_API.Controllers
         /// <summary>
         /// Retrieves all fixtures used in a specific scene.
         /// </summary>
+        /// <remarks>This endpoint requires the user to be authorized with the "USER" role. </remarks>
         /// <param name="sceneId">The unique identifier of the scene.</param>
         /// <returns>An <see cref="IActionResult"/> containing the list of fixtures for the scene.</returns>
         /// <response code="200">Fixtures successfully retrieved.</response>
@@ -222,6 +226,7 @@ namespace RegieMaster_API.Controllers
         /// <summary>
         /// Retrieves all fixtures that are not currently used in any spectacle or scene.
         /// </summary>
+        /// <remarks>This endpoint requires the user to be authorized with the "USER" role. </remarks>
         /// <returns>An <see cref="IActionResult"/> containing the list of unused fixtures.</returns>
         /// <response code="200">Unused fixtures successfully retrieved.</response>
         [HttpGet("unused")]
