@@ -78,8 +78,7 @@ namespace StubbedContextLib
                     Id = 1,
                     Name = "Opening",
                     DateCreation = new DateOnly(2024, 1, 1),
-                    DateLastModification = new DateOnly(2024, 1, 5),
-                    IdSpectacle = 1
+                    DateLastModification = new DateOnly(2024, 1, 5)
                 }
             );
 

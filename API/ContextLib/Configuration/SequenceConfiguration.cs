@@ -13,6 +13,11 @@ namespace ContextLib.Configuration
             builder.HasMany(s => s.SequenceScenes)
                 .WithOne(sq => sq.Sequence)
                 .HasForeignKey(fk => fk.IdSequence);
+
+            // Sequence - SequenceSpectacle : Many to One
+            builder.HasMany(ssp => ssp.SequenceSpectacles)
+                .WithOne(sq => sq.Sequence)
+                .HasForeignKey(fk => fk.IdSequence);
         }
     }
 }

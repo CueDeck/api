@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 namespace Entities
 {
     //Primary Key (IdSpectacleFixture, IdChannel) 
-    public class SpectacleFixtureConfiguration
+    public class SpectacleFixtureConfigurationEntity
     {
         public int Value { get; set; }
 

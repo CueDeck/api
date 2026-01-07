@@ -16,6 +16,7 @@ namespace Entities
 
         //Foreign Keys
         public long IdSequence { get; set; }
+        public long IdScene { get; set; }
 
 
         // Navigation Properties

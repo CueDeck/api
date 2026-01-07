@@ -19,9 +19,9 @@ namespace Entities
         public long IdMode { get; set; }
 
         // Navigation Properties
-        public required SpectacleEntity Spectacle { get; set; }
+        public SpectacleEntity Spectacle { get; set; } = null!;
 
-        public required ModeEntity Mode { get; set; }
+        public ModeEntity Mode { get; set; } = null!;
 
         public ICollection<SceneEntity>? Scenes { get; set; }
 

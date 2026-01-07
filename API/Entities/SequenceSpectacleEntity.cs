@@ -13,7 +13,11 @@ namespace Entities
         public int Place {  get; set; }
 
         // Foreign Keys
-        public required SequenceEntity sequence { get; set; }    
-        public required SpectacleEntity spectacle { get; set; }
+        public long IdSequence { get; set; }
+        public long IdSpectacle { get; set; }
+
+        // Navigation Properties
+        public SequenceEntity Sequence { get; set; } = null!;
+        public SpectacleEntity Spectacle { get; set; } = null!;
     }
 }

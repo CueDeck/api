@@ -16,10 +16,10 @@ namespace Entities
         public long IdFixture { get; set; }
 
         //Navigation Properties
-        public required FixtureEntity Fixture { get; set; }
+        public FixtureEntity Fixture { get; set; } = null!;
 
         public ICollection<SpectacleFixtureEntity>? SpectacleFixtures { get; set; }
 
-        public required ICollection<ChannelEntity> Channels { get; set; }
+        public ICollection<ChannelEntity> Channels { get; set; } = new List<ChannelEntity>();
     }
 }

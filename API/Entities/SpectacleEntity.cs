@@ -14,9 +14,9 @@ namespace Entities
         public required string Name { get; set; }
 
         //Navigation Properties
-        public required ICollection<UserEntity> Users { get; set; }
+        public ICollection<UserEntity> Users { get; set; } = new List<UserEntity>();
 
-        public ICollection<SequenceEntity>? Sequences { get; set; }
+        public ICollection<SequenceSpectacleEntity>? SequenceSpectacles { get; set; }
 
         public ICollection<SceneEntity>? Scenes { get; set; }
 

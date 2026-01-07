@@ -12,6 +12,7 @@ namespace ContextLib.Configuration
             builder.HasMany(m => m.Modes)
                 .WithOne(f => f.Fixture)
                 .HasForeignKey(fk => fk.IdFixture);
+
         }
     }
 }
