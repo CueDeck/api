@@ -15,7 +15,7 @@ namespace StubbedLib
                     Name = "PAR LED RGB",
                     Manufacturer = "Stairville",
                     Reference = "PAR-RGB-001",
-                    Users = [ new UserEntity { Id = 1 } ],
+                    Users = [],
                     Modes =
                     [
                         new ModeEntity
@@ -122,7 +122,7 @@ namespace StubbedLib
                     Name = "Blinder 2x650W",
                     Manufacturer = "Showtec",
                     Reference = "BLINDER-02",
-                    Users = [],
+                    Users = [new UserEntity { Id = 1 }],
                     Modes =
                     [
                         new ModeEntity
@@ -162,7 +162,7 @@ namespace StubbedLib
                     Name = "Laser RGB",
                     Manufacturer = "Cameo",
                     Reference = "LASER-RGB-500",
-                    Users = [],
+                    Users = [ new UserEntity { Id = 1}],
                     Modes =
                     [
                         new ModeEntity
