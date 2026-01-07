@@ -9,19 +9,10 @@ namespace ContextLib.Configuration
     {
         public void Configure(EntityTypeBuilder<SequenceEntity> builder)
         {
-            // Sequence - Scene : Many to Many
-            builder.HasMany(s => s.Scenes)
-                .WithMany(sq => sq.Sequences)
-                .UsingEntity<SequenceSceneEntity>(
-                    ss => ss.HasOne<SceneEntity>()
-                            .WithMany()
-                            .HasForeignKey(fk => fk.IdScene)
-                            .OnDelete(DeleteBehavior.Restrict),
-                    ss => ss.HasOne<SequenceEntity>()
-                            .WithMany()
-                            .HasForeignKey(fk => fk.IdSequence)
-                            .OnDelete(DeleteBehavior.Restrict)
-                );
+            // Sequence - SequenceScene : Many to One
+            builder.HasMany(s => s.SequenceScenes)
+                .WithOne(sq => sq.Sequence)
+                .HasForeignKey(fk => fk.IdSequence);
         }
     }
 }

@@ -19,10 +19,12 @@ namespace Entities
         public long IdMode { get; set; }
 
         // Navigation Properties
-        public SpectacleEntity Spectacle { get; set; }
+        public required SpectacleEntity Spectacle { get; set; }
 
-        public ModeEntity Mode { get; set; }
+        public required ModeEntity Mode { get; set; }
 
-        public ICollection<SceneEntity> Scenes { get; set; }
+        public ICollection<SceneEntity>? Scenes { get; set; }
+
+        public ICollection<ChannelEntity>? Channels { get; set; }
     }
 }

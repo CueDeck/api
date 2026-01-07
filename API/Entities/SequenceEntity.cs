@@ -11,19 +11,16 @@ namespace Entities
     {
         public long Id { get; set; }
 
-        public string Name { get; set; }
+        public required string Name { get; set; }
 
         public DateOnly DateCreation { get; set; }
 
         public DateOnly DateLastModification { get; set; }
 
-        //Foreign Keys
-        public long IdSpectacle { get; set; }
-
         // Navigation Properties
 
-        public SpectacleEntity Spectacle { get; set; }
+        public ICollection<SequenceSpectacleEntity>? SequenceSpectacles { get; set; }
 
-        public ICollection<SceneEntity> Scenes { get; set; }
+        public ICollection<SequenceSceneEntity>? SequenceScenes { get; set; }
     }
 }
