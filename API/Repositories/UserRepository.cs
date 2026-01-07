@@ -30,7 +30,7 @@ namespace Repositories
             int index = 0,
             int count = 10)
         {
-            return Find(u => u.Nickname.Contains(nickname), index, count);
+            return Find(u => u.Nickname!.Contains(nickname), index, count);
         }
     }
 }
