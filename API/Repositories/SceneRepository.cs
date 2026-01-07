@@ -1,5 +1,6 @@
 ﻿using ContextLib;
 using Entities;
+using Microsoft.EntityFrameworkCore;
 using Repositories.Interfaces;
 using Shared;
 using Shared.OrderingCriteria;
@@ -7,11 +8,14 @@ using Shared.OrderingCriteria;
 namespace Repositories
 {
     public class SceneRepository
-    : GenericRepository<SceneEntity>, ISceneRepository
+        : GenericRepository<SceneEntity>, ISceneRepository
     {
+        private readonly RegieMasterContext _context;
+
         public SceneRepository(RegieMasterContext context)
             : base(context)
         {
+            _context = context;
         }
 
         public Task<PagingResult<SceneEntity>> GetAllScenes(
@@ -40,19 +44,120 @@ namespace Repositories
             return Find(sc => sc.Name.Contains(name), index, count);
         }
 
-        public Task<bool> AddFixture(long sceneId, long fixtureId, long modeId)
+        public async Task<bool> AddFixture(long sceneId, long fixtureId, long modeId)
         {
-            throw new NotImplementedException();
+            var scene = await _context.ScenesSet
+                .Include(s => s.SpectacleFixtures)
+                .FirstOrDefaultAsync(s => s.Id == sceneId);
+
+            if (scene == null) return false;
+
+            var spectacleFixture = await _context.SpectacleFixturesSet
+                .FirstOrDefaultAsync(sf => sf.IdSpectacle == scene.IdSpectacle
+                                        && sf.Mode.IdFixture == fixtureId
+                                        && sf.IdMode == modeId);
+
+            if (spectacleFixture == null) return false;
+
+            if (!scene.SpectacleFixtures.Contains(spectacleFixture))
+            {
+                scene.SpectacleFixtures.Add(spectacleFixture);
+            }
+
+            return true;
         }
 
-        public Task<bool> RemoveFixture(long sceneId, long fixtureId)
+        public async Task<bool> RemoveFixture(long sceneId, long fixtureId)
         {
-            throw new NotImplementedException();
+            var scene = await _context.ScenesSet
+                .Include(s => s.SpectacleFixtures)
+                    .ThenInclude(sf => sf.Mode)
+                .FirstOrDefaultAsync(s => s.Id == sceneId);
+
+            if (scene == null) return false;
+
+            var spectacleFixture = scene.SpectacleFixtures
+                .FirstOrDefault(sf => sf.Mode.IdFixture == fixtureId);
+
+            if (spectacleFixture == null) return false;
+
+            scene.SpectacleFixtures.Remove(spectacleFixture);
+            return true;
         }
 
-        public Task<bool> UpdateChannels(long sceneId, IEnumerable<ChannelEntity> channels)
+        public async Task<bool> UpdateChannels(long sceneId, IEnumerable<ChannelEntity> channels)
         {
-            throw new NotImplementedException();
+            var scene = await _context.ScenesSet
+                .Include(s => s.Channels)
+                .FirstOrDefaultAsync(s => s.Id == sceneId);
+
+            if (scene == null) return false;
+
+            scene.Channels.Clear();
+            foreach (var channel in channels)
+            {
+                scene.Channels.Add(channel);
+            }
+
+            return true;
+        }
+
+
+        public async Task<IEnumerable<SceneEntity>> GetAllAsync()
+        {
+            return await _context.ScenesSet.ToListAsync();
+        }
+
+        public async Task<SceneEntity?> GetByIdAsync(long id)
+        {
+            return await _context.ScenesSet
+                .Include(s => s.Spectacle)
+                .Include(s => s.Sequences)
+                .Include(s => s.SpectacleFixtures)
+                    .ThenInclude(sf => sf.Mode)
+                        .ThenInclude(m => m.Fixture)
+                .Include(s => s.Channels)
+                .FirstOrDefaultAsync(s => s.Id == id);
+        }
+
+        public async Task<SceneEntity> AddAsync(long spectacleId, string name, int time, int fadeIn, int fadeOut, int intensity, DateTime date)
+        {
+            var scene = new SceneEntity
+            {
+                IdSpectacle = spectacleId,
+                Name = name,
+                Time = time,
+                FadeIn = fadeIn,
+                FadeOut = fadeOut,
+                Intensity = intensity,
+                Date = date
+            };
+
+            await _context.ScenesSet.AddAsync(scene);
+            return scene;
+        }
+
+        public async Task UpdateAsync(long id, string name, int time, int fadeIn, int fadeOut, int intensity, DateTime date)
+        {
+            var scene = await _context.ScenesSet.FindAsync(id);
+            if (scene != null)
+            {
+                scene.Name = name;
+                scene.Time = time;
+                scene.FadeIn = fadeIn;
+                scene.FadeOut = fadeOut;
+                scene.Intensity = intensity;
+                scene.Date = date;
+            }
+        }
+
+        public async Task DeleteAsync(long id)
+        {
+            var scene = await _context.ScenesSet.FindAsync(id);
+            if (scene != null)
+            {
+                _context.ScenesSet.Remove(scene);
+            }
         }
     }
 }

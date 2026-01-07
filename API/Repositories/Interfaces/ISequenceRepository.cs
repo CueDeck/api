@@ -22,5 +22,11 @@ namespace Repositories.Interfaces
             SequenceOrderingCriteria criterium = SequenceOrderingCriteria.None,
             int index = 0,
             int count = 10);*/
+
+        Task<IEnumerable<SequenceEntity>> GetAllAsync();
+        Task<SequenceEntity?> GetByIdAsync(long id);
+        Task<SequenceEntity> AddAsync(long spectacleId, string name, DateOnly dateCreation, DateOnly dateLastModif);
+        Task UpdateAsync(long id, string name, DateOnly dateCreation, DateOnly dateLastModif);
+        Task DeleteAsync(long id);
     }
 }

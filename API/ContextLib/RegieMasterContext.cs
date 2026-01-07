@@ -21,6 +21,10 @@ namespace ContextLib
 
         public DbSet<ChannelEntity> ChannelsSet { get; set; }
 
+        public DbSet<SequenceSceneEntity> SequenceScenesSet { get; set; }
+
+        public DbSet<ConfigurationEntity> ConfigurationsSet { get; set; }
+
         public RegieMasterContext() : base()
         { }
 

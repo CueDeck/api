@@ -6,7 +6,7 @@ namespace Repositories.Interfaces
 {
     public interface ISpectacleFixtureRepository : IGenericRepository<SpectacleFixtureEntity>
     {
-        /*Task<PagingResult<SpectacleFixtureEntity>> GetBySpectacle(
+        Task<PagingResult<SpectacleFixtureEntity>> GetBySpectacle(
             long spectacleId,
             SpectacleFixtureOrderingCriteria criterium = SpectacleFixtureOrderingCriteria.None,
             int index = 0,
@@ -16,6 +16,10 @@ namespace Repositories.Interfaces
             long modeId,
             SpectacleFixtureOrderingCriteria criterium = SpectacleFixtureOrderingCriteria.None,
             int index = 0,
-            int count = 10);*/
+            int count = 10);
+
+        Task AddFixtureToSpectacleAsync(long spectacleId, long modeId, int address);
+        Task RemoveFixtureFromSpectacleAsync(long fixtureId);
     }
 }
+

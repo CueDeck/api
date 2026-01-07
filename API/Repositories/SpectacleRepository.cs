@@ -1,5 +1,6 @@
 ﻿using ContextLib;
 using Entities;
+using Microsoft.EntityFrameworkCore;
 using Repositories.Interfaces;
 using Shared;
 using Shared.OrderingCriteria;
@@ -7,11 +8,14 @@ using Shared.OrderingCriteria;
 namespace Repositories
 {
     public class SpectacleRepository
-    : GenericRepository<SpectacleEntity>, ISpectacleRepository
+        : GenericRepository<SpectacleEntity>, ISpectacleRepository
     {
+        private readonly RegieMasterContext _context;
+
         public SpectacleRepository(RegieMasterContext context)
             : base(context)
         {
+            _context = context;
         }
 
         public Task<PagingResult<SpectacleEntity>> GetAllSpectacles(
@@ -19,7 +23,6 @@ namespace Repositories
             int index = 0,
             int count = 10)
         {
-            // Ici on ne filtre pas : on se contente de GetAll, éventuellement trié ensuite
             return GetAll(index, count);
         }
 
@@ -39,6 +42,56 @@ namespace Repositories
             int count = 10)
         {
             return Find(s => s.Users.Any(u => u.Id == userId), index, count);
+        }
+
+        
+        public async Task<IEnumerable<SpectacleEntity>> GetAllAsync()
+        {
+            return await _context.SpectaclesSet.ToListAsync();
+        }
+
+        public async Task<SpectacleEntity?> GetByIdAsync(long id)
+        {
+            return await _context.SpectaclesSet
+                .Include(s => s.Users)
+                .Include(s => s.Sequences)
+                .Include(s => s.Scenes)
+                .Include(s => s.SpectacleFixtures)
+                .FirstOrDefaultAsync(s => s.Id == id);
+        }
+
+        public async Task<SpectacleEntity> AddAsync(string name)
+        {
+            var spectacle = new SpectacleEntity { Name = name };
+            await _context.SpectaclesSet.AddAsync(spectacle);
+            return spectacle;
+        }
+
+        public async Task UpdateNameAsync(long id, string name)
+        {
+            var spectacle = await _context.SpectaclesSet.FindAsync(id);
+            if (spectacle != null)
+            {
+                spectacle.Name = name;
+            }
+        }
+
+        public async Task DeleteAsync(long id)
+        {
+            var spectacle = await _context.SpectaclesSet.FindAsync(id);
+            if (spectacle != null)
+            {
+                _context.SpectaclesSet.Remove(spectacle);
+            }
+        }
+
+        public async Task<IEnumerable<SpectacleFixtureEntity>> GetFixturesBySpectacleIdAsync(long spectacleId)
+        {
+            return await _context.SpectacleFixturesSet
+                .Where(sf => sf.IdSpectacle == spectacleId)
+                .Include(sf => sf.Mode)
+                    .ThenInclude(m => m.Fixture)
+                .ToListAsync();
         }
     }
 }

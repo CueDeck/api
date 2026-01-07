@@ -325,5 +325,30 @@ namespace StubbedLib
 
             return Task.FromResult(fixtures);
         }
+
+        public Task<IEnumerable<FixtureEntity>> GetAllAsync()
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task<FixtureEntity?> GetByIdAsync(long id)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task<FixtureEntity> AddAsync(string name, string manufacturer, string reference)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task UpdateAsync(long id, string name, string manufacturer, string reference)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task DeleteAsync(long id)
+        {
+            throw new NotImplementedException();
+        }
     }
 }

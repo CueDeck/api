@@ -9,7 +9,7 @@ namespace Repositories.Interfaces
         /// Retrieves all modes registered for a specific fixture.
         /// </summary>
         /// <param name="fixtureId">The ID of the fixture.</param>
-        /// <returns>A list of modes associated with the fixture.</returns>
+        /// <returns>List of modes associated with the fixture.</returns>
         Task<List<ModeEntity>> GetAllModes(long fixtureId);
 
         /// <summary>
@@ -39,5 +39,11 @@ namespace Repositories.Interfaces
         /// <param name="sceneId">Optional scene ID.</param>
         /// <returns>List of unused fixtures.</returns>
         Task<List<FixtureEntity>> GetUnusedFixtures(long? spectacleId = null, long? sceneId = null);
+
+        Task<IEnumerable<FixtureEntity>> GetAllAsync();
+        Task<FixtureEntity?> GetByIdAsync(long id);
+        Task<FixtureEntity> AddAsync(string name, string manufacturer, string reference);
+        Task UpdateAsync(long id, string name, string manufacturer, string reference);
+        Task DeleteAsync(long id);
     }
 }

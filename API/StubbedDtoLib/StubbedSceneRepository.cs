@@ -116,5 +116,30 @@ namespace StubbedLib
             scene.Channels = channels.ToList();
             return Task.FromResult(true);
         }
+
+        public Task<IEnumerable<SceneEntity>> GetAllAsync()
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task<SceneEntity?> GetByIdAsync(long id)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task<SceneEntity> AddAsync(long spectacleId, string name, int time, int fadeIn, int fadeOut, int intensity, DateTime date)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task UpdateAsync(long id, string name, int time, int fadeIn, int fadeOut, int intensity, DateTime date)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task DeleteAsync(long id)
+        {
+            throw new NotImplementedException();
+        }
     }
 }
