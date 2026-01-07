@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Repositories.Interfaces;
 using Shared;
 using Shared.OrderingCriteria;
+using System.Linq.Expressions;
 
 namespace Repositories
 {
@@ -19,11 +20,12 @@ namespace Repositories
         }
 
         public Task<PagingResult<SequenceEntity>> GetAllSequences(
+            Expression<Func<SequenceEntity, bool>> predicate,
             SequenceOrderingCriteria criterium = SequenceOrderingCriteria.None,
             int index = 0,
             int count = 10)
         {
-            return GetAll(index, count);
+            return GetAll(predicate, index, count);
         }
 
         public Task<PagingResult<SequenceEntity>> GetSequencesBySpectacle(

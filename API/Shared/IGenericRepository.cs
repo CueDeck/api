@@ -13,7 +13,7 @@ namespace Shared
     /// <typeparam name="T">The type of entity that the repository manages. Must be a reference type.</typeparam>
     public interface IGenericRepository<TEntity> where TEntity : class
     {
-        Task<PagingResult<TEntity>> GetAll(int index = 0, int count = 10);
+        Task<PagingResult<TEntity>> GetAll(Expression<Func<TEntity, bool>> predicate, int index = 0, int count = 10);
         Task<TEntity?> GetById(params object[] id);
         Task<PagingResult<TEntity>> Find(Expression<Func<TEntity, bool>> predicate, int index = 0, int count = 10);
         Task<TEntity?> Insert(TEntity t);

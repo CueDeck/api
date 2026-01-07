@@ -18,11 +18,15 @@ namespace Shared
     {
         private readonly DbSet<TEntity> _set = context.Set<TEntity>();
 
-        public async Task<PagingResult<TEntity>> GetAll(int index = 0, int count = 10)
+        public async Task<PagingResult<TEntity>> GetAll(Expression<Func<TEntity, bool>> predicate, int index = 0, int count = 10)
         {
             var total = await _set.CountAsync();
-            var items =  await _set.Skip(index * count).Take(count).ToListAsync();
-            return new PagingResult<TEntity>(items, total, index, count);
+            if (predicate is null)
+            {
+                var items = await _set.Skip(index * count).Take(count).ToListAsync();
+                return new PagingResult<TEntity>(items, total, index, count);
+            }
+            return await Find(predicate, index, count);
         }
 
         public async Task<TEntity?> GetById(params object[] id)

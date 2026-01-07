@@ -49,10 +49,10 @@ namespace RegieMaster_API.Controllers
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> GetFixtures([FromQuery] int index = 0, [FromQuery] int count = 10, [FromQuery] string crtiteria = "ById")
+        public async Task<IActionResult> GetFixtures([FromQuery] long id, [FromQuery] int index = 0, [FromQuery] int count = 10, [FromQuery] string crtiteria = "ById")
         {
             _logger.LogInformation("Fetching fixtures with index: {Index}, count: {Count}, criteria: {Criteria}", index, count, crtiteria);
-            var result = await _service.GetAll(index, count);
+            var result = await _service.GetAll(id, index, count);
             return Ok(result);
         }
 

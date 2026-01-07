@@ -15,7 +15,7 @@ namespace StubbedLib
                     Name = "PAR LED RGB",
                     Manufacturer = "Stairville",
                     Reference = "PAR-RGB-001",
-                    Users = [],
+                    Users = [ new UserEntity { Id = 1 } ],
                     Modes =
                     [
                         new ModeEntity
@@ -217,16 +217,17 @@ namespace StubbedLib
 
         private int _lastId = 4;
 
-        public Task<PagingResult<FixtureEntity>> GetAll(int index = 0, int count = 10)
+        public Task<PagingResult<FixtureEntity>> GetAll(Expression<Func<FixtureEntity, bool>> predicate, int index = 0, int count = 10)
         {
-            var items = _fixtures.Skip(index * count).Take(count);
+            return Find(predicate, index, count);
+            /*var items = _fixtures.Skip(index * count).Take(count);
             return Task.FromResult(new PagingResult<FixtureEntity>
             {
                 TotalCount = _fixtures.Count,
                 PageIndex = index,
                 CountPerPage = count,
                 Items = items
-            });
+            });*/
         }
 
         public Task<FixtureEntity?> GetById(params object[] id)
