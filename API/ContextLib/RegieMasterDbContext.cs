@@ -1,4 +1,4 @@
-﻿using ContextLib.Configuration;
+using ContextLib.Configuration;
 using Entities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore.Diagnostics;
 
 namespace ContextLib
 {
-    public class RegieMasterSqlServerContext : IdentityDbContext<UserEntity, IdentityRole<long>, long>
+    public class RegieMasterDbContext : IdentityDbContext<UserEntity, IdentityRole<long>, long>
     {
         public DbSet<UserEntity> UsersSet { get; set; }
 
@@ -29,7 +29,7 @@ namespace ContextLib
         /// Constructor for the application DB context
         /// </summary>
         /// <param name="options"> Options for the DB context. </param>
-        public RegieMasterSqlServerContext(DbContextOptions<RegieMasterSqlServerContext> options)
+        public RegieMasterDbContext(DbContextOptions<RegieMasterDbContext> options)
             : base(options)
         {
             //Database.EnsureCreated(); // ensure DB is created at initialization
@@ -37,9 +37,9 @@ namespace ContextLib
 
         private static readonly PasswordHasher<UserEntity> hasher = new();
 
-        protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+        protected override void OnConfiguring(DbContextOptionsBuilder options)
         {
-            optionsBuilder.
+            options.
                 UseSqlServer(@"Server=(localdb)\mssqllocaldb;Database=RegieMasterDb;Trusted_Connection=True;")
                 .ConfigureWarnings(warnings => warnings.Ignore(RelationalEventId.PendingModelChangesWarning));
 
@@ -49,7 +49,7 @@ namespace ContextLib
         {
             base.OnModelCreating(modelBuilder);
 
-            modelBuilder.ApplyConfigurationsFromAssembly(typeof(RegieMasterSqlServerContext).Assembly);
+            modelBuilder.ApplyConfigurationsFromAssembly(typeof(RegieMasterDbContext).Assembly);
 
             // Seed deterministic Identity users and roles
             modelBuilder.SeedDefaultUsersAndRoles();

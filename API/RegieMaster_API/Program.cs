@@ -30,13 +30,13 @@ builder.Services
         options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
     })
     .AddRoles<IdentityRole<long>>()
-    .AddEntityFrameworkStores<RegieMasterSqlServerContext>()
+    .AddEntityFrameworkStores<RegieMasterDbContext>()
     .AddDefaultTokenProviders(); // needed for email confirmation, password reset etc.
 
 // builder.Services.AddDbContext<ApplicationDbContext>(
 //     options => options.UseInMemoryDatabase("AppDb"));
 
-builder.Services.AddDbContext<RegieMasterSqlServerContext>();
+builder.Services.AddDbContext<RegieMasterDbContext>();
 
 // Stubbed service
 builder.Services.AddSingleton<IFixtureRepository, StubbedFixtureRepository>();
