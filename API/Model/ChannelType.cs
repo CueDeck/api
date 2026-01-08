@@ -10,6 +10,10 @@ namespace Model
     {
         RED,
         GREEN,
-        BLUE
+        BLUE,
+        DIMMER,
+        TILT,
+        PAN,
+        GENERIC
     }
 }

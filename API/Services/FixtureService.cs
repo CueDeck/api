@@ -68,7 +68,7 @@ namespace RegieMaster.Services
         public async Task<IEnumerable<ModeDto>> GetModesForFixture(long fixtureId)
         {
             var modes = await _repository.GetAllModes(fixtureId);
-            return modes.Select(FixtureMapper.ToDto).ToList();
+            return modes.Select(ModeMapper.ToDto).ToList();
         }
 
         /// <summary>
