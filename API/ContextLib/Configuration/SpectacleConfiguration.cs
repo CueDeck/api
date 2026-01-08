@@ -9,7 +9,8 @@ namespace ContextLib.Configuration
     {
         public void Configure(EntityTypeBuilder<SpectacleEntity> builder)
         {
-            builder.HasMany(sq => sq.Sequences)
+            // Spectacle - SequenceSpectacle : One to Many
+            builder.HasMany(sqs => sqs.SequenceSpectacles)
                 .WithOne(sp => sp.Spectacle)
                 .HasForeignKey(fk => fk.IdSpectacle);
 

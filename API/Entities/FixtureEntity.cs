@@ -11,15 +11,15 @@ namespace Entities
     {
         public long Id { get; set; }
 
-        public string Name { get; set; }
+        public required string Name { get; set; }
 
-        public string Manufacturer { get; set; }
+        public required string Manufacturer { get; set; }
 
-        public string Reference { get; set; }
+        public required string Reference { get; set; }
 
         // Navigation property
-        public ICollection<UserEntity> Users { get; set; }
+        public ICollection<UserEntity>? Users { get; set; }
 
-        public ICollection<ModeEntity> Modes { get; set; }
+        public ICollection<ModeEntity> Modes { get; set; } = new List<ModeEntity>();
     }
 }

@@ -11,7 +11,7 @@ namespace Entities
     {
         public long Id { get; set; }
 
-        public string Name { get; set; }
+        public required string Name { get; set; }
 
         public int Time { get; set; }
 
@@ -27,12 +27,12 @@ namespace Entities
         public long IdSpectacle { get; set; }
 
         // Navigation Properties
-        public SpectacleEntity Spectacle { get; set; }
+        public SpectacleEntity Spectacle { get; set; } = null!;
 
-        public ICollection<SequenceEntity> Sequences { get; set; }
+        public ICollection<SequenceSceneEntity>? SequenceScenes { get; set; }
 
-        public ICollection<SpectacleFixtureEntity> SpectacleFixtures { get; set; }
+        public ICollection<SpectacleFixtureEntity>? SpectacleFixtures { get; set; }
 
-        public ICollection<ChannelEntity> Channels { get; set; }
+        public ICollection<ChannelEntity>? Channels { get; set; }
     }
 }

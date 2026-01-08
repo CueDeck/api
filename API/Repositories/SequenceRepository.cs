@@ -32,7 +32,7 @@ namespace Repositories
             int index = 0,
             int count = 10)
         {
-            return Find(seq => seq.IdSpectacle == spectacleId, index, count);
+            return Find(seq => seq.SequenceSpectacles!.Any(s => s.IdSpectacle == spectacleId), index, count);
         }
 
         public Task<PagingResult<SequenceEntity>> GetSequencesByName(
@@ -53,16 +53,23 @@ namespace Repositories
         public async Task<SequenceEntity?> GetByIdAsync(long id)
         {
             return await _context.SequencesSet
-                .Include(s => s.Spectacle)
-                .Include(s => s.Scenes)
+                .Include(s => s.SequenceSpectacles)
+                .Include(s => s.SequenceScenes)
                 .FirstOrDefaultAsync(s => s.Id == id);
         }
 
+        /// <summary>
+        /// Mathod to add the SequenceEntity, we need to create a SequenceSpectacle right after that
+        /// </summary>
+        /// <param name="spectacleId"> the Id of the spectacle</param>
+        /// <param name="name"> the name of the Sequence</param>
+        /// <param name="dateCreation">the date of creation of the Sequence</param>
+        /// <param name="dateLastModif">the date of the last modification of the Sequence</param>
+        /// <returns>the SequenceEntity created</returns>
         public async Task<SequenceEntity> AddAsync(long spectacleId, string name, DateOnly dateCreation, DateOnly dateLastModif)
         {
             var sequence = new SequenceEntity
             {
-                IdSpectacle = spectacleId,
                 Name = name,
                 DateCreation = dateCreation,
                 DateLastModification = dateLastModif
