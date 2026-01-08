@@ -54,7 +54,7 @@ namespace Repositories
         {
             return await _context.SpectaclesSet
                 .Include(s => s.Users)
-                .Include(s => s.Sequences)
+                .Include(s => s.SequenceSpectacles)
                 .Include(s => s.Scenes)
                 .Include(s => s.SpectacleFixtures)
                 .FirstOrDefaultAsync(s => s.Id == id);
