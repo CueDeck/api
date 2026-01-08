@@ -15,9 +15,9 @@ namespace Services
             _repository = repository;
         }
 
-        public async Task<PagingResult<UserDto>> GetAll(int index = 0, int count = 10)
+        public async Task<PagingResult<UserDto>> GetAll(long id, int index = 0, int count = 10)
         {
-            var entities = await _repository.GetAll(index, count);
+            var entities = await _repository.GetAll(null!, index, count);
             return new PagingResult<UserDto>
             {
                 TotalCount = entities.TotalCount,

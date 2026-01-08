@@ -3,6 +3,7 @@ using Entities;
 using Repositories.Interfaces;
 using Shared;
 using Shared.OrderingCriteria;
+using System.Linq.Expressions;
 
 namespace Repositories
 {
@@ -15,11 +16,12 @@ namespace Repositories
         }
 
         public Task<PagingResult<UserEntity>> GetAllUsers(
+            Expression<Func<UserEntity, bool>> predicate,
             UserOrderingCriteria criterium = UserOrderingCriteria.None,
             int index = 0,
             int count = 10)
         {
-            return GetAll(index, count);
+            return GetAll(predicate, index, count);
         }
 
         public Task<PagingResult<UserEntity>> GetUsersByName(

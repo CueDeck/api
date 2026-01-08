@@ -21,7 +21,7 @@ namespace StubbedLib
             }
         ];
 
-        public Task<PagingResult<SceneEntity>> GetAll(int index = 0, int count = 10)
+        public Task<PagingResult<SceneEntity>> GetAll(Expression<Func<SceneEntity, bool>> predicate, int index = 0, int count = 10)
         {
             var items = _scenes.Skip(index * count).Take(count);
             return Task.FromResult(new PagingResult<SceneEntity>

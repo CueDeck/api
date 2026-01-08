@@ -15,7 +15,7 @@ namespace StubbedLib
 
         private int _lastId = 2;
 
-        public Task<PagingResult<UserEntity>> GetAll(int index = 0, int count = 10)
+        public Task<PagingResult<UserEntity>> GetAll(Expression<Func<UserEntity, bool>> predicate, int index = 0, int count = 10)
         {
             var page = _users.Skip(index * count).Take(count).ToList();
             var result = new PagingResult<UserEntity>

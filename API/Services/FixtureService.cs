@@ -1,4 +1,5 @@
 ﻿using DTO;
+using Microsoft.IdentityModel.Tokens;
 using RegieMaster.Services.Interfaces;
 using RegieMaster.Services.Mappers;
 using Repositories.Interfaces;
@@ -22,9 +23,9 @@ namespace RegieMaster.Services
             _repository = repository;
         }
 
-        public async Task<PagingResult<FixtureDto>> GetAll(int index = 0, int count = 10)
+        public async Task<PagingResult<FixtureDto>> GetAll(long id, int index = 0, int count = 10)
         {
-            var entities = await _repository.GetAll(index, count);
+            var entities = await _repository.GetAll(f => f.Users.Any(u => u.Id == id) || f.Users.IsNullOrEmpty(), index, count);
             return new PagingResult<FixtureDto>
             {
                 TotalCount = entities.TotalCount,

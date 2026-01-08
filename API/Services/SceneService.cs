@@ -15,9 +15,9 @@ namespace RegieMaster.Services
             _repository = repository;
         }
 
-        public async Task<PagingResult<SceneDto>> GetAll(int index = 0, int count = 10)
+        public async Task<PagingResult<SceneDto>> GetAll(long id, int index = 0, int count = 10)
         {
-            var result = await _repository.GetAll(index, count);
+            var result = await _repository.GetAll(s => s.Spectacle.Id == id, index, count);
             return new PagingResult<SceneDto>
             {
                 TotalCount = result.TotalCount,
