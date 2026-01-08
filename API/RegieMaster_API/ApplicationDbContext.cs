@@ -65,17 +65,16 @@ namespace RegieMaster_API
             );
         }
 
-        private static UserEntity CreateUser(long id, string email, string password, string nickName)
+        private static UserEntity CreateUser(long id, string email, string password, string username)
         {
             UserEntity user = new()
             {
                 Id = id,
                 Email = email,
                 EmailConfirmed = true,
-                UserName = email,
+                UserName = username,
                 NormalizedEmail = email.ToUpper(),
                 NormalizedUserName = email.ToUpper(),
-                Nickname = nickName
             };
             user.PasswordHash = hasher.HashPassword(user, password);
             return user;

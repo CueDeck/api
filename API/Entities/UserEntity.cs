@@ -11,18 +11,13 @@ namespace Entities
     public class UserEntity : IdentityUser<long>
     {
         /// <summary>
-        /// Gets or sets the nickname of the user.
-        /// </summary>
-        public string? Nickname { get; set; }
-
-        /// <summary>
         /// Gets or sets a value indicating whether the user has administrative privileges.
         /// </summary>
         public bool IsAdmin { get; set; }
 
         // Navigation property
-        public ICollection<FixtureEntity> Fixtures { get; set; } = [];
+        public ICollection<FixtureEntity>? Fixtures { get; set; }
 
-        public ICollection<SpectacleEntity> Spectacles { get; set; } = [];
+        public ICollection<SpectacleEntity>? Spectacles { get; set; }
     }
 }

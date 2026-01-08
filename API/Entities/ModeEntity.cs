@@ -10,16 +10,16 @@ namespace Entities
     public class ModeEntity
     {
         public long Id { get; set; }
-        public string Name { get; set; }
+        public required string Name { get; set; }
 
         //Foreign Keys
         public long IdFixture { get; set; }
 
         //Navigation Properties
-        public FixtureEntity Fixture { get; set; }
+        public FixtureEntity Fixture { get; set; } = null!;
 
-        public ICollection<SpectacleFixtureEntity> SpectacleFixtures { get; set; }
+        public ICollection<SpectacleFixtureEntity>? SpectacleFixtures { get; set; }
 
-        public ICollection<ChannelEntity> Channels { get; set; }
+        public ICollection<ChannelEntity> Channels { get; set; } = new List<ChannelEntity>();
     }
 }

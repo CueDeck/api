@@ -43,10 +43,9 @@ namespace ContextLib.Configuration
                 Id = id,
                 Email = email,
                 EmailConfirmed = true,
-                UserName = email,
+                UserName = nickname,
                 NormalizedEmail = email.ToUpper(),
                 NormalizedUserName = email.ToUpper(),
-                Nickname = nickname,
                 PasswordHash = passwordHash,
                 SecurityStamp = Guid.NewGuid().ToString(),
                 ConcurrencyStamp = Guid.NewGuid().ToString()

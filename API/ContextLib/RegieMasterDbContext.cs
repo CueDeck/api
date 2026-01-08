@@ -45,14 +45,14 @@ namespace ContextLib
 
         }
 
-        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        protected override void OnModelCreating(ModelBuilder builder)
         {
-            base.OnModelCreating(modelBuilder);
+            base.OnModelCreating(builder);
 
-            modelBuilder.ApplyConfigurationsFromAssembly(typeof(RegieMasterDbContext).Assembly);
+            builder.ApplyConfigurationsFromAssembly(typeof(RegieMasterDbContext).Assembly);
 
             // Seed deterministic Identity users and roles
-            modelBuilder.SeedDefaultUsersAndRoles();
+            builder.SeedDefaultUsersAndRoles();
         }
     }
 }

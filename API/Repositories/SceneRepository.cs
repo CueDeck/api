@@ -114,7 +114,7 @@ namespace Repositories
         {
             return await _context.ScenesSet
                 .Include(s => s.Spectacle)
-                .Include(s => s.Sequences)
+                .Include(s => s.SequenceScenes)
                 .Include(s => s.SpectacleFixtures)
                     .ThenInclude(sf => sf.Mode)
                         .ThenInclude(m => m.Fixture)
