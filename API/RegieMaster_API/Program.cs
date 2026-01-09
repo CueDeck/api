@@ -94,7 +94,7 @@ builder.Services.AddOpenApiDocument(options => {
                 Url = "https://license.fr"
             }
         };
-        // document.Servers.Add(new OpenApiServer() { Url = $"https://my-api-servers.fr/" });
+        document.Servers.Add(new OpenApiServer() { Url = $"https://codefirst.iut.uca.fr/kubernetes/iut-inf63-projets-etudiants-sae-assistant-regie/regie-master/" });
     };
     options.AddSecurity("JWT", [], new NSwag.OpenApiSecurityScheme
     {
