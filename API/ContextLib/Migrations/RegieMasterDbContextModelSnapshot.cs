@@ -4,7 +4,6 @@ using ContextLib;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
-using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 #nullable disable
@@ -12,15 +11,13 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace ContextLib.Migrations
 {
     [DbContext(typeof(RegieMasterDbContext))]
-    [Migration("20251229191236_SeedUsersWithSecurityStamp")]
-    partial class SeedUsersWithSecurityStamp
+    partial class RegieMasterDbContextModelSnapshot : ModelSnapshot
     {
-        /// <inheritdoc />
-        protected override void BuildTargetModel(ModelBuilder modelBuilder)
+        protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "9.0.11")
+                .HasAnnotation("ProductVersion", "9.0.10")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -125,8 +122,8 @@ namespace ContextLib.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
 
-                    b.Property<DateOnly>("Date")
-                        .HasColumnType("date");
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("datetime2");
 
                     b.Property<int>("FadeIn")
                         .HasColumnType("int");
@@ -183,16 +180,11 @@ namespace ContextLib.Migrations
                     b.Property<DateOnly>("DateLastModification")
                         .HasColumnType("date");
 
-                    b.Property<long>("IdSpectacle")
-                        .HasColumnType("bigint");
-
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
-
-                    b.HasIndex("IdSpectacle");
 
                     b.ToTable("SequencesSet");
                 });
@@ -208,11 +200,40 @@ namespace ContextLib.Migrations
                     b.Property<int>("Classify")
                         .HasColumnType("int");
 
+                    b.Property<long>("Id")
+                        .HasColumnType("bigint");
+
                     b.HasKey("IdSequence", "IdScene");
 
                     b.HasIndex("IdScene");
 
                     b.ToTable("SequenceSceneEntity");
+                });
+
+            modelBuilder.Entity("Entities.SequenceSpectacleEntity", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<long>("IdSequence")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("IdSpectacle")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("Place")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IdSequence");
+
+                    b.HasIndex("IdSpectacle");
+
+                    b.ToTable("SequenceSpectacleEntity");
                 });
 
             modelBuilder.Entity("Entities.SpectacleEntity", b =>
@@ -230,6 +251,24 @@ namespace ContextLib.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("SpectaclesSet");
+                });
+
+            modelBuilder.Entity("Entities.SpectacleFixtureConfigurationEntity", b =>
+                {
+                    b.Property<long>("IdChannel")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("IdSpectacleFixture")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("Value")
+                        .HasColumnType("int");
+
+                    b.HasKey("IdChannel", "IdSpectacleFixture");
+
+                    b.HasIndex("IdSpectacleFixture");
+
+                    b.ToTable("SpectacleFixtureConfigurationEntity");
                 });
 
             modelBuilder.Entity("Entities.SpectacleFixtureEntity", b =>
@@ -260,11 +299,11 @@ namespace ContextLib.Migrations
 
             modelBuilder.Entity("Entities.UserEntity", b =>
                 {
-                    b.Property<int>("Id")
+                    b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+                        .HasColumnType("bigint");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
 
                     b.Property<int>("AccessFailedCount")
                         .HasColumnType("int");
@@ -288,9 +327,6 @@ namespace ContextLib.Migrations
 
                     b.Property<DateTimeOffset?>("LockoutEnd")
                         .HasColumnType("datetimeoffset");
-
-                    b.Property<string>("Nickname")
-                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("NormalizedEmail")
                         .HasMaxLength(256)
@@ -334,46 +370,44 @@ namespace ContextLib.Migrations
                     b.HasData(
                         new
                         {
-                            Id = 1,
+                            Id = 1L,
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "6104eaff-8a1a-468d-a274-6a2355bbb046",
+                            ConcurrencyStamp = "3f35c97b-b637-4850-85d0-48add867a262",
                             Email = "world.overlord@gmail.com",
                             EmailConfirmed = true,
                             IsAdmin = false,
                             LockoutEnabled = false,
-                            Nickname = "WorldOverLord",
                             NormalizedEmail = "WORLD.OVERLORD@GMAIL.COM",
                             NormalizedUserName = "WORLD.OVERLORD@GMAIL.COM",
                             PasswordHash = "AQAAAAIAAYagAAAAEOpcO5CMdDrUbpmtGp+Lx0EnxDlxDArI4e2UM83rkHjFF3yp+beTcqi4MgaYbyNvdg==",
                             PhoneNumberConfirmed = false,
-                            SecurityStamp = "72449a9e-69c5-4980-a839-0f8de1dfddb7",
+                            SecurityStamp = "d1084e9e-449d-416c-bb7b-9cf7a019cb51",
                             TwoFactorEnabled = false,
-                            UserName = "world.overlord@gmail.com"
+                            UserName = "WorldOverLord"
                         },
                         new
                         {
-                            Id = 2,
+                            Id = 2L,
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "72e2bef9-3570-4093-ab3a-4197f9c7705f",
+                            ConcurrencyStamp = "f4c9a41b-7eb8-416e-b6b7-26080c3df998",
                             Email = "user.test@gmail.com",
                             EmailConfirmed = true,
                             IsAdmin = false,
                             LockoutEnabled = false,
-                            Nickname = "UserTest",
                             NormalizedEmail = "USER.TEST@GMAIL.COM",
                             NormalizedUserName = "USER.TEST@GMAIL.COM",
                             PasswordHash = "AQAAAAIAAYagAAAAEBZWsqGvLGPOR97bO+2dKws7z83b6zCCXQ1+A7ne0muPuXMeWZOAtKOXXep19W2DYg==",
                             PhoneNumberConfirmed = false,
-                            SecurityStamp = "e3ebf760-b3bb-4dca-8b7d-f21a4a37a064",
+                            SecurityStamp = "360a89c8-6f08-4c46-8571-026594999f21",
                             TwoFactorEnabled = false,
-                            UserName = "user.test@gmail.com"
+                            UserName = "UserTest"
                         });
                 });
 
             modelBuilder.Entity("Entities.UserFixtureEntity", b =>
                 {
-                    b.Property<int>("IdUser")
-                        .HasColumnType("int");
+                    b.Property<long>("IdUser")
+                        .HasColumnType("bigint");
 
                     b.Property<long>("IdFixture")
                         .HasColumnType("bigint");
@@ -387,8 +421,8 @@ namespace ContextLib.Migrations
 
             modelBuilder.Entity("Entities.UserSpectacleEntity", b =>
                 {
-                    b.Property<int>("IdUser")
-                        .HasColumnType("int");
+                    b.Property<long>("IdUser")
+                        .HasColumnType("bigint");
 
                     b.Property<long>("IdSpectacle")
                         .HasColumnType("bigint");
@@ -400,13 +434,13 @@ namespace ContextLib.Migrations
                     b.ToTable("UserSpectacleEntity");
                 });
 
-            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole<int>", b =>
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole<long>", b =>
                 {
-                    b.Property<int>("Id")
+                    b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+                        .HasColumnType("bigint");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
 
                     b.Property<string>("ConcurrencyStamp")
                         .IsConcurrencyToken()
@@ -432,19 +466,19 @@ namespace ContextLib.Migrations
                     b.HasData(
                         new
                         {
-                            Id = 1,
+                            Id = 1L,
                             Name = "ADMIN",
                             NormalizedName = "ADMIN"
                         },
                         new
                         {
-                            Id = 2,
+                            Id = 2L,
                             Name = "USER",
                             NormalizedName = "USER"
                         });
                 });
 
-            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<int>", b =>
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<long>", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -458,8 +492,8 @@ namespace ContextLib.Migrations
                     b.Property<string>("ClaimValue")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("RoleId")
-                        .HasColumnType("int");
+                    b.Property<long>("RoleId")
+                        .HasColumnType("bigint");
 
                     b.HasKey("Id");
 
@@ -468,7 +502,7 @@ namespace ContextLib.Migrations
                     b.ToTable("AspNetRoleClaims", (string)null);
                 });
 
-            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<int>", b =>
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<long>", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -482,8 +516,8 @@ namespace ContextLib.Migrations
                     b.Property<string>("ClaimValue")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("UserId")
-                        .HasColumnType("int");
+                    b.Property<long>("UserId")
+                        .HasColumnType("bigint");
 
                     b.HasKey("Id");
 
@@ -492,7 +526,7 @@ namespace ContextLib.Migrations
                     b.ToTable("AspNetUserClaims", (string)null);
                 });
 
-            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<int>", b =>
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<long>", b =>
                 {
                     b.Property<string>("LoginProvider")
                         .HasColumnType("nvarchar(450)");
@@ -503,8 +537,8 @@ namespace ContextLib.Migrations
                     b.Property<string>("ProviderDisplayName")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("UserId")
-                        .HasColumnType("int");
+                    b.Property<long>("UserId")
+                        .HasColumnType("bigint");
 
                     b.HasKey("LoginProvider", "ProviderKey");
 
@@ -513,13 +547,13 @@ namespace ContextLib.Migrations
                     b.ToTable("AspNetUserLogins", (string)null);
                 });
 
-            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserRole<int>", b =>
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserRole<long>", b =>
                 {
-                    b.Property<int>("UserId")
-                        .HasColumnType("int");
+                    b.Property<long>("UserId")
+                        .HasColumnType("bigint");
 
-                    b.Property<int>("RoleId")
-                        .HasColumnType("int");
+                    b.Property<long>("RoleId")
+                        .HasColumnType("bigint");
 
                     b.HasKey("UserId", "RoleId");
 
@@ -530,20 +564,20 @@ namespace ContextLib.Migrations
                     b.HasData(
                         new
                         {
-                            UserId = 1,
-                            RoleId = 1
+                            UserId = 1L,
+                            RoleId = 1L
                         },
                         new
                         {
-                            UserId = 2,
-                            RoleId = 2
+                            UserId = 2L,
+                            RoleId = 2L
                         });
                 });
 
-            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<int>", b =>
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<long>", b =>
                 {
-                    b.Property<int>("UserId")
-                        .HasColumnType("int");
+                    b.Property<long>("UserId")
+                        .HasColumnType("bigint");
 
                     b.Property<string>("LoginProvider")
                         .HasColumnType("nvarchar(450)");
@@ -622,29 +656,56 @@ namespace ContextLib.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("Entities.SequenceEntity", b =>
+            modelBuilder.Entity("Entities.SequenceSceneEntity", b =>
                 {
+                    b.HasOne("Entities.SceneEntity", "Scene")
+                        .WithMany("SequenceScenes")
+                        .HasForeignKey("IdScene")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Entities.SequenceEntity", "Sequence")
+                        .WithMany("SequenceScenes")
+                        .HasForeignKey("IdSequence")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("Scene");
+
+                    b.Navigation("Sequence");
+                });
+
+            modelBuilder.Entity("Entities.SequenceSpectacleEntity", b =>
+                {
+                    b.HasOne("Entities.SequenceEntity", "Sequence")
+                        .WithMany("SequenceSpectacles")
+                        .HasForeignKey("IdSequence")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.HasOne("Entities.SpectacleEntity", "Spectacle")
-                        .WithMany("Sequences")
+                        .WithMany("SequenceSpectacles")
                         .HasForeignKey("IdSpectacle")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.Navigation("Sequence");
+
                     b.Navigation("Spectacle");
                 });
 
-            modelBuilder.Entity("Entities.SequenceSceneEntity", b =>
+            modelBuilder.Entity("Entities.SpectacleFixtureConfigurationEntity", b =>
                 {
-                    b.HasOne("Entities.SceneEntity", null)
+                    b.HasOne("Entities.ChannelEntity", null)
                         .WithMany()
-                        .HasForeignKey("IdScene")
-                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasForeignKey("IdChannel")
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
-                    b.HasOne("Entities.SequenceEntity", null)
+                    b.HasOne("Entities.SpectacleFixtureEntity", null)
                         .WithMany()
-                        .HasForeignKey("IdSequence")
-                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasForeignKey("IdSpectacleFixture")
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
                 });
 
@@ -697,16 +758,16 @@ namespace ContextLib.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<int>", b =>
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<long>", b =>
                 {
-                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole<int>", null)
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole<long>", null)
                         .WithMany()
                         .HasForeignKey("RoleId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<int>", b =>
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<long>", b =>
                 {
                     b.HasOne("Entities.UserEntity", null)
                         .WithMany()
@@ -715,7 +776,7 @@ namespace ContextLib.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<int>", b =>
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<long>", b =>
                 {
                     b.HasOne("Entities.UserEntity", null)
                         .WithMany()
@@ -724,9 +785,9 @@ namespace ContextLib.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserRole<int>", b =>
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserRole<long>", b =>
                 {
-                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole<int>", null)
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole<long>", null)
                         .WithMany()
                         .HasForeignKey("RoleId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -739,7 +800,7 @@ namespace ContextLib.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<int>", b =>
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<long>", b =>
                 {
                     b.HasOne("Entities.UserEntity", null)
                         .WithMany()
@@ -760,11 +821,23 @@ namespace ContextLib.Migrations
                     b.Navigation("SpectacleFixtures");
                 });
 
+            modelBuilder.Entity("Entities.SceneEntity", b =>
+                {
+                    b.Navigation("SequenceScenes");
+                });
+
+            modelBuilder.Entity("Entities.SequenceEntity", b =>
+                {
+                    b.Navigation("SequenceScenes");
+
+                    b.Navigation("SequenceSpectacles");
+                });
+
             modelBuilder.Entity("Entities.SpectacleEntity", b =>
                 {
                     b.Navigation("Scenes");
 
-                    b.Navigation("Sequences");
+                    b.Navigation("SequenceSpectacles");
 
                     b.Navigation("SpectacleFixtures");
                 });

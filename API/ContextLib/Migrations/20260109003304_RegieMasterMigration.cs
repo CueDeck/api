@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace ContextLib.Migrations
 {
     /// <inheritdoc />
-    public partial class InitialCreate : Migration
+    public partial class RegieMasterMigration : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -17,7 +17,7 @@ namespace ContextLib.Migrations
                 name: "AspNetRoles",
                 columns: table => new
                 {
-                    Id = table.Column<int>(type: "int", nullable: false)
+                    Id = table.Column<long>(type: "bigint", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
                     Name = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
                     NormalizedName = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
@@ -32,9 +32,8 @@ namespace ContextLib.Migrations
                 name: "AspNetUsers",
                 columns: table => new
                 {
-                    Id = table.Column<int>(type: "int", nullable: false)
+                    Id = table.Column<long>(type: "bigint", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    Nickname = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     IsAdmin = table.Column<bool>(type: "bit", nullable: false),
                     UserName = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
                     NormalizedUserName = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
@@ -72,6 +71,21 @@ namespace ContextLib.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "SequencesSet",
+                columns: table => new
+                {
+                    Id = table.Column<long>(type: "bigint", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Name = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    DateCreation = table.Column<DateOnly>(type: "date", nullable: false),
+                    DateLastModification = table.Column<DateOnly>(type: "date", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_SequencesSet", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "SpectaclesSet",
                 columns: table => new
                 {
@@ -90,7 +104,7 @@ namespace ContextLib.Migrations
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    RoleId = table.Column<int>(type: "int", nullable: false),
+                    RoleId = table.Column<long>(type: "bigint", nullable: false),
                     ClaimType = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     ClaimValue = table.Column<string>(type: "nvarchar(max)", nullable: true)
                 },
@@ -111,7 +125,7 @@ namespace ContextLib.Migrations
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    UserId = table.Column<int>(type: "int", nullable: false),
+                    UserId = table.Column<long>(type: "bigint", nullable: false),
                     ClaimType = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     ClaimValue = table.Column<string>(type: "nvarchar(max)", nullable: true)
                 },
@@ -133,7 +147,7 @@ namespace ContextLib.Migrations
                     LoginProvider = table.Column<string>(type: "nvarchar(450)", nullable: false),
                     ProviderKey = table.Column<string>(type: "nvarchar(450)", nullable: false),
                     ProviderDisplayName = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    UserId = table.Column<int>(type: "int", nullable: false)
+                    UserId = table.Column<long>(type: "bigint", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -150,8 +164,8 @@ namespace ContextLib.Migrations
                 name: "AspNetUserRoles",
                 columns: table => new
                 {
-                    UserId = table.Column<int>(type: "int", nullable: false),
-                    RoleId = table.Column<int>(type: "int", nullable: false)
+                    UserId = table.Column<long>(type: "bigint", nullable: false),
+                    RoleId = table.Column<long>(type: "bigint", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -174,7 +188,7 @@ namespace ContextLib.Migrations
                 name: "AspNetUserTokens",
                 columns: table => new
                 {
-                    UserId = table.Column<int>(type: "int", nullable: false),
+                    UserId = table.Column<long>(type: "bigint", nullable: false),
                     LoginProvider = table.Column<string>(type: "nvarchar(450)", nullable: false),
                     Name = table.Column<string>(type: "nvarchar(450)", nullable: false),
                     Value = table.Column<string>(type: "nvarchar(max)", nullable: true)
@@ -214,7 +228,7 @@ namespace ContextLib.Migrations
                 name: "UserFixtureEntity",
                 columns: table => new
                 {
-                    IdUser = table.Column<int>(type: "int", nullable: false),
+                    IdUser = table.Column<long>(type: "bigint", nullable: false),
                     IdFixture = table.Column<long>(type: "bigint", nullable: false)
                 },
                 constraints: table =>
@@ -243,7 +257,7 @@ namespace ContextLib.Migrations
                     FadeIn = table.Column<int>(type: "int", nullable: false),
                     FadeOut = table.Column<int>(type: "int", nullable: false),
                     Intensity = table.Column<int>(type: "int", nullable: false),
-                    Date = table.Column<DateOnly>(type: "date", nullable: false),
+                    Date = table.Column<DateTime>(type: "datetime2", nullable: false),
                     IdSpectacle = table.Column<long>(type: "bigint", nullable: false)
                 },
                 constraints: table =>
@@ -258,21 +272,26 @@ namespace ContextLib.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "SequencesSet",
+                name: "SequenceSpectacleEntity",
                 columns: table => new
                 {
                     Id = table.Column<long>(type: "bigint", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    Name = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    DateCreation = table.Column<DateOnly>(type: "date", nullable: false),
-                    DateLastModification = table.Column<DateOnly>(type: "date", nullable: false),
+                    Place = table.Column<int>(type: "int", nullable: false),
+                    IdSequence = table.Column<long>(type: "bigint", nullable: false),
                     IdSpectacle = table.Column<long>(type: "bigint", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_SequencesSet", x => x.Id);
+                    table.PrimaryKey("PK_SequenceSpectacleEntity", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_SequencesSet_SpectaclesSet_IdSpectacle",
+                        name: "FK_SequenceSpectacleEntity_SequencesSet_IdSequence",
+                        column: x => x.IdSequence,
+                        principalTable: "SequencesSet",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_SequenceSpectacleEntity_SpectaclesSet_IdSpectacle",
                         column: x => x.IdSpectacle,
                         principalTable: "SpectaclesSet",
                         principalColumn: "Id",
@@ -283,7 +302,7 @@ namespace ContextLib.Migrations
                 name: "UserSpectacleEntity",
                 columns: table => new
                 {
-                    IdUser = table.Column<int>(type: "int", nullable: false),
+                    IdUser = table.Column<long>(type: "bigint", nullable: false),
                     IdSpectacle = table.Column<long>(type: "bigint", nullable: false)
                 },
                 constraints: table =>
@@ -356,6 +375,7 @@ namespace ContextLib.Migrations
                 {
                     IdSequence = table.Column<long>(type: "bigint", nullable: false),
                     IdScene = table.Column<long>(type: "bigint", nullable: false),
+                    Id = table.Column<long>(type: "bigint", nullable: false),
                     Classify = table.Column<int>(type: "int", nullable: false)
                 },
                 constraints: table =>
@@ -365,14 +385,12 @@ namespace ContextLib.Migrations
                         name: "FK_SequenceSceneEntity_ScenesSet_IdScene",
                         column: x => x.IdScene,
                         principalTable: "ScenesSet",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_SequenceSceneEntity_SequencesSet_IdSequence",
                         column: x => x.IdSequence,
                         principalTable: "SequencesSet",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        principalColumn: "Id");
                 });
 
             migrationBuilder.CreateTable(
@@ -420,22 +438,45 @@ namespace ContextLib.Migrations
                         principalColumn: "Id");
                 });
 
+            migrationBuilder.CreateTable(
+                name: "SpectacleFixtureConfigurationEntity",
+                columns: table => new
+                {
+                    IdSpectacleFixture = table.Column<long>(type: "bigint", nullable: false),
+                    IdChannel = table.Column<long>(type: "bigint", nullable: false),
+                    Value = table.Column<int>(type: "int", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_SpectacleFixtureConfigurationEntity", x => new { x.IdChannel, x.IdSpectacleFixture });
+                    table.ForeignKey(
+                        name: "FK_SpectacleFixtureConfigurationEntity_ChannelsSet_IdChannel",
+                        column: x => x.IdChannel,
+                        principalTable: "ChannelsSet",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_SpectacleFixtureConfigurationEntity_SpectacleFixturesSet_IdSpectacleFixture",
+                        column: x => x.IdSpectacleFixture,
+                        principalTable: "SpectacleFixturesSet",
+                        principalColumn: "Id");
+                });
+
             migrationBuilder.InsertData(
                 table: "AspNetRoles",
                 columns: new[] { "Id", "ConcurrencyStamp", "Name", "NormalizedName" },
                 values: new object[,]
                 {
-                    { 1, null, "ADMIN", "ADMIN" },
-                    { 2, null, "USER", "USER" }
+                    { 1L, null, "ADMIN", "ADMIN" },
+                    { 2L, null, "USER", "USER" }
                 });
 
             migrationBuilder.InsertData(
                 table: "AspNetUsers",
-                columns: new[] { "Id", "AccessFailedCount", "ConcurrencyStamp", "Email", "EmailConfirmed", "IsAdmin", "LockoutEnabled", "LockoutEnd", "Nickname", "NormalizedEmail", "NormalizedUserName", "PasswordHash", "PhoneNumber", "PhoneNumberConfirmed", "SecurityStamp", "TwoFactorEnabled", "UserName" },
+                columns: new[] { "Id", "AccessFailedCount", "ConcurrencyStamp", "Email", "EmailConfirmed", "IsAdmin", "LockoutEnabled", "LockoutEnd", "NormalizedEmail", "NormalizedUserName", "PasswordHash", "PhoneNumber", "PhoneNumberConfirmed", "SecurityStamp", "TwoFactorEnabled", "UserName" },
                 values: new object[,]
                 {
-                    { 1, 0, "e501b949-02ea-4c30-867a-1ea1aed561eb", "world.overlord@gmail.com", true, false, false, null, "WorldOverLord", "WORLD.OVERLORD@GMAIL.COM", "WORLD.OVERLORD@GMAIL.COM", "AQAAAAIAAYagAAAAEOpcO5CMdDrUbpmtGp+Lx0EnxDlxDArI4e2UM83rkHjFF3yp+beTcqi4MgaYbyNvdg==", null, false, null, false, "world.overlord@gmail.com" },
-                    { 2, 0, "4fcdbb62-5f04-450f-90b4-ffae462970bd", "user.test@gmail.com", true, false, false, null, "UserTest", "USER.TEST@GMAIL.COM", "USER.TEST@GMAIL.COM", "AQAAAAIAAYagAAAAEBZWsqGvLGPOR97bO+2dKws7z83b6zCCXQ1+A7ne0muPuXMeWZOAtKOXXep19W2DYg==", null, false, null, false, "user.test@gmail.com" }
+                    { 1L, 0, "3f35c97b-b637-4850-85d0-48add867a262", "world.overlord@gmail.com", true, false, false, null, "WORLD.OVERLORD@GMAIL.COM", "WORLD.OVERLORD@GMAIL.COM", "AQAAAAIAAYagAAAAEOpcO5CMdDrUbpmtGp+Lx0EnxDlxDArI4e2UM83rkHjFF3yp+beTcqi4MgaYbyNvdg==", null, false, "d1084e9e-449d-416c-bb7b-9cf7a019cb51", false, "WorldOverLord" },
+                    { 2L, 0, "f4c9a41b-7eb8-416e-b6b7-26080c3df998", "user.test@gmail.com", true, false, false, null, "USER.TEST@GMAIL.COM", "USER.TEST@GMAIL.COM", "AQAAAAIAAYagAAAAEBZWsqGvLGPOR97bO+2dKws7z83b6zCCXQ1+A7ne0muPuXMeWZOAtKOXXep19W2DYg==", null, false, "360a89c8-6f08-4c46-8571-026594999f21", false, "UserTest" }
                 });
 
             migrationBuilder.InsertData(
@@ -443,8 +484,8 @@ namespace ContextLib.Migrations
                 columns: new[] { "RoleId", "UserId" },
                 values: new object[,]
                 {
-                    { 1, 1 },
-                    { 2, 2 }
+                    { 1L, 1L },
+                    { 2L, 2L }
                 });
 
             migrationBuilder.CreateIndex(
@@ -517,9 +558,19 @@ namespace ContextLib.Migrations
                 column: "IdScene");
 
             migrationBuilder.CreateIndex(
-                name: "IX_SequencesSet_IdSpectacle",
-                table: "SequencesSet",
+                name: "IX_SequenceSpectacleEntity_IdSequence",
+                table: "SequenceSpectacleEntity",
+                column: "IdSequence");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_SequenceSpectacleEntity_IdSpectacle",
+                table: "SequenceSpectacleEntity",
                 column: "IdSpectacle");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_SpectacleFixtureConfigurationEntity_IdSpectacleFixture",
+                table: "SpectacleFixtureConfigurationEntity",
+                column: "IdSpectacleFixture");
 
             migrationBuilder.CreateIndex(
                 name: "IX_SpectacleFixturesSet_IdMode",
@@ -570,6 +621,12 @@ namespace ContextLib.Migrations
                 name: "SequenceSceneEntity");
 
             migrationBuilder.DropTable(
+                name: "SequenceSpectacleEntity");
+
+            migrationBuilder.DropTable(
+                name: "SpectacleFixtureConfigurationEntity");
+
+            migrationBuilder.DropTable(
                 name: "UserFixtureEntity");
 
             migrationBuilder.DropTable(
@@ -579,16 +636,16 @@ namespace ContextLib.Migrations
                 name: "AspNetRoles");
 
             migrationBuilder.DropTable(
-                name: "ChannelsSet");
-
-            migrationBuilder.DropTable(
-                name: "SpectacleFixturesSet");
-
-            migrationBuilder.DropTable(
                 name: "ScenesSet");
 
             migrationBuilder.DropTable(
                 name: "SequencesSet");
+
+            migrationBuilder.DropTable(
+                name: "ChannelsSet");
+
+            migrationBuilder.DropTable(
+                name: "SpectacleFixturesSet");
 
             migrationBuilder.DropTable(
                 name: "AspNetUsers");
