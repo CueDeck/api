@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -18,8 +18,8 @@ namespace Entities
         public required string Reference { get; set; }
 
         // Navigation property
-        public ICollection<UserEntity>? Users { get; set; }
+        public ICollection<UserEntity> Users { get; set; } = [];
 
-        public ICollection<ModeEntity> Modes { get; set; } = new List<ModeEntity>();
+        public ICollection<ModeEntity> Modes { get; set; } = [];
     }
 }
