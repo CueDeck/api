@@ -1,17 +1,64 @@
-using NSwag;
 using Asp.Versioning;
-using NSwag.AspNetCore;
+using ContextLib;
+using DTO;
+using Entities;
+using Microsoft.AspNetCore.Identity;
+using NSwag;
+using NSwag.Generation.Processors.Security;
+using RegieMaster.Services;
+using RegieMaster.Services.Interfaces;
+using Repositories.Interfaces;
+using Services;
+using Shared;
+using StubbedLib;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
+// Activate Identity APIs
+builder.Services
+    .AddIdentityApiEndpoints<UserEntity>(options =>
+    {
+        /*options.SignIn.RequireConfirmedEmail = true;
+        options.User.RequireUniqueEmail = true;
+        options.Password.RequiredLength = 8;*/
+        options.Password.RequireDigit = true;
+        options.Password.RequireUppercase = true;
+        options.Password.RequireLowercase = true;
+        options.Password.RequireNonAlphanumeric = true;
+        options.Lockout.MaxFailedAccessAttempts = 5;
+        options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
+    })
+    .AddRoles<IdentityRole<long>>()
+    .AddEntityFrameworkStores<RegieMasterDbContext>()
+    .AddDefaultTokenProviders(); // needed for email confirmation, password reset etc.
+
+// builder.Services.AddDbContext<ApplicationDbContext>(
+//     options => options.UseInMemoryDatabase("AppDb"));
+
+builder.Services.AddDbContext<RegieMasterDbContext>();
+
+// Stubbed service
+builder.Services.AddSingleton<IFixtureRepository, StubbedFixtureRepository>();
+builder.Services.AddSingleton<IFixtureService, FixtureService>();
+
+builder.Services.AddSingleton<ISceneRepository, StubbedSceneRepository>();
+builder.Services.AddSingleton<ISceneService, SceneService>();
+
+builder.Services.AddSingleton<IUserRepository, StubbedUserRepository>();
+builder.Services.AddSingleton<IUserService, UserService>();
+
+// EF implementation
+// builder.Services.AddScoped<IFixtureRepository, EfFixtureRepository>();
+// builder.Services.AddScoped<IGenericService<FixtureDto, FixtureDto>, FixtureService>();
 
 builder.Services.AddControllers();
+
 
 builder.Services.AddApiVersioning(options =>
 {
     options.AssumeDefaultVersionWhenUnspecified = true;
-    options.DefaultApiVersion = new ApiVersion(1, 0); //same as ApiVersion.Default
+    options.DefaultApiVersion = new ApiVersion(2, 0); //same as ApiVersion.Default
     options.ReportApiVersions = true;
 })
 .AddMvc(options => { })
@@ -22,15 +69,19 @@ builder.Services.AddApiVersioning(options =>
     options.AddApiVersionParametersWhenVersionNeutral = true;
 });
 
-builder.Services.AddOpenApiDocument(options =>
-{
+
+builder.Services.AddOpenApiDocument(options => {
     options.PostProcess = document =>
     {
         document.Info = new NSwag.OpenApiInfo
         {
-            Version = "v1",
-            Title = "My API Title",
-            Description = "My API Description",
+            Version = "v2",
+            Title = "Regie Master API",
+            Description = "Allows technical staff and regie assistants to " +
+            "programmatically access and manage all resources related to stage productions." +
+            " Through this API, you can retrieve and update fixtures, shows, configurations, " +
+            "and other production-related data, streamlining setup, reducing " +
+            "errors, and improving operational efficiency.",
             TermsOfService = "https://terms.of.service.fr/",
             Contact = new NSwag.OpenApiContact
             {
@@ -43,28 +94,36 @@ builder.Services.AddOpenApiDocument(options =>
                 Url = "https://license.fr"
             }
         };
-        document.Servers.Add(new OpenApiServer() { Url = $"https://my-api-servers.fr/" });
+        // document.Servers.Add(new OpenApiServer() { Url = $"https://my-api-servers.fr/" });
     };
+    options.AddSecurity("JWT", [], new NSwag.OpenApiSecurityScheme
+    {
+        Type = OpenApiSecuritySchemeType.ApiKey,
+        Name = "Authorization",
+        In = OpenApiSecurityApiKeyLocation.Header,
+        Description = "IDK."
+    });
+    options.OperationProcessors.Add(
+        new AspNetCoreOperationSecurityScopeProcessor("JWT"));
 });
 
-
-
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
+builder.Services.AddOpenApi();
 
-//builder.Services.AddScoped<IService, StubbedDto>();
+builder.Services.AddAuthorizationBuilder()
+    .AddPolicy("RequireAdministratorRole", policy => policy.RequireRole("ADMIN"));
 
 var app = builder.Build();
+
+app.MapGroup("auth")
+    .MapIdentityApi<UserEntity>()
+    .WithTags("Auth");
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
-    app.UseDeveloperExceptionPage();
     app.UseOpenApi();
-    app.UseSwaggerUi(options =>
-    {
-        options.SwaggerRoutes.Add(new SwaggerUiRoute("Version 1", "/swagger/v1/swagger.json"));
-        options.SwaggerRoutes.Add(new SwaggerUiRoute("Version 2", "/swagger/v2/swagger.json"));
-    });
+    app.UseSwaggerUi();
 }
 
 app.UseHttpsRedirection();
@@ -73,9 +132,4 @@ app.UseAuthorization();
 
 app.MapControllers();
 
-
-
 app.Run();
-
-
-//faire enum pour le tri
