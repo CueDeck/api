@@ -1,9 +1,0 @@
-FROM swaggerapi/swagger-ui:latest
-
-# Copy the generated swagger.json from the build-swagger job
-COPY docs/swagger.json /usr/share/nginx/html/swagger.json
-
-# Configure Swagger UI to use your API spec
-ENV SWAGGER_JSON=/swagger.json
-ENV BASE_URL=/
-RUN sed -i 's/8080/80/g' /etc/nginx/conf.d/default.conf
