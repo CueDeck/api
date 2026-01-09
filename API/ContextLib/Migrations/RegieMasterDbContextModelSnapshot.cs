@@ -191,21 +191,26 @@ namespace ContextLib.Migrations
 
             modelBuilder.Entity("Entities.SequenceSceneEntity", b =>
                 {
-                    b.Property<long>("IdSequence")
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("bigint");
 
-                    b.Property<long>("IdScene")
-                        .HasColumnType("bigint");
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
 
                     b.Property<int>("Classify")
                         .HasColumnType("int");
 
-                    b.Property<long>("Id")
+                    b.Property<long>("IdScene")
                         .HasColumnType("bigint");
 
-                    b.HasKey("IdSequence", "IdScene");
+                    b.Property<long>("IdSequence")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
 
                     b.HasIndex("IdScene");
+
+                    b.HasIndex("IdSequence");
 
                     b.ToTable("SequenceSceneEntity");
                 });
@@ -255,18 +260,18 @@ namespace ContextLib.Migrations
 
             modelBuilder.Entity("Entities.SpectacleFixtureConfigurationEntity", b =>
                 {
-                    b.Property<long>("IdChannel")
+                    b.Property<long>("IdSpectacleFixture")
                         .HasColumnType("bigint");
 
-                    b.Property<long>("IdSpectacleFixture")
+                    b.Property<long>("IdChannel")
                         .HasColumnType("bigint");
 
                     b.Property<int>("Value")
                         .HasColumnType("int");
 
-                    b.HasKey("IdChannel", "IdSpectacleFixture");
+                    b.HasKey("IdSpectacleFixture", "IdChannel");
 
-                    b.HasIndex("IdSpectacleFixture");
+                    b.HasIndex("IdChannel");
 
                     b.ToTable("SpectacleFixtureConfigurationEntity");
                 });
@@ -372,7 +377,7 @@ namespace ContextLib.Migrations
                         {
                             Id = 1L,
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "3f35c97b-b637-4850-85d0-48add867a262",
+                            ConcurrencyStamp = "c145a256-20ef-4d5c-a536-37e4a4a666be",
                             Email = "world.overlord@gmail.com",
                             EmailConfirmed = true,
                             IsAdmin = false,
@@ -381,7 +386,7 @@ namespace ContextLib.Migrations
                             NormalizedUserName = "WORLD.OVERLORD@GMAIL.COM",
                             PasswordHash = "AQAAAAIAAYagAAAAEOpcO5CMdDrUbpmtGp+Lx0EnxDlxDArI4e2UM83rkHjFF3yp+beTcqi4MgaYbyNvdg==",
                             PhoneNumberConfirmed = false,
-                            SecurityStamp = "d1084e9e-449d-416c-bb7b-9cf7a019cb51",
+                            SecurityStamp = "8bcbe3a0-f5fc-407a-8d3d-6917c4112116",
                             TwoFactorEnabled = false,
                             UserName = "WorldOverLord"
                         },
@@ -389,7 +394,7 @@ namespace ContextLib.Migrations
                         {
                             Id = 2L,
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "f4c9a41b-7eb8-416e-b6b7-26080c3df998",
+                            ConcurrencyStamp = "e47c94de-3fe8-4eeb-a877-153b24b31a26",
                             Email = "user.test@gmail.com",
                             EmailConfirmed = true,
                             IsAdmin = false,
@@ -398,7 +403,7 @@ namespace ContextLib.Migrations
                             NormalizedUserName = "USER.TEST@GMAIL.COM",
                             PasswordHash = "AQAAAAIAAYagAAAAEBZWsqGvLGPOR97bO+2dKws7z83b6zCCXQ1+A7ne0muPuXMeWZOAtKOXXep19W2DYg==",
                             PhoneNumberConfirmed = false,
-                            SecurityStamp = "360a89c8-6f08-4c46-8571-026594999f21",
+                            SecurityStamp = "fdcb7969-11e5-4644-a432-a4ddb25eab65",
                             TwoFactorEnabled = false,
                             UserName = "UserTest"
                         });
