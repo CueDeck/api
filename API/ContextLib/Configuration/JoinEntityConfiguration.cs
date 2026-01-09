@@ -9,7 +9,8 @@ namespace ContextLib.Configuration
         IEntityTypeConfiguration<UserSpectacleEntity>,
         IEntityTypeConfiguration<SequenceSceneEntity>,
         IEntityTypeConfiguration<SceneSpectacleFixtureEntity>,
-        IEntityTypeConfiguration<ConfigurationEntity>
+        IEntityTypeConfiguration<ConfigurationEntity>,
+        IEntityTypeConfiguration<SpectacleFixtureConfigurationEntity>
     {
         public void Configure(EntityTypeBuilder<UserFixtureEntity> builder)
         {
@@ -27,7 +28,7 @@ namespace ContextLib.Configuration
 
         public void Configure(EntityTypeBuilder<SequenceSceneEntity> builder)
         {
-            builder.HasKey(x => new { x.IdSequence, x.IdScene });
+            builder.HasKey(x => new { x.Id });
             builder.HasOne<SequenceEntity>().WithMany().HasForeignKey(x => x.IdSequence).OnDelete(DeleteBehavior.NoAction);
             builder.HasOne<SceneEntity>().WithMany().HasForeignKey(x => x.IdScene).OnDelete(DeleteBehavior.NoAction);
         }
@@ -43,6 +44,13 @@ namespace ContextLib.Configuration
         {
             builder.HasKey(x => new { x.IdScene, x.IdChannel });
             builder.HasOne<SceneEntity>().WithMany().HasForeignKey(x => x.IdScene).OnDelete(DeleteBehavior.NoAction);
+            builder.HasOne<ChannelEntity>().WithMany().HasForeignKey(x => x.IdChannel).OnDelete(DeleteBehavior.NoAction);
+        }
+
+        public void Configure(EntityTypeBuilder<SpectacleFixtureConfigurationEntity> builder)
+        {
+            builder.HasKey(x => new { x.IdSpectacleFixture, x.IdChannel });
+            builder.HasOne<SpectacleFixtureEntity>().WithMany().HasForeignKey(x => x.IdSpectacleFixture).OnDelete(DeleteBehavior.NoAction);
             builder.HasOne<ChannelEntity>().WithMany().HasForeignKey(x => x.IdChannel).OnDelete(DeleteBehavior.NoAction);
         }
     }

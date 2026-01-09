@@ -1,8 +1,6 @@
 ﻿using DTO;
 using Entities;
-using System;
-using System.Collections.ObjectModel;
-using System.Linq;
+using Model;
 
 namespace RegieMaster.Services.Mappers
 {
@@ -11,76 +9,70 @@ namespace RegieMaster.Services.Mappers
         public static FixtureDto ToDto(FixtureEntity entity)
         {
             if (entity == null) return null!;
-            return new FixtureDto
-            {
-                Id = (int)entity.Id,
-                Name = entity.Name,
-                Manufacturer = entity.Manufacturer,
-                Reference = entity.Reference,
-                Elements = new Collection<ElementDto>(
-                    entity.Modes?.Select(ToDto).Cast<ElementDto>().ToList() ?? new System.Collections.Generic.List<ElementDto>()
-                )
-            };
-        }
-
-        public static ModeDto ToDto(ModeEntity entity)
-        {
-            if (entity == null) return null!;
-            return new ModeDto
-            {
-                Id = (int)entity.Id,
-                Name = entity.Name,
-                Elements = new Collection<ElementDto>(
-                    entity.Channels?.Select(ToDto).Cast<ElementDto>().ToList() ?? new System.Collections.Generic.List<ElementDto>()
-                )
-            };
-        }
-
-        public static ChannelDto ToDto(ChannelEntity entity)
-        {
-            if (entity == null) return null!;
-            return new ChannelDto
-            {
-                Id = (int)entity.Id,
-                Value = entity.NumChannel,
-                ChannelType = entity.Type.ToString(),
-                IsTechnical = entity.IsTechnical
-            };
+            return ToDto(ToModel(entity));
         }
 
         public static FixtureEntity ToEntity(FixtureDto dto)
         {
             if (dto == null) return null!;
+            return ToEntity(ToModel(dto));
+        }
+
+        public static FixtureDto ToDto(FixtureModel model)
+        {
+            if (model == null) return null!;
+            var dto = new FixtureDto
+            {
+                Id = model.Id,
+                Name = model.Name,
+                Manufacturer = model.Manufacturer,
+                Reference = model.Reference,
+                Address = 0
+            };
+
+            if (model.ModeModels?.Count > 0)
+            {
+                foreach (var mode in model.ModeModels)
+                {
+                    dto.Elements.Add(ModeMapper.ToDto(mode));
+                }
+            }
+
+            return dto;
+        }
+
+        public static FixtureEntity ToEntity(FixtureModel model)
+        {
+            if (model == null) return null!;
             return new FixtureEntity
             {
-                Id = dto.Id,
-                Name = dto.Name,
-                Manufacturer = dto.Manufacturer,
-                Reference = dto.Reference,
-                Modes = dto.Elements?.OfType<ModeDto>().Select(ToEntity).ToList() ?? new System.Collections.Generic.List<ModeEntity>()
+                Id = model.Id,
+                Name = model.Name,
+                Manufacturer = model.Manufacturer,
+                Reference = model.Reference,
+                Modes = [.. (model.ModeModels ?? Enumerable.Empty<ModeModel>()).Select(ModeMapper.ToEntity)]
             };
         }
 
-        public static ModeEntity ToEntity(ModeDto dto)
+        public static FixtureModel ToModel(FixtureEntity entity)
         {
-            if (dto == null) return null!;
-            return new ModeEntity
+            if (entity == null) return null!;
+            var model = new FixtureModel(entity.Id, entity.Name, entity.Manufacturer, entity.Reference)
             {
-                Id = dto.Id,
-                Name = dto.Name,
-                Channels = dto.Elements?.OfType<ChannelDto>().Select(ToEntity).ToList() ?? new System.Collections.Generic.List<ChannelEntity>()
+                ModeModels = entity.Modes?.Select(ModeMapper.ToModel).ToHashSet()
+                    ?? []
             };
+
+            return model;
         }
 
-        public static ChannelEntity ToEntity(ChannelDto dto)
+        public static FixtureModel ToModel(FixtureDto dto)
         {
             if (dto == null) return null!;
-            return new ChannelEntity
+            return new FixtureModel(dto.Id, dto.Name, dto.Manufacturer, dto.Reference)
             {
-                Id = dto.Id,
-                NumChannel = dto.Value,
-                Type = Enum.TryParse<ChannelType>(dto.ChannelType, out var t) ? t : ChannelType.GENERIC,
-                IsTechnical = dto.IsTechnical
+                ModeModels = dto.Elements?.OfType<ModeDto>().Select(ModeMapper.ToModel).ToHashSet()
+                    ?? []
             };
         }
     }

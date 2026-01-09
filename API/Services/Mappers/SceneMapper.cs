@@ -1,6 +1,6 @@
 ﻿using DTO;
 using Entities;
-using System.Linq;
+using Model;
 
 namespace RegieMaster.Services.Mappers
 {
@@ -9,44 +9,109 @@ namespace RegieMaster.Services.Mappers
         public static SceneDto ToDto(SceneEntity entity)
         {
             if (entity == null) return null!;
-            var dto = new SceneDto
-            {
-                Id = entity.Id,
-                Name = entity.Name,
-                Intensity = entity.Intensity,
-                FadeIn = entity.FadeIn,
-                FadeOut = entity.FadeOut,
-                Date = entity.Date
-            };
-
-            if (entity.Channels != null)
-                foreach (var c in entity.Channels)
-                    dto.Elements.Add(ChannelMapper.ToDto(c));
-
-            if (entity.SpectacleFixtures != null)
-                foreach (var sf in entity.SpectacleFixtures)
-                    dto.Elements.Add(new FixtureDto
-                    {
-                        Id = sf.Mode.Id,
-                        Name = sf.Mode.Name
-                    });
-
-            return dto;
+            return ToDto(ToModel(entity));
         }
-
 
         public static SceneEntity ToEntity(SceneDto dto)
         {
             if (dto == null) return null!;
+            return ToEntity(ToModel(dto));
+        }
+
+        public static SceneDto ToDto(SceneModel model)
+        {
+            if (model == null) return null!;
+            var dto = new SceneDto
+            {
+                Id = model.Id,
+                Name = model.Name,
+                Time = model.Time,
+                FadeIn = model.FadeIn,
+                FadeOut = model.FadeOut,
+                Intensity = model.Intensity,
+                Date = model.Date.ToDateTime(TimeOnly.MinValue)
+            };
+
+            if (model.ChannelModels?.Count > 0)
+            {
+                foreach (var channel in model.ChannelModels)
+                {
+                    dto.Elements.Add(ChannelMapper.ToDto(channel));
+                }
+            }
+
+            if (model.SpectacleFixtureModels?.Count > 0)
+            {
+                foreach (var fixture in model.SpectacleFixtureModels)
+                {
+                    dto.Elements.Add(SpectacleFixtureMapper.ToDto(fixture));
+                }
+            }
+
+            return dto;
+        }
+
+        public static SceneEntity ToEntity(SceneModel model)
+        {
+            if (model == null) return null!;
             return new SceneEntity
             {
-                Id = dto.Id,
-                Name = dto.Name,
-                Intensity = dto.Intensity,
-                FadeIn = dto.FadeIn,
-                FadeOut = dto.FadeOut,
-                Channels = dto.Elements.OfType<ChannelDto>().Select(ChannelMapper.ToEntity).ToList()
-            };            
+                Id = model.Id,
+                Name = model.Name,
+                Time = model.Time,
+                FadeIn = model.FadeIn,
+                FadeOut = model.FadeOut,
+                Intensity = model.Intensity,
+                Date = model.Date.ToDateTime(TimeOnly.MinValue),
+                IdSpectacle = model.IdSpectacle,
+                Channels = (model.ChannelModels ?? Enumerable.Empty<ChannelModel>())
+                    .Select(ChannelMapper.ToEntity)
+                    .ToList(),
+                SpectacleFixtures = (model.SpectacleFixtureModels ?? Enumerable.Empty<SpectacleFixtureModel>())
+                    .Select(SpectacleFixtureMapper.ToEntity)
+                    .ToList(),
+                Spectacle = null!
+            };
+        }
+
+        public static SceneModel ToModel(SceneEntity entity)
+        {
+            if (entity == null) return null!;
+            return new SceneModel(
+                entity.Id,
+                entity.Name,
+                entity.Time,
+                entity.FadeIn,
+                entity.FadeOut,
+                entity.Intensity,
+                DateOnly.FromDateTime(entity.Date),
+                entity.IdSpectacle)
+            {
+                ChannelModels = entity.Channels?.Select(ChannelMapper.ToModel).ToHashSet()
+                    ?? new HashSet<ChannelModel>(),
+                SpectacleFixtureModels = entity.SpectacleFixtures?.Select(SpectacleFixtureMapper.ToModel).ToHashSet()
+                    ?? new HashSet<SpectacleFixtureModel>()
+            };
+        }
+
+        public static SceneModel ToModel(SceneDto dto, long idSpectacle = 0)
+        {
+            if (dto == null) return null!;
+            return new SceneModel(
+                dto.Id,
+                dto.Name,
+                dto.Time,
+                dto.FadeIn,
+                dto.FadeOut,
+                dto.Intensity,
+                DateOnly.FromDateTime(dto.Date),
+                idSpectacle)
+            {
+                ChannelModels = dto.Elements?.OfType<ChannelDto>().Select(ChannelMapper.ToModel).ToHashSet()
+                    ?? new HashSet<ChannelModel>(),
+                SpectacleFixtureModels = dto.Elements?.OfType<FixtureDto>().Select(f => SpectacleFixtureMapper.FromDto(f, idSpectacle)).ToHashSet()
+                    ?? new HashSet<SpectacleFixtureModel>()
+            };
         }
     }
 }

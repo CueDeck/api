@@ -16,11 +16,11 @@ namespace ContextLib.Configuration
                     c => c.HasOne<ChannelEntity>()
                           .WithMany()
                           .HasForeignKey(fk => fk.IdChannel)
-                          .OnDelete(DeleteBehavior.Cascade),
+                          .OnDelete(DeleteBehavior.NoAction),
                     c => c.HasOne<SpectacleFixtureEntity>()
                           .WithMany()
                           .HasForeignKey(fk => fk.IdSpectacleFixture)
-                          .OnDelete(DeleteBehavior.Cascade)
+                          .OnDelete(DeleteBehavior.NoAction)
                 );
         }
     }
