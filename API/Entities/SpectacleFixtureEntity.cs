@@ -23,8 +23,8 @@ namespace Entities
 
         public ModeEntity Mode { get; set; } = null!;
 
-        public ICollection<SceneEntity>? Scenes { get; set; }
+        public ICollection<SceneEntity> Scenes { get; set; } = [];
 
-        public ICollection<ChannelEntity>? Channels { get; set; }
+        public ICollection<ChannelEntity> Channels { get; set; } = [];
     }
 }

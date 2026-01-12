@@ -33,8 +33,8 @@ namespace StubbedLib
             });
         }
 
-        public Task<SceneEntity?> GetById(params object[] id)
-            => Task.FromResult(_scenes.SingleOrDefault(s => s.Id == (long)id[0]));
+        public Task<SceneEntity?> GetById(long id)
+            => Task.FromResult(_scenes.SingleOrDefault(s => s.Id == id));
 
         public Task<PagingResult<SceneEntity>> Find(Expression<Func<SceneEntity, bool>> predicate, int index = 0, int count = 10)
         {
@@ -55,9 +55,9 @@ namespace StubbedLib
             return Task.FromResult(entity);
         }
 
-        public Task<SceneEntity?> Update(object id, SceneEntity entity)
+        public Task<SceneEntity?> Update(long id, SceneEntity entity)
         {
-            var existing = _scenes.SingleOrDefault(s => s.Id == (long)id);
+            var existing = _scenes.SingleOrDefault(s => s.Id == id);
             if (existing == null) return Task.FromResult<SceneEntity?>(null);
 
             existing.Name = entity.Name;
@@ -68,9 +68,9 @@ namespace StubbedLib
             return Task.FromResult(existing);
         }
 
-        public Task<bool> Delete(object id)
+        public Task<bool> Delete(long id)
         {
-            var scene = _scenes.SingleOrDefault(s => s.Id == (long)id);
+            var scene = _scenes.SingleOrDefault(s => s.Id == id);
             if (scene == null) return Task.FromResult(false);
 
             _scenes.Remove(scene);

@@ -22,7 +22,7 @@ namespace Entities
 
         // Navigation Properties
         public ModeEntity Mode { get; set; } = null!;
-        public ICollection<SceneEntity>? Scenes { get; set; }
-        public ICollection<SpectacleFixtureEntity>? SpectacleFixtures { get; set; }
+        public ICollection<SceneEntity> Scenes { get; set; } = [];
+        public ICollection<SpectacleFixtureEntity> SpectacleFixtures { get; set; } = [];
     }
 }

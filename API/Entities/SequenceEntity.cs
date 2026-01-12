@@ -19,8 +19,8 @@ namespace Entities
 
         // Navigation Properties
 
-        public ICollection<SequenceSpectacleEntity>? SequenceSpectacles { get; set; }
+        public ICollection<SequenceSpectacleEntity> SequenceSpectacles { get; set; } = [];
 
-        public ICollection<SequenceSceneEntity>? SequenceScenes { get; set; }
+        public ICollection<SequenceSceneEntity> SequenceScenes { get; set; } = [];
     }
 }

@@ -50,7 +50,8 @@ namespace RegieMaster.Services.Mappers
                 Name = model.Name,
                 Manufacturer = model.Manufacturer,
                 Reference = model.Reference,
-                Modes = [.. (model.ModeModels ?? Enumerable.Empty<ModeModel>()).Select(ModeMapper.ToEntity)]
+                Modes = [.. (model.ModeModels ?? Enumerable.Empty<ModeModel>()).Select(ModeMapper.ToEntity)],
+                Users = [.. (model.UserModels ?? Enumerable.Empty<UserModel>()).Select(UserMapper.ToEntity)]
             };
         }
 

@@ -27,7 +27,7 @@ namespace StubbedLib
                             [
                                 new ChannelEntity
                                 {
-                                    Id = 1001,
+                                    Id = 1011,
                                     Type = ChannelType.DIMMER,
                                     IsTechnical = true,
                                     NumChannel = 1,
@@ -36,7 +36,7 @@ namespace StubbedLib
                                 },
                                 new ChannelEntity
                                 {
-                                    Id = 1002,
+                                    Id = 1012,
                                     Type = ChannelType.RED,
                                     IsTechnical = false,
                                     NumChannel = 2,
@@ -45,7 +45,7 @@ namespace StubbedLib
                                 },
                                 new ChannelEntity
                                 {
-                                    Id = 1003,
+                                    Id = 1013,
                                     Type = ChannelType.GREEN,
                                     IsTechnical = false,
                                     NumChannel = 3,
@@ -54,7 +54,7 @@ namespace StubbedLib
                                 },
                                 new ChannelEntity
                                 {
-                                    Id = 1004,
+                                    Id = 1014,
                                     Type = ChannelType.BLUE,
                                     IsTechnical = false,
                                     NumChannel = 4,
@@ -63,7 +63,53 @@ namespace StubbedLib
                                 }
                             ],
                             SpectacleFixtures = []
-                        }
+                        },
+                        new ModeEntity
+                        {
+                            Id = 102,
+                            Name = "8 CH",
+                            IdFixture = 1,
+                            Channels =
+                            [
+                                new ChannelEntity
+                                {
+                                    Id = 1021,
+                                    Type = ChannelType.DIMMER,
+                                    IsTechnical = true,
+                                    NumChannel = 1,
+                                    IdMode = 101,
+                                    Scenes = []
+                                },
+                                new ChannelEntity
+                                {
+                                    Id = 1022,
+                                    Type = ChannelType.RED,
+                                    IsTechnical = false,
+                                    NumChannel = 2,
+                                    IdMode = 101,
+                                    Scenes = []
+                                },
+                                new ChannelEntity
+                                {
+                                    Id = 1023,
+                                    Type = ChannelType.GREEN,
+                                    IsTechnical = false,
+                                    NumChannel = 3,
+                                    IdMode = 101,
+                                    Scenes = []
+                                },
+                                new ChannelEntity
+                                {
+                                    Id = 1024,
+                                    Type = ChannelType.BLUE,
+                                    IsTechnical = false,
+                                    NumChannel = 4,
+                                    IdMode = 101,
+                                    Scenes = []
+                                }
+                            ],
+                            SpectacleFixtures = []
+                        },
                     ]
                 },
 
@@ -220,18 +266,12 @@ namespace StubbedLib
         public Task<PagingResult<FixtureEntity>> GetAll(Expression<Func<FixtureEntity, bool>> predicate, int index = 0, int count = 10)
         {
             return Find(predicate, index, count);
-            /*var items = _fixtures.Skip(index * count).Take(count);
-            return Task.FromResult(new PagingResult<FixtureEntity>
-            {
-                TotalCount = _fixtures.Count,
-                PageIndex = index,
-                CountPerPage = count,
-                Items = items
-            });*/
         }
 
-        public Task<FixtureEntity?> GetById(params object[] id)
-            => Task.FromResult(_fixtures.SingleOrDefault(f => f.Id == (long)id[0]));
+        public Task<FixtureEntity?> GetById(long id)
+        {
+            return Task.FromResult(_fixtures.SingleOrDefault(f => f.Id == id));
+        }
 
         public Task<PagingResult<FixtureEntity>> Find(Expression<Func<FixtureEntity, bool>> predicate, int index = 0, int count = 10)
         {
@@ -253,9 +293,9 @@ namespace StubbedLib
             return Task.FromResult(t);
         }
 
-        public Task<FixtureEntity?> Update(object id, FixtureEntity t)
+        public Task<FixtureEntity?> Update(long id, FixtureEntity t)
         {
-            var existing = _fixtures.SingleOrDefault(f => f.Id == (int)id);
+            var existing = _fixtures.SingleOrDefault(f => f.Id == id);
             if (existing == null) return Task.FromResult<FixtureEntity?>(null);
 
             existing.Name = t.Name;
@@ -266,9 +306,9 @@ namespace StubbedLib
             return Task.FromResult(existing);
         }
 
-        public Task<bool> Delete(object id)
+        public Task<bool> Delete(long id)
         {
-            var entity = _fixtures.SingleOrDefault(f => f.Id == (int)id);
+            var entity = _fixtures.SingleOrDefault(f => f.Id == id);
             if (entity == null) return Task.FromResult(false);
             _fixtures.Remove(entity);
             return Task.FromResult(true);
@@ -281,7 +321,7 @@ namespace StubbedLib
         {
             var fixture = _fixtures.SingleOrDefault(f => f.Id == fixtureId);
             if (fixture == null) return Task.FromResult(new List<ModeEntity>());
-            return Task.FromResult(fixture.Modes?.ToList() ?? new List<ModeEntity>());
+            return Task.FromResult(fixture.Modes?.ToList() ?? []);
         }
 
         /// <summary>
