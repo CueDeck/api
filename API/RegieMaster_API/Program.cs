@@ -14,6 +14,25 @@ using StubbedLib;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Configuration des Controllers
+builder.Services.AddControllers()
+    .AddJsonOptions(options =>
+    {
+        options.JsonSerializerOptions.ReferenceHandler = System.Text.Json.Serialization.ReferenceHandler.IgnoreCycles;
+        // On retire UnknownTypeHandling car JsonDerivedType fait le travail proprement
+    });
+
+// Configuration de Swagger pour accepter le polymorphisme
+builder.Services.AddSwaggerGen(c =>
+{
+    // Utilise le nom complet pour éviter les conflits de génération de schéma
+    c.CustomSchemaIds(type => type.FullName);
+
+    // Support indispensable pour le polymorphisme System.Text.Json
+    c.UseAllOfForInheritance();
+    c.UseOneOfForPolymorphism();
+});
+
 // Add services to the container.
 // Activate Identity APIs
 builder.Services
