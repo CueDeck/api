@@ -25,7 +25,7 @@ namespace RegieMaster.Services
 
         public async Task<PagingResult<FixtureDto>> GetAll(long id, int index = 0, int count = 10)
         {
-            var entities = await _repository.GetAll(f => f.Users.Any(u => u.Id == id) || f.Users.IsNullOrEmpty(), index, count);
+            var entities = await _repository.GetAll(f => f.Users!.Any(u => u.Id == id) || f.Users.IsNullOrEmpty(), index, count);
             return new PagingResult<FixtureDto>
             {
                 TotalCount = entities.TotalCount,
@@ -44,6 +44,7 @@ namespace RegieMaster.Services
         public async Task<FixtureDto?> Insert(FixtureDto input)
         {
             var entity = FixtureMapper.ToEntity(input);
+            //var entity = new Entities.FixtureEntity { Name = input.Name, Manufacturer = input.Manufacturer, Reference = input.Reference, Users = [] };
             await _repository.Insert(entity);
             return FixtureMapper.ToDto(entity);
         }

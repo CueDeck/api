@@ -14,12 +14,12 @@ namespace Entities
         public required string Name { get; set; }
 
         //Navigation Properties
-        public ICollection<UserEntity> Users { get; set; } = new List<UserEntity>();
+        public ICollection<UserEntity> Users { get; set; } = [];
 
-        public ICollection<SequenceSpectacleEntity>? SequenceSpectacles { get; set; }
+        public ICollection<SequenceSpectacleEntity> SequenceSpectacles { get; set; } = [];
 
-        public ICollection<SceneEntity>? Scenes { get; set; }
+        public ICollection<SceneEntity> Scenes { get; set; } = [];
 
-        public ICollection<SpectacleFixtureEntity>? SpectacleFixtures { get; set; }
+        public ICollection<SpectacleFixtureEntity> SpectacleFixtures { get; set; } = [];
     }
 }

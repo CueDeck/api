@@ -28,9 +28,9 @@ namespace StubbedLib
             return Task.FromResult(result);
         }
 
-        public Task<UserEntity?> GetById(params object[] id)
+        public Task<UserEntity?> GetById(long id)
         {
-            var user = _users.SingleOrDefault(u => u.Id == (long)id[0]);
+            var user = _users.SingleOrDefault(u => u.Id == id);
             return Task.FromResult(user);
         }
 
@@ -54,7 +54,7 @@ namespace StubbedLib
             return Task.FromResult(t);
         }
 
-        public Task<UserEntity?> Update(object id, UserEntity t)
+        public Task<UserEntity?> Update(long id, UserEntity t)
         {
             var user = _users.SingleOrDefault(u => u.Id == (long)id);
             if (user == null) return Task.FromResult<UserEntity?>(null);
@@ -67,9 +67,9 @@ namespace StubbedLib
             return Task.FromResult(user);
         }
 
-        public Task<bool> Delete(object id)
+        public Task<bool> Delete(long id)
         {
-            var user = _users.SingleOrDefault(u => u.Id == (long)id);
+            var user = _users.SingleOrDefault(u => u.Id == id);
             if (user == null) return Task.FromResult(false);
 
             _users.Remove(user);

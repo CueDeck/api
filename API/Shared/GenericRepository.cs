@@ -29,7 +29,7 @@ namespace Shared
             return await Find(predicate, index, count);
         }
 
-        public async Task<TEntity?> GetById(params object[] id)
+        public async Task<TEntity?> GetById(long id)
             => await _set.FindAsync(id);
 
         public async Task<PagingResult<TEntity>> Find(Expression<Func<TEntity, bool>> predicate, int index = 0, int count = 10)
@@ -48,7 +48,7 @@ namespace Shared
 
         }
 
-        public async Task<TEntity?> Update(object id, TEntity t)
+        public async Task<TEntity?> Update(long id, TEntity t)
         {
             var existing = await _set.FindAsync(id);
             if (existing == null) return null;
@@ -57,7 +57,7 @@ namespace Shared
             return existing;
         }
 
-        public async Task<bool> Delete(object id)
+        public async Task<bool> Delete(long id)
         {
             var existing = await _set.FindAsync(id);
             if (existing == null) return false;

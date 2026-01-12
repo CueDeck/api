@@ -17,7 +17,7 @@ namespace RegieMaster_API.Controllers
     /// <param name="logger">The logger instance used to log diagnostic and operational information for the controller.</param>
     [ApiController]
     [ApiVersion("2.0")]
-    [Route("api/v{version:apiVersion}/users")]
+    [Route("api/v{version:apiVersion}/user")]
     // [Authorize(Roles = "ADMIN")]
     public class UserController(IUserService service, ILogger<UserController> logger) : ControllerBase
     {

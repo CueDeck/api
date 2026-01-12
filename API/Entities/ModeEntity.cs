@@ -18,8 +18,8 @@ namespace Entities
         //Navigation Properties
         public FixtureEntity Fixture { get; set; } = null!;
 
-        public ICollection<SpectacleFixtureEntity>? SpectacleFixtures { get; set; }
+        public ICollection<SpectacleFixtureEntity> SpectacleFixtures { get; set; } = [];
 
-        public ICollection<ChannelEntity> Channels { get; set; } = new List<ChannelEntity>();
+        public ICollection<ChannelEntity> Channels { get; set; } = [];
     }
 }

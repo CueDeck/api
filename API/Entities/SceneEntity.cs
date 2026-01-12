@@ -29,10 +29,10 @@ namespace Entities
         // Navigation Properties
         public SpectacleEntity Spectacle { get; set; } = null!;
 
-        public ICollection<SequenceSceneEntity>? SequenceScenes { get; set; }
+        public ICollection<SequenceSceneEntity> SequenceScenes { get; set; } = [];
 
-        public ICollection<SpectacleFixtureEntity>? SpectacleFixtures { get; set; }
+        public ICollection<SpectacleFixtureEntity> SpectacleFixtures { get; set; } = [];
 
-        public ICollection<ChannelEntity>? Channels { get; set; }
+        public ICollection<ChannelEntity> Channels { get; set; } = [];
     }
 }

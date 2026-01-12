@@ -20,6 +20,6 @@ namespace Entities
         // Navigation property
         public ICollection<UserEntity> Users { get; set; } = [];
 
-        public ICollection<ModeEntity> Modes { get; set; } = [];
+        public ICollection<ModeEntity> Modes { get; set; } =  [];
     }
 }

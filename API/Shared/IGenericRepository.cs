@@ -14,10 +14,10 @@ namespace Shared
     public interface IGenericRepository<TEntity> where TEntity : class
     {
         Task<PagingResult<TEntity>> GetAll(Expression<Func<TEntity, bool>> predicate, int index = 0, int count = 10);
-        Task<TEntity?> GetById(params object[] id);
+        Task<TEntity?> GetById(long id);
         Task<PagingResult<TEntity>> Find(Expression<Func<TEntity, bool>> predicate, int index = 0, int count = 10);
         Task<TEntity?> Insert(TEntity t);
-        Task<TEntity?> Update(object id, TEntity t);
-        Task<bool> Delete(object id);
+        Task<TEntity?> Update(long id, TEntity t);
+        Task<bool> Delete(long id);
     }
 }
