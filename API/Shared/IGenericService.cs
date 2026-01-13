@@ -13,7 +13,7 @@
         where TInput : class 
         where TOutput : class
     {
-        Task<PagingResult<TOutput>> GetAll(long id, int index = 0, int count = 1);
+        Task<PagingResult<TOutput>> GetAll(long id, int index = 0, int count = 10);
         Task<TOutput?> GetById(long id);
         Task<TOutput?> Insert(TInput input);
         Task<TOutput?> Update(long id, TInput input);
