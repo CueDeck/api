@@ -59,9 +59,9 @@ namespace RegieMaster.Services.Mappers
             if (entity == null) return null!;
             return new UserModel(
                 entity.Id,
-                entity.Email ?? string.Empty,
-                entity.UserName ?? string.Empty,
-                entity.PasswordHash ?? string.Empty,
+                entity.Email,
+                entity.UserName,
+                entity.PasswordHash,
                 entity.IsAdmin)
             {
                 FixtureModels = entity.Fixtures?.Select(FixtureMapper.ToModel).ToHashSet()
