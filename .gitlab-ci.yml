@@ -55,10 +55,10 @@ build-swagger:
     DESTINATION_REGISTRY_IMAGE_NAME: '$CI_REGISTRY_IMAGE/swagger'
     DOC_TYPE: 'SWAGGER'
   allow_failure: true
-  rules:
-    - if: '$CI_COMMIT_BRANCH == "master"'
-      when: on_success
-    - when: never
+  # rules:
+  #   - if: '$CI_COMMIT_BRANCH == "master"'
+  #     when: on_success
+  #   - when: never
   needs:
     - job: build-swagger-json
 
