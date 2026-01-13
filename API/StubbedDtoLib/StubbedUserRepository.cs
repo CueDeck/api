@@ -15,9 +15,21 @@ namespace StubbedLib
 
         private int _lastId = 2;
 
-        public Task<PagingResult<UserEntity>> GetAll(Expression<Func<UserEntity, bool>> predicate, int index = 0, int count = 10)
+        public Task<PagingResult<UserEntity>> GetAll(Expression<Func<UserEntity, bool>> predicate, int index, int count)
         {
-            var page = _users.Skip(index * count).Take(count).ToList();
+            if(predicate is null)
+            {
+                var users = _users.Skip(index * count).Take(count);
+                return Task.FromResult(new PagingResult<UserEntity>
+                {
+                    TotalCount = _users.Count,
+                    PageIndex = index,
+                    CountPerPage = count,
+                    Items = users
+                });
+            }
+            return Find(predicate, index, count);
+            /*var page = _users.Skip(index * count).Take(count);
             var result = new PagingResult<UserEntity>
             {
                 TotalCount = _users.Count,
@@ -25,7 +37,7 @@ namespace StubbedLib
                 CountPerPage = count,
                 Items = page
             };
-            return Task.FromResult(result);
+            return Task.FromResult(result);*/
         }
 
         public Task<UserEntity?> GetById(long id)
@@ -36,11 +48,11 @@ namespace StubbedLib
 
         public Task<PagingResult<UserEntity>> Find(Expression<Func<UserEntity, bool>> predicate, int index = 0, int count = 10)
         {
-            var items = _users.AsQueryable().Where(predicate).ToList();
-            var page = items.Skip(index * count).Take(count).ToList();
+            var items = _users.AsQueryable().Where(predicate);
+            var page = items.Skip(index * count).Take(count);
             return Task.FromResult(new PagingResult<UserEntity>
             {
-                TotalCount = items.Count,
+                TotalCount = items.Count(),
                 CountPerPage = count,
                 PageIndex = index,
                 Items = page

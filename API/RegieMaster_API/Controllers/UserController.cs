@@ -27,7 +27,7 @@ namespace RegieMaster_API.Controllers
         [HttpGet]
         public async Task<IActionResult> GetAll(int index = 0, int count = 10)
         {
-            var result = await _service.GetAll(index, count);
+            var result = await _service.GetAll(0, index, count);
             return Ok(result);
         }
 
