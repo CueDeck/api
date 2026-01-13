@@ -80,7 +80,7 @@ builder.Services.AddSingleton<IUserRepository, StubbedUserRepository>();
 builder.Services.AddSingleton<IUserService, UserService>();
 
 // EF implementation
-builder.Services.AddScoped<IFixtureRepository, FixtureRepository>();
+builder.Services.AddScoped<UnitOfWork.IRegieMasterUnitOfWork, UnitOfWork.RegieMasterUnitOfWork>();
 builder.Services.AddScoped<IGenericService<FixtureDto, FixtureDto>, FixtureService>();
 
 builder.Services.AddControllers();
