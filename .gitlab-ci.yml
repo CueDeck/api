@@ -99,13 +99,13 @@ deploy-db:
     CONTAINER_NAME: regie-master-db
     CONTAINER_IMAGE_PATH: '$CI_REGISTRY_IMAGE/db:master'
     NAMESPACE_NAME: iut-inf63-projets-etudiants-sae-assistant-regie
-        NAMESPACE_TOKEN: "$CI_NAMESPACE_TOKEN"
-        CONTAINER_HTTP_PORT: 5432
-        # Variables obligatoires pour initialiser Postgres
-        CONTAINER_ENV_VAR_POSTGRES_PASSWORD: '$POSTGRES_PASSWORD' # Mot de passe admin
-        CONTAINER_ENV_VAR_PGDATABASE: "regiemaster_db"
-        CONTAINER_ENV_VAR_PGUSER: "admin"
-        CONTAINER_ENV_VAR_PGPASSWORD: '$PGPASSWORD'
+    NAMESPACE_TOKEN: '$CI_NAMESPACE_TOKEN'
+    CONTAINER_HTTP_PORT: 5432
+    # Variables obligatoires pour initialiser Postgres
+    CONTAINER_ENV_VAR_POSTGRES_PASSWORD: '$POSTGRES_PASSWORD' # Mot de passe admin
+    CONTAINER_ENV_VAR_PGDATABASE: "regiemaster_db"
+    CONTAINER_ENV_VAR_PGUSER: "admin"
+    CONTAINER_ENV_VAR_PGPASSWORD: '$PGPASSWORD'
     allow_failure: true
     # rules:
     #     - if: '$CI_COMMIT_BRANCH == "master"'
