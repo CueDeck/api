@@ -111,6 +111,23 @@ deploy-db:
     #     - if: '$CI_COMMIT_BRANCH == "master"'
     #       when: on_success
 
+deploy-adminer:
+  extends: .deploy-image
+  stage: 🚀 deploy
+  variables:
+    CONTAINER_NAME: regie-master-adminer
+    CONTAINER_IMAGE_PATH: codefirst.iut.uca.fr/iut_inf63/base-cicd/adminerevo:main
+    NAMESPACE_NAME: iut-inf63-projets-etudiants-sae-assistant-regie
+    NAMESPACE_TOKEN: '$CI_NAMESPACE_TOKEN'
+    
+    # Port HTTP Adminer
+    CONTAINER_HTTP_PORT: "80"
+  allow_failure: true
+  # rules:
+  #   - if: '$CI_COMMIT_BRANCH == "master"'
+  #     when: on_success
+  #   - when: never
+
 deploy-api:
   extends: .deploy-image
   stage: 🚀 deploy
