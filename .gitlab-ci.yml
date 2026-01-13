@@ -97,7 +97,7 @@ deploy-db:
   stage: 🚀 deploy
   variables:
     CONTAINER_NAME: regie-master-db
-    CONTAINER_IMAGE_PATH: '$CI_REGISTRY_IMAGE/db:master'
+    CONTAINER_IMAGE_PATH: '$CI_REGISTRY_IMAGE/db:latest'
     NAMESPACE_NAME: iut-inf63-projets-etudiants-sae-assistant-regie
     NAMESPACE_TOKEN: '$CI_NAMESPACE_TOKEN'
     CONTAINER_HTTP_PORT: 5432
