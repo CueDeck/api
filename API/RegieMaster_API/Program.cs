@@ -3,6 +3,7 @@ using ContextLib;
 using DTO;
 using Entities;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using NSwag;
 using NSwag.Generation.Processors.Security;
 using RegieMaster.Services;
@@ -14,6 +15,9 @@ using Shared;
 using StubbedLib;
 
 var builder = WebApplication.CreateBuilder(args);
+
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
+                       ?? Environment.GetEnvironmentVariable("CONNECTION_STRING");
 
 // Configuration des Controllers
 builder.Services.AddControllers()
@@ -56,7 +60,14 @@ builder.Services
 // builder.Services.AddDbContext<ApplicationDbContext>(
 //     options => options.UseInMemoryDatabase("AppDb"));
 
-builder.Services.AddDbContext<RegieMasterDbContext>();
+builder.Services.AddDbContext<RegieMasterDbContext>(options =>
+{
+    if (!string.IsNullOrEmpty(connectionString))
+    {
+        options.UseNpgsql(connectionString);
+    }
+        
+});
 
 // Stubbed service
 //builder.Services.AddSingleton<IFixtureRepository, StubbedFixtureRepository>();
