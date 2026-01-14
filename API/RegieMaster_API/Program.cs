@@ -18,8 +18,8 @@ using UnitOfWork;
 
 var builder = WebApplication.CreateBuilder(args);
 
-var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
-                       ?? Environment.GetEnvironmentVariable("CONNECTION_STRING");
+var connectionString = builder.Configuration["CONNECTION_STRING"]
+                       ?? builder.Configuration.GetConnectionString("DefaultConnection");
 
 // Configuration des Controllers
 builder.Services.AddControllers()
@@ -175,6 +175,7 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
