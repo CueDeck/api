@@ -4,6 +4,7 @@ using DTO;
 using Entities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using NSwag;
 using NSwag.Generation.Processors.Security;
 using RegieMaster.Services;
@@ -66,8 +67,15 @@ builder.Services.AddDbContext<RegieMasterDbContext>(options =>
     {
         options.UseNpgsql(connectionString);
     }
-        
+    else
+    {
+        options.
+        UseSqlServer(@"Server=(localdb)\mssqllocaldb;Database=RegieMasterDb;Trusted_Connection=True;")
+        .ConfigureWarnings(warnings => warnings.Ignore(RelationalEventId.PendingModelChangesWarning));
+    }
 });
+
+
 
 // Stubbed service
 //builder.Services.AddSingleton<IFixtureRepository, StubbedFixtureRepository>();
@@ -145,6 +153,16 @@ builder.Services.AddAuthorizationBuilder()
     .AddPolicy("RequireAdministratorRole", policy => policy.RequireRole("ADMIN"));
 
 var app = builder.Build();
+
+using (var scope = app.Services.CreateScope())
+{
+    var dbContext = scope.ServiceProvider.GetRequiredService<RegieMasterDbContext>();
+
+    if (string.IsNullOrEmpty(connectionString))
+    {
+        dbContext.Database.EnsureCreated();
+    }
+}
 
 app.MapGroup("auth")
     .MapIdentityApi<UserEntity>()
