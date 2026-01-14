@@ -42,10 +42,10 @@ build-api:
     DOCKERFILE_CONTEXT_PATH: '.'
     DESTINATION_REGISTRY_IMAGE_NAME: '$CI_REGISTRY_IMAGE/api'
   allow_failure: true
-  rules:
-    - if: '$CI_COMMIT_BRANCH == "master"'
-      when: on_success
-    - when: never
+  # rules:
+  #   - if: '$CI_COMMIT_BRANCH == "master"'
+  #     when: on_success
+  #   - when: never
 
 build-swagger:
   extends: .build-documentation
@@ -55,20 +55,20 @@ build-swagger:
     DESTINATION_REGISTRY_IMAGE_NAME: '$CI_REGISTRY_IMAGE/swagger'
     DOC_TYPE: 'SWAGGER'
   allow_failure: true
-  rules:
-    - if: '$CI_COMMIT_BRANCH == "master"'
-      when: on_success
-    - when: never
+  # rules:
+  #   - if: '$CI_COMMIT_BRANCH == "master"'
+  #     when: on_success
+  #   - when: never
   needs:
     - job: build-swagger-json
 
 push-swagger:
   extends: .push-documentation-image
   stage: 📦️ push
-  rules:
-    - if: '$CI_COMMIT_BRANCH == "master"'
-      when: on_success
-    - when: never
+  # rules:
+  #   - if: '$CI_COMMIT_BRANCH == "master"'
+  #     when: on_success
+  #   - when: never
   needs:
     - job: build-api
       artifacts: true
@@ -92,6 +92,42 @@ tests:
   script:
     - dotnet test tests/Tests.sln --no-restore
 
+deploy-db:
+  extends: .deploy-image
+  stage: 🚀 deploy
+  variables:
+    CONTAINER_NAME: regie-master-db
+    CONTAINER_IMAGE_PATH: postgres:16
+    NAMESPACE_NAME: iut-inf63-projets-etudiants-sae-assistant-regie
+    NAMESPACE_TOKEN: '$CI_NAMESPACE_TOKEN'
+    CONTAINER_HTTP_PORT: 5432
+    # Variables obligatoires pour initialiser Postgres
+    CONTAINER_ENV_VAR_POSTGRES_PASSWORD: '$POSTGRES_PASSWORD' # Mot de passe admin
+    CONTAINER_ENV_VAR_PGDATABASE: "regiemaster_db"
+    CONTAINER_ENV_VAR_PGUSER: "admin"
+    CONTAINER_ENV_VAR_PGPASSWORD: '$PGPASSWORD'
+    allow_failure: true
+    # rules:
+    #     - if: '$CI_COMMIT_BRANCH == "master"'
+    #       when: on_success
+
+deploy-adminer:
+  extends: .deploy-image
+  stage: 🚀 deploy
+  variables:
+    CONTAINER_NAME: regie-master-adminer
+    CONTAINER_IMAGE_PATH: codefirst.iut.uca.fr/iut_inf63/base-cicd/adminerevo:main
+    NAMESPACE_NAME: iut-inf63-projets-etudiants-sae-assistant-regie
+    NAMESPACE_TOKEN: '$CI_NAMESPACE_TOKEN'
+    
+    # Port HTTP Adminer
+    CONTAINER_HTTP_PORT: "80"
+  allow_failure: true
+  # rules:
+  #   - if: '$CI_COMMIT_BRANCH == "master"'
+  #     when: on_success
+  #   - when: never
+
 deploy-api:
   extends: .deploy-image
   stage: 🚀 deploy
@@ -100,13 +136,16 @@ deploy-api:
     CONTAINER_IMAGE_PATH: '$CI_REGISTRY_IMAGE/api:master'
     NAMESPACE_NAME: iut-inf63-projets-etudiants-sae-assistant-regie
     NAMESPACE_TOKEN: '$CI_NAMESPACE_TOKEN'
-    CONTAINER_RAM: 500M
+    CONTAINER_RAM: 256M
     CONTAINER_CPU: 0.1
+    CONTAINER_ENV_VAR_ConnectionStrings__DefaultConnection: "Host=regie-master-db;Database=regiemaster_db;Username=admin;Password=$PGPASSWORD"
+  needs:
+    - job: deploy-db # On s'assure que la DB est lancée (optionnel mais conseillé)
   allow_failure: true
-  rules:
-    - if: '$CI_COMMIT_BRANCH == "master"'
-      when: on_success
-    - when: never
+  # rules:
+  #   - if: '$CI_COMMIT_BRANCH == "master"'
+  #     when: on_success
+  #   - when: never
 
 deploy-swagger:
   extends: .deploy-image
@@ -117,10 +156,10 @@ deploy-swagger:
     NAMESPACE_NAME: iut-inf63-projets-etudiants-sae-assistant-regie
     NAMESPACE_TOKEN: '$CI_NAMESPACE_TOKEN'
   allow_failure: true
-  rules:
-    - if: '$CI_COMMIT_BRANCH == "master"'
-      when: on_success
-    - when: never
+  # rules:
+  #   - if: '$CI_COMMIT_BRANCH == "master"'
+  #     when: on_success
+  #   - when: never
 
 sonarqube-check:
   stage: 🔎 sonar

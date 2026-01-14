@@ -15,7 +15,7 @@ namespace Repositories
     public class ModeRepository
     : GenericRepository<ModeEntity>, IModeRepository
     {
-        public ModeRepository(RegieMasterContext context)
+        public ModeRepository(RegieMasterDbContext context)
             : base(context)
         {
         }

@@ -10,9 +10,9 @@ namespace Repositories
     public class SpectacleFixtureRepository
         : GenericRepository<SpectacleFixtureEntity>, ISpectacleFixtureRepository
     {
-        private readonly RegieMasterContext _context;
+        private readonly RegieMasterDbContext _context;
 
-        public SpectacleFixtureRepository(RegieMasterContext context)
+        public SpectacleFixtureRepository(RegieMasterDbContext context)
             : base(context)
         {
             _context = context;

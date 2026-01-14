@@ -11,9 +11,9 @@ namespace Repositories
     public class FixtureRepository
         : GenericRepository<FixtureEntity>, IFixtureRepository
     {
-        private readonly RegieMasterContext _context;
+        private readonly RegieMasterDbContext _context;
 
-        public FixtureRepository(RegieMasterContext context)
+        public FixtureRepository(RegieMasterDbContext context)
             : base(context)
         {
             _context = context;
