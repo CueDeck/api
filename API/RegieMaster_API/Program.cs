@@ -152,7 +152,7 @@ builder.Services.AddAuthorizationBuilder()
     .AddPolicy("RequireAdministratorRole", policy => policy.RequireRole("ADMIN"));
 
 var app = builder.Build();
-
+/*
 try
 {
     app.Services.CreateScope().ServiceProvider.GetRequiredService<RegieMasterDbContext>().Database.EnsureCreated();
@@ -160,7 +160,7 @@ try
 {
 
 }
-
+*/
 
 app.MapGroup("auth")
     .MapIdentityApi<UserEntity>()
