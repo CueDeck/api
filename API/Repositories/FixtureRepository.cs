@@ -77,6 +77,7 @@ namespace Repositories
                 .ToListAsync();
         }
 
+        // TODO: Change the logic to get all the spectaclefixture in the spectacle but not in the scene
         public async Task<List<FixtureEntity>> GetUnusedFixtures(long? spectacleId = null, long? sceneId = null)
         {
             IQueryable<FixtureEntity> allFixtures = _context.FixturesSet;

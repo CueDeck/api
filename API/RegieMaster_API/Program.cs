@@ -81,17 +81,16 @@ builder.Services.AddDbContext<RegieMasterDbContext>(options =>
 //builder.Services.AddSingleton<IFixtureRepository, StubbedFixtureRepository>();
 //builder.Services.AddSingleton<IFixtureService, FixtureService>();
 
-builder.Services.AddSingleton<ISceneRepository, StubbedSceneRepository>();
-builder.Services.AddSingleton<ISceneService, SceneService>();
+builder.Services.AddScoped<ISceneRepository, StubbedSceneRepository>();
+builder.Services.AddScoped<ISceneService, SceneService>();
 
-builder.Services.AddSingleton<IUserRepository, StubbedUserRepository>();
-builder.Services.AddSingleton<IUserService, UserService>();
+builder.Services.AddScoped<IUserRepository, StubbedUserRepository>();
+builder.Services.AddScoped<IUserService, UserService>();
 
 // EF implementation
 builder.Services.AddScoped<UnitOfWork.IRegieMasterUnitOfWork, UnitOfWork.RegieMasterUnitOfWork>();
 builder.Services.AddScoped<IGenericService<FixtureDto, FixtureDto>, FixtureService>();
 
-builder.Services.AddControllers();
 
 
 builder.Services.AddApiVersioning(options =>
