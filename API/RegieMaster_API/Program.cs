@@ -14,6 +14,7 @@ using Repositories.Interfaces;
 using Services;
 using Shared;
 using StubbedLib;
+using UnitOfWork;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -78,20 +79,19 @@ builder.Services.AddDbContext<RegieMasterDbContext>(options =>
 
 
 // Stubbed service
-//builder.Services.AddSingleton<IFixtureRepository, StubbedFixtureRepository>();
-//builder.Services.AddSingleton<IFixtureService, FixtureService>();
+// builder.Services.AddSingleton<IFixtureRepository, StubbedFixtureRepository>();
+// builder.Services.AddSingleton<IFixtureService, FixtureService>();
 
 builder.Services.AddScoped<ISceneRepository, StubbedSceneRepository>();
 builder.Services.AddScoped<ISceneService, SceneService>();
 
-builder.Services.AddScoped<IUserRepository, StubbedUserRepository>();
-builder.Services.AddScoped<IUserService, UserService>();
+// builder.Services.AddScoped<IUserRepository, StubbedUserRepository>();
+// builder.Services.AddScoped<IUserService, UserService>();
 
 // EF implementation
-builder.Services.AddScoped<UnitOfWork.IRegieMasterUnitOfWork, UnitOfWork.RegieMasterUnitOfWork>();
+builder.Services.AddScoped<IRegieMasterUnitOfWork, RegieMasterUnitOfWork>();
 builder.Services.AddScoped<IGenericService<FixtureDto, FixtureDto>, FixtureService>();
-
-
+builder.Services.AddScoped<IGenericService<UserDto, UserDto>, UserService>();
 
 builder.Services.AddApiVersioning(options =>
 {

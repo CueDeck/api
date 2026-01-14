@@ -31,6 +31,7 @@
     <ProjectReference Include="..\Services\RegieMaster.Services.csproj" />
     <ProjectReference Include="..\Shared\Shared.csproj" />
     <ProjectReference Include="..\StubbedDtoLib\StubbedLib.csproj" />
+    <ProjectReference Include="..\UnitOfWork\UnitOfWork.csproj" />
   </ItemGroup>
 
 </Project>
