@@ -153,16 +153,6 @@ builder.Services.AddAuthorizationBuilder()
 
 var app = builder.Build();
 
-using (var scope = app.Services.CreateScope())
-{
-    var dbContext = scope.ServiceProvider.GetRequiredService<RegieMasterDbContext>();
-
-    if (string.IsNullOrEmpty(connectionString))
-    {
-        dbContext.Database.EnsureCreated();
-    }
-}
-
 app.MapGroup("auth")
     .MapIdentityApi<UserEntity>()
     .WithTags("Auth");
