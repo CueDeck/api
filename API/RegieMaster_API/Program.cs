@@ -18,8 +18,8 @@ using UnitOfWork;
 
 var builder = WebApplication.CreateBuilder(args);
 
-var connectionString = builder.Configuration["ConnectionStrings:DefaultConnection"]
-                       ?? builder.Configuration.GetConnectionString("DefaultConnection");
+var connectionString = builder.Configuration["CONNECTION_STRING"]
+                       ?? builder.Configuration.GetConnectionString("ConnectionStrings:DefaultConnection");
 
 // Configuration des Controllers
 builder.Services.AddControllers()
@@ -64,16 +64,7 @@ builder.Services
 
 builder.Services.AddDbContext<RegieMasterDbContext>(options =>
 {
-    if (!string.IsNullOrWhiteSpace(connectionString))
-    {
         options.UseNpgsql(connectionString);
-    }
-    else
-    {
-        options.
-        UseSqlServer(@"Server=(localdb)\mssqllocaldb;Database=RegieMasterDb;Trusted_Connection=True;")
-        .ConfigureWarnings(warnings => warnings.Ignore(RelationalEventId.PendingModelChangesWarning));
-    }
 });
 
 
