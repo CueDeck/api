@@ -51,7 +51,7 @@ namespace ContextLib
             builder.ApplyConfigurationsFromAssembly(typeof(RegieMasterDbContext).Assembly);
 
             // Seed deterministic Identity users and roles
-            builder.SeedDefaultUsersAndRoles();
+            //builder.SeedDefaultUsersAndRoles();
         }
     }
 }
