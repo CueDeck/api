@@ -153,6 +153,15 @@ builder.Services.AddAuthorizationBuilder()
 
 var app = builder.Build();
 
+try
+{
+    app.Services.CreateScope().ServiceProvider.GetRequiredService<RegieMasterDbContext>().Database.EnsureCreated();
+} catch (System.PlatformNotSupportedException)
+{
+
+}
+
+
 app.MapGroup("auth")
     .MapIdentityApi<UserEntity>()
     .WithTags("Auth");
