@@ -64,16 +64,7 @@ builder.Services
 
 builder.Services.AddDbContext<RegieMasterDbContext>(options =>
 {
-    if (!string.IsNullOrWhiteSpace(connectionString))
-    {
         options.UseNpgsql(connectionString);
-    }
-    else
-    {
-        options.
-        UseSqlServer(@"Server=(localdb)\mssqllocaldb;Database=RegieMasterDb;Trusted_Connection=True;")
-        .ConfigureWarnings(warnings => warnings.Ignore(RelationalEventId.PendingModelChangesWarning));
-    }
 });
 
 
