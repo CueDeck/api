@@ -66,12 +66,10 @@ builder.Services.AddDbContext<RegieMasterDbContext>(options =>
 {
     if (!string.IsNullOrWhiteSpace(connectionString))
     {
-        Console.WriteLine("--- BASE DE DONNEES : PostgreSQL détecté ---");
         options.UseNpgsql(connectionString);
     }
     else
     {
-        Console.WriteLine("--- BASE DE DONNEES : Repli sur LocalDB (Attention sur Linux) ---");
         options.
         UseSqlServer(@"Server=(localdb)\mssqllocaldb;Database=RegieMasterDb;Trusted_Connection=True;")
         .ConfigureWarnings(warnings => warnings.Ignore(RelationalEventId.PendingModelChangesWarning));

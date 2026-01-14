@@ -138,7 +138,7 @@ deploy-api:
     NAMESPACE_TOKEN: '$CI_NAMESPACE_TOKEN'
     CONTAINER_RAM: 500M
     CONTAINER_CPU: 0.1
-    CONTAINER_ENV_VAR_CONNECTION_STRING: "Host=regie-master-db;Database=regiemaster_db;Username=admin;Password=$PGPASSWORD"
+    CONTAINER_ENV_VAR_ConnectionStrings__DefaultConnection: "Host=regie-master-db;Database=regiemaster_db;Username=admin;Password=$PGPASSWORD"
   needs:
     - job: deploy-db # On s'assure que la DB est lancée (optionnel mais conseillé)
   allow_failure: true
