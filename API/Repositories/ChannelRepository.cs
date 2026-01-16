@@ -15,7 +15,7 @@ namespace Repositories
     public class ChannelRepository
     : GenericRepository<ChannelEntity>, IChannelRepository
     {
-        public ChannelRepository(RegieMasterContext context)
+        public ChannelRepository(RegieMasterDbContext context)
             : base(context)
         {
         }
