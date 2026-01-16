@@ -176,22 +176,26 @@ app.MapControllers();
 using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
+    var context = services.GetRequiredService<RegieMasterDbContext>();
+
     try
     {
-        var context = services.GetRequiredService<RegieMasterDbContext>();
+        // On laisse 5 secondes à Postgres pour respirer
+        System.Threading.Thread.Sleep(5000);
 
-        // Option A : Si tu utilises les migrations (Recommandé)
-        // Cela va créer la base ET appliquer toutes les tables manquantes.
-        var databaseCreator = context.Database.GetService<IRelationalDatabaseCreator>();
-        if (!databaseCreator.Exists()) databaseCreator.Create();
+        // Puisque la base est vide ou mal formée (SQL Server vs Postgres)
+        // On force la création des tables définies dans tes entités
+        var databaseCreator = (RelationalDatabaseCreator)context.Database.GetService<IDatabaseCreator>();
+
+        // Si les tables n'existent pas, on les crée
         databaseCreator.CreateTables();
 
-        Console.WriteLine("Tables vérifiées/créées avec succès.");
+        Console.WriteLine("Tables PostgreSQL créées avec succès (FixturesSet, etc.)");
     }
     catch (Exception ex)
     {
-        // On ignore si les tables existent déjà (ça lancera une exception)
-        Console.WriteLine("Note : " + ex.Message);
+        // Si les tables existent déjà, il lancera une erreur "already exists", on l'ignore
+        Console.WriteLine("Note : Les tables existent peut-être déjà ou : " + ex.Message);
     }
 }
 
