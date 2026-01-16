@@ -33,6 +33,7 @@ namespace RegieMaster_API.Controllers
         /// supports pagination and filtering to efficiently retrieve fixtures. Ensure that the <paramref name="index"/>
         /// and <paramref name="count"/> parameters are within valid ranges to avoid errors.
         /// </remarks>
+        /// <param name="id">Identifier of the user</param>
         /// <param name="index">The zero-based index of the first fixture to retrieve. Must be non-negative.</param>
         /// <param name="count">The maximum number of fixtures to retrieve. Must be greater than zero.</param>
         /// <param name="crtiteria">The criteria used to filter or sort the fixtures. Defaults to "ById".</param>
@@ -123,7 +124,7 @@ namespace RegieMaster_API.Controllers
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> PutFixture(int id, [FromBody] FixtureDto fixture)
+        public async Task<IActionResult> PutFixture(long id, [FromBody] FixtureDto fixture)
         {
             _logger.LogInformation("Updating fixture with ID: {Id}, New Data: {@Fixture}", id, fixture);
             var result = await _service.Update(id, fixture);
@@ -146,7 +147,7 @@ namespace RegieMaster_API.Controllers
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> DeleteFixture(int id)
+        public async Task<IActionResult> DeleteFixture(long id)
         {
             _logger.LogInformation("Deleting fixture with ID: {id}", id);
             bool success = await _service.Delete(id);
@@ -200,7 +201,7 @@ namespace RegieMaster_API.Controllers
         /// <response code="200">Fixtures successfully retrieved.</response>
         [HttpGet("spectacle/{spectacleId}")]
         [ProducesResponseType(StatusCodes.Status200OK)]
-        public async Task<IActionResult> GetFixturesBySpectacle(int spectacleId)
+        public async Task<IActionResult> GetFixturesBySpectacle(long spectacleId)
         {
             _logger.LogInformation("Fetching fixtures featured inside the spectacle with id : {id}", spectacleId);
             var fixtures = await (_service as dynamic).GetFixturesBySpectacle(spectacleId);
@@ -216,7 +217,7 @@ namespace RegieMaster_API.Controllers
         /// <response code="200">Fixtures successfully retrieved.</response>
         [HttpGet("scene/{sceneId}")]
         [ProducesResponseType(StatusCodes.Status200OK)]
-        public async Task<IActionResult> GetFixturesByScene(int sceneId)
+        public async Task<IActionResult> GetFixturesByScene(long sceneId)
         {
             _logger.LogInformation("Fetching fixtures featured inside the scene with id : {id}", sceneId);
             var fixtures = await (_service as dynamic).GetFixturesByScene(sceneId);
@@ -229,12 +230,12 @@ namespace RegieMaster_API.Controllers
         /// <remarks>This endpoint requires the user to be authorized with the "USER" role. </remarks>
         /// <returns>An <see cref="IActionResult"/> containing the list of unused fixtures.</returns>
         /// <response code="200">Unused fixtures successfully retrieved.</response>
-        [HttpGet("unused")]
+        [HttpGet("unused/")]
         [ProducesResponseType(StatusCodes.Status200OK)]
-        public async Task<IActionResult> GetUnusedFixtures()
+        public async Task<IActionResult> GetUnusedFixtures(long spectacleId, long sceneId)
         {
             _logger.LogInformation("Fetching fixtures unused inside a scene or a spectacle");
-            var fixtures = await (_service as dynamic).GetUnusedFixtures();
+            var fixtures = await (_service as dynamic).GetUnusedFixtures(spectacleId, sceneId);
             return Ok(fixtures);
         }
     }

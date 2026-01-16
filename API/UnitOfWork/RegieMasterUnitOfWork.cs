@@ -12,7 +12,7 @@ namespace UnitOfWork;
 
 public class RegieMasterUnitOfWork : BaseUnitOfWork, IRegieMasterUnitOfWork
 {
-    public RegieMasterUnitOfWork(RegieMasterContext context)
+    public RegieMasterUnitOfWork(RegieMasterDbContext context)
         : base(context)
     {
     }

@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
+using System.Reflection.Emit;
 
 namespace ContextLib
 {
@@ -39,10 +40,12 @@ namespace ContextLib
 
         protected override void OnConfiguring(DbContextOptionsBuilder options)
         {
-            options.
+            if (!options.IsConfigured)
+            {
+                options.
                 UseSqlServer(@"Server=(localdb)\mssqllocaldb;Database=RegieMasterDb;Trusted_Connection=True;")
-                .ConfigureWarnings(warnings => warnings.Ignore(RelationalEventId.PendingModelChangesWarning));
-
+                .ConfigureWarnings(warnings => warnings.Ignore(RelationalEventId.PendingModelChangesWarning));            
+            }             
         }
 
         protected override void OnModelCreating(ModelBuilder builder)
@@ -52,7 +55,7 @@ namespace ContextLib
             builder.ApplyConfigurationsFromAssembly(typeof(RegieMasterDbContext).Assembly);
 
             // Seed deterministic Identity users and roles
-            builder.SeedDefaultUsersAndRoles();
+            //builder.SeedDefaultUsersAndRoles();
         }
     }
 }

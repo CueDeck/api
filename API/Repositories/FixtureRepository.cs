@@ -11,9 +11,9 @@ namespace Repositories
     public class FixtureRepository
         : GenericRepository<FixtureEntity>, IFixtureRepository
     {
-        private readonly RegieMasterContext _context;
+        private readonly RegieMasterDbContext _context;
 
-        public FixtureRepository(RegieMasterContext context)
+        public FixtureRepository(RegieMasterDbContext context)
             : base(context)
         {
             _context = context;
@@ -77,6 +77,7 @@ namespace Repositories
                 .ToListAsync();
         }
 
+        // TODO: Change the logic to get all the spectaclefixture in the spectacle but not in the scene
         public async Task<List<FixtureEntity>> GetUnusedFixtures(long? spectacleId = null, long? sceneId = null)
         {
             IQueryable<FixtureEntity> allFixtures = _context.FixturesSet;

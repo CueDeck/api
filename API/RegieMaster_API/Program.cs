@@ -1,18 +1,29 @@
 using Asp.Versioning;
 using ContextLib;
-using DTO;
 using Entities;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Storage;
 using NSwag;
 using NSwag.Generation.Processors.Security;
 using RegieMaster.Services;
 using RegieMaster.Services.Interfaces;
-using Repositories.Interfaces;
 using Services;
 using Shared;
 using StubbedLib;
+using UnitOfWork;
 
 var builder = WebApplication.CreateBuilder(args);
+
+var connectionString = builder.Configuration["CONNECTION_STRING"]
+                       ?? builder.Configuration.GetConnectionString("DefaultConnection");
+
+Console.WriteLine($"Chaîne de connexion utilisée : {connectionString}");
+
+builder.Services.AddDbContext<RegieMasterDbContext>(options =>
+    options.UseNpgsql(connectionString, b => b.MigrationsAssembly("ContextLib")));
 
 // Configuration des Controllers
 builder.Services.AddControllers()
@@ -55,21 +66,28 @@ builder.Services
 // builder.Services.AddDbContext<ApplicationDbContext>(
 //     options => options.UseInMemoryDatabase("AppDb"));
 
-builder.Services.AddDbContext<RegieMasterDbContext>();
+builder.Services.AddDbContext<RegieMasterDbContext>(options =>
+{
+        options.UseNpgsql(connectionString);
+});
+
+
 
 // Stubbed service
-builder.Services.AddSingleton<IFixtureRepository, StubbedFixtureRepository>();
-builder.Services.AddSingleton<IFixtureService, FixtureService>();
+// builder.Services.AddSingleton<IFixtureRepository, StubbedFixtureRepository>();
+// builder.Services.AddSingleton<IFixtureService, FixtureService>();
 
-builder.Services.AddSingleton<ISceneRepository, StubbedSceneRepository>();
-builder.Services.AddSingleton<ISceneService, SceneService>();
+//builder.Services.AddScoped<ISceneRepository, StubbedSceneRepository>();
+builder.Services.AddScoped<ISceneService, SceneService>();
 
-builder.Services.AddSingleton<IUserRepository, StubbedUserRepository>();
-builder.Services.AddSingleton<IUserService, UserService>();
+// builder.Services.AddScoped<IUserRepository, StubbedUserRepository>();
+// builder.Services.AddScoped<IUserService, UserService>();
 
 // EF implementation
-// builder.Services.AddScoped<IFixtureRepository, EfFixtureRepository>();
-// builder.Services.AddScoped<IGenericService<FixtureDto, FixtureDto>, FixtureService>();
+builder.Services.AddScoped<IRegieMasterUnitOfWork, RegieMasterUnitOfWork>();
+builder.Services.AddScoped<IFixtureService, FixtureService>();
+builder.Services.AddScoped<ISceneService, SceneService>();
+builder.Services.AddScoped<IUserService, UserService>();
 
 builder.Services.AddControllers();
 
@@ -133,6 +151,15 @@ builder.Services.AddAuthorizationBuilder()
     .AddPolicy("RequireAdministratorRole", policy => policy.RequireRole("ADMIN"));
 
 var app = builder.Build();
+/*
+try
+{
+    app.Services.CreateScope().ServiceProvider.GetRequiredService<RegieMasterDbContext>().Database.EnsureCreated();
+} catch (System.PlatformNotSupportedException)
+{
+
+}
+*/
 
 app.MapGroup("auth")
     .MapIdentityApi<UserEntity>()
@@ -147,8 +174,50 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+
+using (var scope = app.Services.CreateScope())
+{
+    var context = scope.ServiceProvider.GetRequiredService<RegieMasterDbContext>();
+    int retries = 10; // On va essayer 10 fois
+    bool migrationSucceeded = false;
+
+    while (retries > 0 && !migrationSucceeded)
+    {
+        try
+        {
+            Console.WriteLine($">>> Tentative de connexion à la base ({retries} essais restants)... <<<");
+
+            if (context.Database.CanConnect())
+            {
+                Console.WriteLine("Connexion établie ! Lancement de la migration...");
+                context.Database.Migrate();
+                Console.WriteLine(">>> MIGRATION REUSSIE ! <<<");
+                migrationSucceeded = true;
+            }
+            else
+            {
+                throw new Exception("La base n'est pas encore prête.");
+            }
+        }
+        catch (Exception ex)
+        {
+            retries--;
+            if (retries == 0)
+            {
+                Console.WriteLine(">>> ERREUR DEFINITIVE : La base n'a pas répondu à temps. <<<");
+                Console.WriteLine(ex.Message);
+            }
+            else
+            {
+                Console.WriteLine("La base démarre... On attend 5 secondes avant de réessayer.");
+                System.Threading.Thread.Sleep(5000); // Attend 5 secondes
+            }
+        }
+    }
+}
 
 app.Run();
