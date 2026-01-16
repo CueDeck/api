@@ -10,7 +10,7 @@ namespace Repositories
     public class UserRepository
     : GenericRepository<UserEntity>, IUserRepository
     {
-        public UserRepository(RegieMasterContext context)
+        public UserRepository(RegieMasterDbContext context)
             : base(context)
         {
         }

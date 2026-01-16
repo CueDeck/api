@@ -1,16 +1,13 @@
 using Asp.Versioning;
 using ContextLib;
-using DTO;
 using Entities;
 using Microsoft.AspNetCore.Identity;
 using NSwag;
 using NSwag.Generation.Processors.Security;
 using RegieMaster.Services;
 using RegieMaster.Services.Interfaces;
-using Repositories.Interfaces;
 using Services;
-using Shared;
-using StubbedLib;
+using UnitOfWork;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -58,18 +55,20 @@ builder.Services
 builder.Services.AddDbContext<RegieMasterDbContext>();
 
 // Stubbed service
-builder.Services.AddSingleton<IFixtureRepository, StubbedFixtureRepository>();
-builder.Services.AddSingleton<IFixtureService, FixtureService>();
+//builder.Services.AddSingleton<IFixtureRepository, StubbedFixtureRepository>();
+//builder.Services.AddSingleton<IFixtureService, FixtureService>();
 
-builder.Services.AddSingleton<ISceneRepository, StubbedSceneRepository>();
-builder.Services.AddSingleton<ISceneService, SceneService>();
+//builder.Services.AddSingleton<ISceneRepository, StubbedSceneRepository>();
+//builder.Services.AddSingleton<ISceneService, SceneService>();
 
-builder.Services.AddSingleton<IUserRepository, StubbedUserRepository>();
-builder.Services.AddSingleton<IUserService, UserService>();
+//builder.Services.AddSingleton<IUserRepository, StubbedUserRepository>();
+//builder.Services.AddSingleton<IUserService, UserService>();
 
 // EF implementation
-// builder.Services.AddScoped<IFixtureRepository, EfFixtureRepository>();
-// builder.Services.AddScoped<IGenericService<FixtureDto, FixtureDto>, FixtureService>();
+builder.Services.AddScoped<IRegieMasterUnitOfWork, RegieMasterUnitOfWork>();
+builder.Services.AddScoped<IFixtureService, FixtureService>();
+builder.Services.AddScoped<ISceneService, SceneService>();
+builder.Services.AddScoped<IUserService, UserService>();
 
 builder.Services.AddControllers();
 
