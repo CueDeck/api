@@ -81,8 +81,8 @@ builder.Services.AddScoped<ISceneService, SceneService>();
 
 // EF implementation
 builder.Services.AddScoped<IRegieMasterUnitOfWork, RegieMasterUnitOfWork>();
-builder.Services.AddScoped<IGenericService<FixtureDto, FixtureDto>, FixtureService>();
-builder.Services.AddScoped<IGenericService<UserDto, UserDto>, UserService>();
+builder.Services.AddScoped<IFixtureService, FixtureService>();
+builder.Services.AddScoped<IUserService, UserService>();
 
 builder.Services.AddApiVersioning(options =>
 {
