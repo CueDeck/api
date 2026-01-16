@@ -21,7 +21,12 @@ using UnitOfWork;
 var builder = WebApplication.CreateBuilder(args);
 
 var connectionString = builder.Configuration["CONNECTION_STRING"]
-                       ?? builder.Configuration.GetConnectionString("ConnectionStrings:DefaultConnection");
+                       ?? builder.Configuration.GetConnectionString("DefaultConnection");
+
+Console.WriteLine($"Chaîne de connexion utilisée : {connectionString}");
+
+builder.Services.AddDbContext<RegieMasterDbContext>(options =>
+    options.UseNpgsql(connectionString, b => b.MigrationsAssembly("ContextLib")));
 
 // Configuration des Controllers
 builder.Services.AddControllers()
@@ -200,4 +205,5 @@ using (var scope = app.Services.CreateScope())
             Console.WriteLine($"Inner Exception : {ex.InnerException.Message}");
     }
 }
+
 app.Run();
