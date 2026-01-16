@@ -34,7 +34,7 @@ namespace Services
             return entity == null ? null : UserMapper.ToDto(entity);
         }
 
-        public async Task<UserDto?> Insert(UserDto input)
+        public async Task<UserDto?> Insert(UserDto dto)
         {
             var entity = UserMapper.ToEntity(input);
             var inserted = await _unitOfWork.Users.Insert(entity);
@@ -47,7 +47,7 @@ namespace Services
             return inserted == null ? null : UserMapper.ToDto(inserted);
         }
 
-        public async Task<UserDto?> Update(long id, UserDto input)
+        public async Task<UserDto?> Update(long id, UserDto dto)
         {
             var entity = UserMapper.ToEntity(input);
             var updated = await _unitOfWork.Users.Update(id, entity);

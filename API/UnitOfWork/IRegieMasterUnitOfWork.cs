@@ -1,4 +1,4 @@
-using Repositories.Interfaces;
+﻿using Repositories.Interfaces;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -16,7 +16,6 @@ namespace UnitOfWork
         IModeRepository Modes { get; }
         IChannelRepository Channels { get; }
         ISpectacleFixtureRepository SpectacleFixtures { get; }
-                ISequenceSceneRepository SequenceScenes { get; }
         IUserRepository Users { get; }
 
         Task<int> SaveChangesAsync();
