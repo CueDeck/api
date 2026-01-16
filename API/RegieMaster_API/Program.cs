@@ -175,27 +175,29 @@ app.MapControllers();
 
 using (var scope = app.Services.CreateScope())
 {
-    var services = scope.ServiceProvider;
-    var context = services.GetRequiredService<RegieMasterDbContext>();
-
+    var context = scope.ServiceProvider.GetRequiredService<RegieMasterDbContext>();
     try
     {
-        // On garde un petit délai car Postgres met du temps à accepter les connexions au boot
-        Console.WriteLine("Attente du démarrage de PostgreSQL...");
-        System.Threading.Thread.Sleep(5000);
+        Console.WriteLine(">>> DEBUT DE LA MIGRATION AUTOMATIQUE <<<");
 
-        // Applique les migrations proprement (crée les tables FixturesSet, etc.)
-        // Si la base est vide, il jouera tout. S'il manque juste des tables, il les créera.
-        context.Database.Migrate();
-
-        Console.WriteLine("Migration PostgreSQL terminée avec succès !");
+        // On vérifie d'abord si on peut au moins contacter la base
+        if (context.Database.CanConnect())
+        {
+            Console.WriteLine("Connexion à la base de données : OK");
+            context.Database.Migrate();
+            Console.WriteLine(">>> MIGRATION REUSSIE : Les tables devraient être visibles <<<");
+        }
+        else
+        {
+            Console.WriteLine("ERREUR : Impossible de contacter la base de données. Vérifiez l'IP et les identifiants.");
+        }
     }
     catch (Exception ex)
     {
-        Console.WriteLine($"Erreur lors de la migration : {ex.Message}");
-        // Optionnel : si Migrate échoue vraiment, tu peux laisser CreateTables en dernier recours
-        // mais normalement Migrate() est suffisant maintenant.
+        Console.WriteLine(">>> ERREUR LORS DE LA MIGRATION <<<");
+        Console.WriteLine($"Message : {ex.Message}");
+        if (ex.InnerException != null)
+            Console.WriteLine($"Inner Exception : {ex.InnerException.Message}");
     }
 }
-
 app.Run();
