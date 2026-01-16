@@ -81,9 +81,9 @@ builder.Services.AddDbContext<RegieMasterDbContext>(options =>
 
 // EF implementation
 builder.Services.AddScoped<UnitOfWork.IRegieMasterUnitOfWork, UnitOfWork.RegieMasterUnitOfWork>();
-builder.Services.AddScoped<IGenericService<FixtureDto, FixtureDto>, FixtureService>();
-builder.Services.AddScoped<IGenericService<SceneDto, SceneDto>, SceneService>();
-builder.Services.AddScoped<IGenericService<UserDto, UserDto>, UserService>();
+builder.Services.AddScoped<IFixtureService, FixtureService>();
+builder.Services.AddScoped<ISceneService, SceneService>();
+builder.Services.AddScoped<IUserService, UserService>();
 
 builder.Services.AddControllers();
 
