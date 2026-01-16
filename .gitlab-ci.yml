@@ -105,6 +105,8 @@ deploy-db:
     CONTAINER_HTTP_PORT: 5432
     # Variables obligatoires pour initialiser Postgres
     CONTAINER_ENV_VAR_POSTGRES_PASSWORD: '$POSTGRES_PASSWORD' # Mot de passe admin
+    CONTAINER_ENV_VAR_POSTGRES_DB: "regiemaster_db" # Nom bdd
+    CONTAINER_ENV_VAR_POSTGRES_USER: "admin" # Nom de l'utilisateur
     allow_failure: true
     # rules:
     #     - if: '$CI_COMMIT_BRANCH == "master"'
