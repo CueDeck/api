@@ -180,22 +180,21 @@ using (var scope = app.Services.CreateScope())
 
     try
     {
-        // On laisse 5 secondes à Postgres pour respirer
+        // On garde un petit délai car Postgres met du temps à accepter les connexions au boot
+        Console.WriteLine("Attente du démarrage de PostgreSQL...");
         System.Threading.Thread.Sleep(5000);
 
-        // Puisque la base est vide ou mal formée (SQL Server vs Postgres)
-        // On force la création des tables définies dans tes entités
-        var databaseCreator = (RelationalDatabaseCreator)context.Database.GetService<IDatabaseCreator>();
+        // Applique les migrations proprement (crée les tables FixturesSet, etc.)
+        // Si la base est vide, il jouera tout. S'il manque juste des tables, il les créera.
+        context.Database.Migrate();
 
-        // Si les tables n'existent pas, on les crée
-        databaseCreator.CreateTables();
-
-        Console.WriteLine("Tables PostgreSQL créées avec succès (FixturesSet, etc.)");
+        Console.WriteLine("Migration PostgreSQL terminée avec succès !");
     }
     catch (Exception ex)
     {
-        // Si les tables existent déjà, il lancera une erreur "already exists", on l'ignore
-        Console.WriteLine("Note : Les tables existent peut-être déjà ou : " + ex.Message);
+        Console.WriteLine($"Erreur lors de la migration : {ex.Message}");
+        // Optionnel : si Migrate échoue vraiment, tu peux laisser CreateTables en dernier recours
+        // mais normalement Migrate() est suffisant maintenant.
     }
 }
 
