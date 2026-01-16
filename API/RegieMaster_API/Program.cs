@@ -77,7 +77,7 @@ builder.Services.AddDbContext<RegieMasterDbContext>(options =>
 // builder.Services.AddSingleton<IFixtureRepository, StubbedFixtureRepository>();
 // builder.Services.AddSingleton<IFixtureService, FixtureService>();
 
-builder.Services.AddScoped<ISceneRepository, StubbedSceneRepository>();
+//builder.Services.AddScoped<ISceneRepository, StubbedSceneRepository>();
 builder.Services.AddScoped<ISceneService, SceneService>();
 
 // builder.Services.AddScoped<IUserRepository, StubbedUserRepository>();
