@@ -73,15 +73,17 @@ builder.Services.AddDbContext<RegieMasterDbContext>(options =>
 //builder.Services.AddSingleton<IFixtureRepository, StubbedFixtureRepository>();
 //builder.Services.AddSingleton<IFixtureService, FixtureService>();
 
-builder.Services.AddSingleton<ISceneRepository, StubbedSceneRepository>();
-builder.Services.AddSingleton<ISceneService, SceneService>();
+//builder.Services.AddSingleton<ISceneRepository, StubbedSceneRepository>();
+//builder.Services.AddSingleton<ISceneService, SceneService>();
 
-builder.Services.AddSingleton<IUserRepository, StubbedUserRepository>();
-builder.Services.AddSingleton<IUserService, UserService>();
+//builder.Services.AddSingleton<IUserRepository, StubbedUserRepository>();
+//builder.Services.AddSingleton<IUserService, UserService>();
 
 // EF implementation
 builder.Services.AddScoped<UnitOfWork.IRegieMasterUnitOfWork, UnitOfWork.RegieMasterUnitOfWork>();
 builder.Services.AddScoped<IGenericService<FixtureDto, FixtureDto>, FixtureService>();
+builder.Services.AddScoped<IGenericService<SceneDto, SceneDto>, SceneService>();
+builder.Services.AddScoped<IGenericService<UserDto, UserDto>, UserService>();
 
 builder.Services.AddControllers();
 
