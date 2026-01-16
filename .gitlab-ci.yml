@@ -90,7 +90,7 @@ tests:
   # You may want to define separate testing jobs for different types of testing
   # (e.g. integration tests, unit tests etc).
   script:
-    - dotnet test tests/Tests.sln --no-restore
+    - dotnet test API/UnitTest/UnitTest.csproj --no-restore
 
 deploy-api:
   extends: .deploy-image
