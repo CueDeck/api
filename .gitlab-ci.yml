@@ -41,6 +41,7 @@ build-api:
     DOCKERFILE_RELATIVE_PATH: 'Dockerfile'
     DOCKERFILE_CONTEXT_PATH: '.'
     DESTINATION_REGISTRY_IMAGE_NAME: '$CI_REGISTRY_IMAGE/api'
+    DESTINATION_REGISTRY_IMAGE_VERSION: "latest"
   allow_failure: true
   # rules:
   #   - if: '$CI_COMMIT_BRANCH == "master"'
@@ -53,6 +54,7 @@ build-swagger:
   variables:
     SWAGGER_JSON_PATH: 'docs/swagger.json'
     DESTINATION_REGISTRY_IMAGE_NAME: '$CI_REGISTRY_IMAGE/swagger'
+    DESTINATION_REGISTRY_IMAGE_VERSION: "latest"
     DOC_TYPE: 'SWAGGER'
   allow_failure: true
   # rules:
@@ -103,9 +105,8 @@ deploy-db:
     CONTAINER_HTTP_PORT: 5432
     # Variables obligatoires pour initialiser Postgres
     CONTAINER_ENV_VAR_POSTGRES_PASSWORD: '$POSTGRES_PASSWORD' # Mot de passe admin
-    CONTAINER_ENV_VAR_PGDATABASE: "regiemaster_db"
-    CONTAINER_ENV_VAR_PGUSER: "admin"
-    CONTAINER_ENV_VAR_PGPASSWORD: '$PGPASSWORD'
+    CONTAINER_ENV_VAR_POSTGRES_DB: "regiemaster_db" # Nom bdd
+    CONTAINER_ENV_VAR_POSTGRES_USER: "admin" # Nom de l'utilisateur
     allow_failure: true
     # rules:
     #     - if: '$CI_COMMIT_BRANCH == "master"'
@@ -133,7 +134,7 @@ deploy-api:
   stage: 🚀 deploy
   variables:
     CONTAINER_NAME: regie-master
-    CONTAINER_IMAGE_PATH: '$CI_REGISTRY_IMAGE/api:master'
+    CONTAINER_IMAGE_PATH: '$CI_REGISTRY_IMAGE/api:latest'
     NAMESPACE_NAME: iut-inf63-projets-etudiants-sae-assistant-regie
     NAMESPACE_TOKEN: '$CI_NAMESPACE_TOKEN'
     CONTAINER_RAM: 500M
@@ -152,7 +153,7 @@ deploy-swagger:
   stage: 🚀 deploy
   variables:
     CONTAINER_NAME: regie-master-swagger
-    CONTAINER_IMAGE_PATH: '$CI_REGISTRY_IMAGE/swagger:master'
+    CONTAINER_IMAGE_PATH: '$CI_REGISTRY_IMAGE/swagger:latest'
     NAMESPACE_NAME: iut-inf63-projets-etudiants-sae-assistant-regie
     NAMESPACE_TOKEN: '$CI_NAMESPACE_TOKEN'
   allow_failure: true
