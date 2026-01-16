@@ -11,12 +11,12 @@ namespace UnitOfWork
 {
     public abstract class BaseUnitOfWork : IDisposable
     {
-        protected BaseUnitOfWork(RegieMasterDbContext context)
+        protected BaseUnitOfWork(RegieMasterContext context)
         {
             Context = context;
             Context.Database.EnsureCreated();
         }
-        protected RegieMasterDbContext Context { get; set; }
+        protected RegieMasterContext Context { get; set; }
 
         private bool disposed = false;
 

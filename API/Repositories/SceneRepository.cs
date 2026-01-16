@@ -11,9 +11,9 @@ namespace Repositories
     public class SceneRepository
         : GenericRepository<SceneEntity>, ISceneRepository
     {
-        private readonly RegieMasterDbContext _context;
+        private readonly RegieMasterContext _context;
 
-        public SceneRepository(RegieMasterDbContext context)
+        public SceneRepository(RegieMasterContext context)
             : base(context)
         {
             _context = context;
