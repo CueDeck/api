@@ -1,23 +1,28 @@
 ﻿using DTO;
 using RegieMaster.Services.Interfaces;
 using RegieMaster.Services.Mappers;
-using Repositories.Interfaces;
+using UnitOfWork;
 using Shared;
 
 namespace RegieMaster.Services
 {
+
     public class SceneService : ISceneService
     {
-        private readonly ISceneRepository _repository;
+        private readonly IRegieMasterUnitOfWork _unitOfWork;
 
-        public SceneService(ISceneRepository repository)
+        public SceneService(IRegieMasterUnitOfWork unitOfWork)
         {
-            _repository = repository;
+            _unitOfWork = unitOfWork;
         }
 
         public async Task<PagingResult<SceneDto>> GetAll(long id, int index = 0, int count = 10)
         {
-            var result = await _repository.GetAll(s => s.Spectacle.Id == id, index, count);
+            var result = await _unitOfWork.Scenes.GetAll(
+                s => s.Spectacle.Id == id,
+                index,
+                count);
+
             return new PagingResult<SceneDto>
             {
                 TotalCount = result.TotalCount,
@@ -29,37 +34,67 @@ namespace RegieMaster.Services
 
         public async Task<SceneDto?> GetById(long id)
         {
-            var entity = await _repository.GetById(id);
+            var entity = await _unitOfWork.Scenes.GetById(id);
             return entity == null ? null : SceneMapper.ToDto(entity);
         }
 
-        public async Task<SceneDto?> Insert(SceneDto input)
+        public async Task<SceneDto> Insert(SceneDto input)
         {
             var entity = SceneMapper.ToEntity(input);
-            await _repository.Insert(entity);
+            await _unitOfWork.Scenes.Insert(entity);
+            await _unitOfWork.SaveChangesAsync();
             return SceneMapper.ToDto(entity);
         }
 
-        public async Task<SceneDto?> Update(long id, SceneDto input)
+        public async Task<SceneDto> Update(long id, SceneDto input)
         {
             var entity = SceneMapper.ToEntity(input);
-            await _repository.Update(id, entity);
+            await _unitOfWork.Scenes.Update(id, entity);
+            await _unitOfWork.SaveChangesAsync();
             return SceneMapper.ToDto(entity);
         }
 
-        public Task<bool> Delete(long id)
-            => _repository.Delete(id);
+        public async Task<bool> Delete(long id)
+        {
+            var result = await _unitOfWork.Scenes.Delete(id);
+            if (result)
+            {
+                await _unitOfWork.SaveChangesAsync();
+            }
+            return result;
+        }
 
-        public Task<bool> AddFixtureToScene(long sceneId, long fixtureId, long modeId)
-            => _repository.AddFixture(sceneId, fixtureId, modeId);
+        public async Task<bool> AddFixtureToScene(long sceneId, long fixtureId, long modeId)
+        {
+            var result = await _unitOfWork.Scenes.AddFixture(sceneId, fixtureId, modeId);
+            if (result)
+            {
+                await _unitOfWork.SaveChangesAsync();
+            }
+            return result;
+        }
 
-        public Task<bool> RemoveFixtureFromScene(long sceneId, long fixtureId)
-            => _repository.RemoveFixture(sceneId, fixtureId);
+        public async Task<bool> RemoveFixtureFromScene(long sceneId, long fixtureId)
+        {
+            var result = await _unitOfWork.Scenes.RemoveFixture(sceneId, fixtureId);
+            if (result)
+            {
+                await _unitOfWork.SaveChangesAsync();
+            }
+            return result;
+        }
 
-        public Task<bool> UpdateChannels(long sceneId, IEnumerable<ChannelDto> channels)
-            => _repository.UpdateChannels(
+        public async Task<bool> UpdateChannels(long sceneId, IEnumerable<ChannelDto> channels)
+        {
+            var result = await _unitOfWork.Scenes.UpdateChannels(
                 sceneId,
-                channels.Select(ChannelMapper.ToEntity)
-            );
+                channels.Select(ChannelMapper.ToEntity));
+
+            if (result)
+            {
+                await _unitOfWork.SaveChangesAsync();
+            }
+            return result;
+        }
     }
 }

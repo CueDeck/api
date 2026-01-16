@@ -1,6 +1,5 @@
 using Asp.Versioning;
 using ContextLib;
-using DTO;
 using Entities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -11,8 +10,6 @@ using NSwag;
 using NSwag.Generation.Processors.Security;
 using RegieMaster.Services;
 using RegieMaster.Services.Interfaces;
-using Repositories;
-using Repositories.Interfaces;
 using Services;
 using Shared;
 using StubbedLib;
@@ -89,7 +86,11 @@ builder.Services.AddScoped<ISceneService, SceneService>();
 // EF implementation
 builder.Services.AddScoped<IRegieMasterUnitOfWork, RegieMasterUnitOfWork>();
 builder.Services.AddScoped<IFixtureService, FixtureService>();
+builder.Services.AddScoped<ISceneService, SceneService>();
 builder.Services.AddScoped<IUserService, UserService>();
+
+builder.Services.AddControllers();
+
 
 builder.Services.AddApiVersioning(options =>
 {
