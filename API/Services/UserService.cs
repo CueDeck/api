@@ -33,16 +33,16 @@ namespace Services
             return entity == null ? null : UserMapper.ToDto(entity);
         }
 
-        public async Task<UserDto?> Insert(UserDto input)
+        public async Task<UserDto?> Insert(UserDto dto)
         {
-            var entity = UserMapper.ToEntity(input);
+            var entity = UserMapper.ToEntity(dto);
             var inserted = await _repository.Insert(entity);
             return inserted == null ? null : UserMapper.ToDto(inserted);
         }
 
-        public async Task<UserDto?> Update(long id, UserDto input)
+        public async Task<UserDto?> Update(long id, UserDto dto)
         {
-            var entity = UserMapper.ToEntity(input);
+            var entity = UserMapper.ToEntity(dto);
             var updated = await _repository.Update(id, entity);
             return updated == null ? null : UserMapper.ToDto(updated);
         }

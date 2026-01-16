@@ -41,17 +41,17 @@ namespace RegieMaster.Services
             return entity == null ? null : FixtureMapper.ToDto(entity);
         }
 
-        public async Task<FixtureDto?> Insert(FixtureDto input)
+        public async Task<FixtureDto?> Insert(FixtureDto dto)
         {
-            var entity = FixtureMapper.ToEntity(input);
-            //var entity = new Entities.FixtureEntity { Name = input.Name, Manufacturer = input.Manufacturer, Reference = input.Reference, Users = [] };
+            var entity = FixtureMapper.ToEntity(dto);
+            //var entity = new Entities.FixtureEntity { Name = dto.Name, Manufacturer = dto.Manufacturer, Reference = dto.Reference, Users = [] };
             await _repository.Insert(entity);
             return FixtureMapper.ToDto(entity);
         }
 
-        public async Task<FixtureDto?> Update(long id, FixtureDto input)
+        public async Task<FixtureDto?> Update(long id, FixtureDto dto)
         {
-            var entity = FixtureMapper.ToEntity(input);
+            var entity = FixtureMapper.ToEntity(dto);
             await _repository.Update(id, entity);
             return FixtureMapper.ToDto(entity);
         }
