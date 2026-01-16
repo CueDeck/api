@@ -11,9 +11,9 @@ namespace Repositories
     public class SpectacleRepository
         : GenericRepository<SpectacleEntity>, ISpectacleRepository
     {
-        private readonly RegieMasterDbContext _context;
+        private readonly RegieMasterContext _context;
 
-        public SpectacleRepository(RegieMasterDbContext context)
+        public SpectacleRepository(RegieMasterContext context)
             : base(context)
         {
             _context = context;

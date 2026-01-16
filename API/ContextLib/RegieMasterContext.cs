@@ -29,7 +29,7 @@ namespace ContextLib
         { }
 
 
-        public RegieMasterContext(DbContextOptions<RegieMasterDbContext> options) : base(options)
+        public RegieMasterContext(DbContextOptions<RegieMasterContext> options) : base(options)
         { }
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
@@ -42,7 +42,7 @@ namespace ContextLib
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
-            modelBuilder.ApplyConfigurationsFromAssembly(typeof(RegieMasterDbContext).Assembly);
+            modelBuilder.ApplyConfigurationsFromAssembly(typeof(RegieMasterContext).Assembly);
         }
     }
 }
