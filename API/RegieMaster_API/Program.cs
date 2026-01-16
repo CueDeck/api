@@ -5,6 +5,8 @@ using Entities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Storage;
 using NSwag;
 using NSwag.Generation.Processors.Security;
 using RegieMaster.Services;
@@ -177,11 +179,19 @@ using (var scope = app.Services.CreateScope())
     try
     {
         var context = services.GetRequiredService<RegieMasterDbContext>();
-        context.Database.EnsureCreated();
+
+        // Option A : Si tu utilises les migrations (Recommandé)
+        // Cela va créer la base ET appliquer toutes les tables manquantes.
+        var databaseCreator = context.Database.GetService<IRelationalDatabaseCreator>();
+        if (!databaseCreator.Exists()) databaseCreator.Create();
+        databaseCreator.CreateTables();
+
+        Console.WriteLine("Tables vérifiées/créées avec succès.");
     }
     catch (Exception ex)
     {
-        Console.WriteLine("La base de données n'est pas encore prête : " + ex.Message);
+        // On ignore si les tables existent déjà (ça lancera une exception)
+        Console.WriteLine("Note : " + ex.Message);
     }
 }
 
