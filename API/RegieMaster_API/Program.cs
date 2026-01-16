@@ -1,16 +1,13 @@
 using Asp.Versioning;
 using ContextLib;
-using DTO;
 using Entities;
 using Microsoft.AspNetCore.Identity;
 using NSwag;
 using NSwag.Generation.Processors.Security;
 using RegieMaster.Services;
 using RegieMaster.Services.Interfaces;
-using Repositories.Interfaces;
 using Services;
-using Shared;
-using StubbedLib;
+using UnitOfWork;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -68,7 +65,7 @@ builder.Services.AddDbContext<RegieMasterDbContext>();
 //builder.Services.AddSingleton<IUserService, UserService>();
 
 // EF implementation
-builder.Services.AddScoped<UnitOfWork.IRegieMasterUnitOfWork, UnitOfWork.RegieMasterUnitOfWork>();
+builder.Services.AddScoped<IRegieMasterUnitOfWork, RegieMasterUnitOfWork>();
 builder.Services.AddScoped<IFixtureService, FixtureService>();
 builder.Services.AddScoped<ISceneService, SceneService>();
 builder.Services.AddScoped<IUserService, UserService>();
