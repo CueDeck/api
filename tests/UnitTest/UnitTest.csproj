@@ -20,11 +20,11 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Services\RegieMaster.Services.csproj" />
-    <ProjectReference Include="..\Repositories\Repositories.csproj" />
-    <ProjectReference Include="..\DTO\DTO.csproj" />
-    <ProjectReference Include="..\Entities\Entities.csproj" />
-    <ProjectReference Include="..\Shared\Shared.csproj" />
+    <ProjectReference Include="..\..\API\Services\RegieMaster.Services.csproj" />
+    <ProjectReference Include="..\..\API\Repositories\Repositories.csproj" />
+    <ProjectReference Include="..\..\API\DTO\DTO.csproj" />
+    <ProjectReference Include="..\..\API\Entities\Entities.csproj" />
+    <ProjectReference Include="..\..\API\Shared\Shared.csproj" />
   </ItemGroup>
 
 </Project>

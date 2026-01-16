@@ -90,7 +90,7 @@ tests:
   # You may want to define separate testing jobs for different types of testing
   # (e.g. integration tests, unit tests etc).
   script:
-    - dotnet test API/UnitTest/UnitTest.csproj --no-restore
+    - dotnet test tests/Tests.sln
 
 deploy-api:
   extends: .deploy-image
@@ -139,6 +139,6 @@ sonarqube-check:
     - export PATH="$PATH:$HOME/.dotnet/tools"
     - 'dotnet sonarscanner begin /k:"RegieMaster_SonarQube" /d:sonar.login="$SONAR_TOKEN" /d:"sonar.host.url=$SONAR_HOST_URL" /d:sonar.exclusions="**/Migrations/**, **/StubbedDtoLib/**" /d:sonar.coverage.exclusions="**/Program.cs"'
     - dotnet build API/API_EF.sln
-    - dotnet test API/API_EF.sln --no-build --collect:"XPlat Code Coverage" -- DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.Format=opencover
+    - dotnet test tests/Tests.sln --collect:"XPlat Code Coverage" -- DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.Format=opencover
     - 'dotnet sonarscanner end /d:sonar.login="$SONAR_TOKEN"'
   allow_failure: true
