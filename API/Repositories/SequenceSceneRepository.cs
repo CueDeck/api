@@ -9,9 +9,9 @@ namespace Repositories
     public class SequenceSceneRepository
         : GenericRepository<SequenceSceneEntity>, ISequenceSceneRepository
     {
-        private readonly RegieMasterContext _context;
+        private readonly RegieMasterDbContext _context;
 
-        public SequenceSceneRepository(RegieMasterContext context)
+        public SequenceSceneRepository(RegieMasterDbContext context)
             : base(context)
         {
             _context = context;
