@@ -181,28 +181,41 @@ app.MapControllers();
 using (var scope = app.Services.CreateScope())
 {
     var context = scope.ServiceProvider.GetRequiredService<RegieMasterDbContext>();
-    try
-    {
-        Console.WriteLine(">>> DEBUT DE LA MIGRATION AUTOMATIQUE <<<");
+    int retries = 10; // On va essayer 10 fois
+    bool migrationSucceeded = false;
 
-        // On vérifie d'abord si on peut au moins contacter la base
-        if (context.Database.CanConnect())
-        {
-            Console.WriteLine("Connexion à la base de données : OK");
-            context.Database.Migrate();
-            Console.WriteLine(">>> MIGRATION REUSSIE : Les tables devraient être visibles <<<");
-        }
-        else
-        {
-            Console.WriteLine("ERREUR : Impossible de contacter la base de données. Vérifiez l'IP et les identifiants.");
-        }
-    }
-    catch (Exception ex)
+    while (retries > 0 && !migrationSucceeded)
     {
-        Console.WriteLine(">>> ERREUR LORS DE LA MIGRATION <<<");
-        Console.WriteLine($"Message : {ex.Message}");
-        if (ex.InnerException != null)
-            Console.WriteLine($"Inner Exception : {ex.InnerException.Message}");
+        try
+        {
+            Console.WriteLine($">>> Tentative de connexion à la base ({retries} essais restants)... <<<");
+
+            if (context.Database.CanConnect())
+            {
+                Console.WriteLine("Connexion établie ! Lancement de la migration...");
+                context.Database.Migrate();
+                Console.WriteLine(">>> MIGRATION REUSSIE ! <<<");
+                migrationSucceeded = true;
+            }
+            else
+            {
+                throw new Exception("La base n'est pas encore prête.");
+            }
+        }
+        catch (Exception ex)
+        {
+            retries--;
+            if (retries == 0)
+            {
+                Console.WriteLine(">>> ERREUR DEFINITIVE : La base n'a pas répondu à temps. <<<");
+                Console.WriteLine(ex.Message);
+            }
+            else
+            {
+                Console.WriteLine("La base démarre... On attend 5 secondes avant de réessayer.");
+                System.Threading.Thread.Sleep(5000); // Attend 5 secondes
+            }
+        }
     }
 }
 
