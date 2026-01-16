@@ -1,27 +1,31 @@
-using Xunit;
+using DTO;
+using Entities;
 using Moq;
 using RegieMaster.Services;
 using Repositories.Interfaces;
-using DTO;
-using Entities;
 using Shared;
-using System.Threading.Tasks;
+using System;
 using System.Collections.Generic;
 using System.Linq;
-using System;
 using System.Linq.Expressions;
+using System.Threading.Tasks;
+using UnitOfWork;
+using Xunit;
 
 namespace UnitTest
 {
     public class SceneServiceTest
     {
         private readonly Mock<ISceneRepository> _mockRepository;
+        private readonly Mock<IRegieMasterUnitOfWork> _mockUow;
         private readonly SceneService _service;
 
         public SceneServiceTest()
         {
             _mockRepository = new Mock<ISceneRepository>();
-            _service = new SceneService(_mockRepository.Object);
+            _mockUow = new Mock<IRegieMasterUnitOfWork>();
+            _mockUow.Setup(uow => uow.Scenes).Returns(_mockRepository.Object);
+            _service = new SceneService(_mockUow.Object);
         }
 
         [Fact]
