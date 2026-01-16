@@ -14,7 +14,6 @@ namespace UnitOfWork
         protected BaseUnitOfWork(RegieMasterDbContext context)
         {
             Context = context;
-            Context.Database.EnsureCreated();
         }
         protected RegieMasterDbContext Context { get; set; }
 
