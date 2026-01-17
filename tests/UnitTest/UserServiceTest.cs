@@ -10,18 +10,22 @@ using System.Collections.Generic;
 using System.Linq;
 using System;
 using System.Linq.Expressions;
+using UnitOfWork;
 
 namespace UnitTest
 {
     public class UserServiceTest
     {
         private readonly Mock<IUserRepository> _mockRepository;
+        private readonly Mock<IRegieMasterUnitOfWork> _mockUow;
         private readonly UserService _service;
 
         public UserServiceTest()
         {
             _mockRepository = new Mock<IUserRepository>();
-            _service = new UserService(_mockRepository.Object);
+            _mockUow = new Mock<IRegieMasterUnitOfWork>();
+            _mockUow.Setup(uow => uow.Users).Returns(_mockRepository.Object);
+            _service = new UserService(_mockUow.Object);
         }
 
         [Fact]
