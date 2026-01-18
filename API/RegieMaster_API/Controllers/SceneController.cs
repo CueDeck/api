@@ -75,14 +75,15 @@ namespace RegieMaster_API.Controllers
         /// <summary>
         /// Inserts a new scene into the system.
         /// </summary>
-        /// <remarks>This method requires the caller to be authorized with the "USER" role. The fixture
-        /// data is provided in the request body as a <see cref="FixtureDto"/> object.</remarks>
-        /// <param name="fixture">The fixture data to be inserted. The <paramref name="fixture"/> object must have an ID of 0 to indicate a
-        /// new fixture.</param>
+        /// <remarks>This method requires the caller to be authorized with the "USER" role. The scene
+        /// data is provided in the request body as a <see cref="SceneDto"/> object.</remarks>
+        /// <param name="idSpectcale"></param>
+        /// <param name="scene">The scene data to be inserted. The <paramref name="scene"/> object must have an ID of 0 to indicate a
+        /// new scene.</param>
         /// <returns>An <see cref="IActionResult"/> representing the result of the operation: <list type="bullet">
-        /// <item><description><see cref="StatusCodes.Status201Created"/> if the fixture is successfully
+        /// <item><description><see cref="StatusCodes.Status201Created"/> if the scene is successfully
         /// created.</description></item> <item><description><see cref="StatusCodes.Status400BadRequest"/> if the
-        /// fixture ID is not 0.</description></item> <item><description><see cref="StatusCodes.Status401Unauthorized"/>
+        /// scene ID is not 0.</description></item> <item><description><see cref="StatusCodes.Status401Unauthorized"/>
         /// if the user is not authorized to perform this action.</description></item> <item><description><see
         /// cref="StatusCodes.Status500InternalServerError"/> if an unexpected error occurs.</description></item>
         /// </list></returns>
@@ -91,15 +92,45 @@ namespace RegieMaster_API.Controllers
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> PostFixture([FromQuery] long? id,  [FromBody] SceneDto fixture)
+        public async Task<IActionResult> PostScene([FromQuery] long? idSpectcale, [FromBody] SceneDto scene)
         {
-            _logger.LogInformation("Inserting new fixture: {@Fixture}", fixture);
-            var result = await _service.Insert(id, fixture);
+            _logger.LogInformation("Inserting new scene: {@Scene}", scene);
+            var result = await _service.Insert(idSpectcale, scene);
             if (result == null)
             {
-                return BadRequest("Fixture ID must be 0 for new fixtures.");
+                return BadRequest("Scene ID must be 0 for new scenes.");
             }
             return CreatedAtAction(nameof(GetScene), new { id = result.Id }, result);
+        }
+
+        /// <summary>
+        /// Updates an existing scene with the specified ID using the provided data.
+        /// </summary>
+        /// <remarks>This endpoint requires the user to have the "USER" role. The scene data is provided
+        /// in the request body,  and the scene ID is specified as a query parameter.</remarks>
+        /// <param name="id">The unique identifier of the scene to update.</param>
+        /// <param name="scene">The updated data for the scene.</param>
+        /// <returns>An <see cref="IActionResult"/> indicating the result of the operation: <list type="bullet">
+        /// <item><description><see cref="StatusCodes.Status201Created"/> if the scene was successfully
+        /// updated.</description></item> <item><description><see cref="StatusCodes.Status404NotFound"/> if no fixture
+        /// with the specified ID was found.</description></item> <item><description><see
+        /// cref="StatusCodes.Status401Unauthorized"/> if the user is not authorized to perform this
+        /// operation.</description></item> <item><description><see cref="StatusCodes.Status500InternalServerError"/> if
+        /// an unexpected error occurs.</description></item> </list></returns>
+        [HttpPut("{id}")]
+        [ProducesResponseType(StatusCodes.Status201Created)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+        public async Task<IActionResult> PutScene(long id, [FromBody] SceneDto scene)
+        {
+            _logger.LogInformation("Updating scene with ID: {Id}, New Data: {@Scene}", id, scene);
+            var result = await _service.Update(id, scene);
+            if (result == null)
+            {
+                return NotFound("Scene not found.");
+            }
+            return Ok(result);
         }
 
         // TODO: Implement related endpoints here
