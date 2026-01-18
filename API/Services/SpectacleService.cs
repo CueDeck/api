@@ -78,14 +78,15 @@ namespace RegieMaster.Services
         public async Task<bool> Delete(long id)
         {
             var result = await _unitOfWork.Spectacles.Delete(id);
-
             
             if (result)
             {
                 await _unitOfWork.SaveChangesAsync();
+            } else
+            {
+                throw new Exception("error suppr non detecter");
             }
-
-            return result;
+                return result;
         }
     }
 }
