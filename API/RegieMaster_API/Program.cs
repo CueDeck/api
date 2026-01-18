@@ -44,9 +44,9 @@ builder.Services.AddSwaggerGen(c =>
 builder.Services
     .AddIdentityApiEndpoints<UserEntity>(options =>
     {
-        /*options.SignIn.RequireConfirmedEmail = true;
+        
+        //options.Password.RequiredLength = 8;
         options.User.RequireUniqueEmail = true;
-        options.Password.RequiredLength = 8;*/
         options.Password.RequireDigit = true;
         options.Password.RequireUppercase = true;
         options.Password.RequireLowercase = true;
