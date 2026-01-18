@@ -77,12 +77,12 @@ namespace Services
 
             var result = await _userManager.UpdateAsync(user);
 
-            if (result.Succeeded)
-            {
-                return UserMapper.ToDto(user);
-            }
+            //if (!result.Succeeded)
+            //{
+                
+            //}
 
-            return null;
+            return UserMapper.ToDto(user);
         }
 
         public async Task<bool> Delete(long id)
