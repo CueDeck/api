@@ -71,7 +71,6 @@ build-swagger:
 
 
 push-swagger:
-  <<: *manual_independent
   extends: .push-documentation-image
   stage: 📦️ push
   # rules:
@@ -83,6 +82,8 @@ push-swagger:
       artifacts: true
     - job: build-swagger-json
       artifacts: true
+  rules:
+    - when: on_success
 
 
 tests:
