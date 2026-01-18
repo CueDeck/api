@@ -59,7 +59,11 @@ namespace Services
         public async Task<UserDto?> Update(long id, UserDto input)
         {
             var user = await _userManager.FindByIdAsync(id.ToString());
-            if (user == null) return null;
+            if (user == null)
+            {
+                Console.WriteLine($"[DEBUG] Utilisateur avec l'ID {id} non trouvé.");
+                return null;
+            }
 
             user.UserName = input.UserName;
             user.Email = input.Email;
