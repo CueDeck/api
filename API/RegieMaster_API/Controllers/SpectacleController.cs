@@ -76,7 +76,7 @@ namespace RegieMaster_API.Controllers
         /// </summary>
         /// <remarks>This method requires the caller to be authorized with the "USER" role. The spectacle
         /// data is provided in the request body as a <see cref="SpectacleDto"/> object.</remarks>
-        /// <param name="idSpectcale"></param>
+        /// <param name="idUser"></param>
         /// <param name="spectacle">The spectacle data to be inserted. The <paramref name="spectacle"/> object must have an ID of 0 to indicate a
         /// new spectacle.</param>
         /// <returns>An <see cref="IActionResult"/> representing the result of the operation: <list type="bullet">
@@ -91,10 +91,10 @@ namespace RegieMaster_API.Controllers
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> PostSpectacle([FromQuery] long? idSpectcale, [FromBody] SpectacleDto spectacle)
+        public async Task<IActionResult> PostSpectacle([FromQuery] long? idUser, [FromBody] SpectacleDto spectacle)
         {
             _logger.LogInformation("Inserting new spectacle: {@Spectacle}", spectacle);
-            var result = await _service.Insert(idSpectcale, spectacle);
+            var result = await _service.Insert(idUser, spectacle);
             if (result == null)
             {
                 return BadRequest("Spectacle ID must be 0 for new spectacles.");

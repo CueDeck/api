@@ -74,8 +74,6 @@ builder.Services.AddDbContext<RegieMasterDbContext>(options =>
 // builder.Services.AddSingleton<IFixtureService, FixtureService>();
 
 //builder.Services.AddScoped<ISceneRepository, StubbedSceneRepository>();
-builder.Services.AddScoped<ISceneService, SceneService>();
-
 // builder.Services.AddScoped<IUserRepository, StubbedUserRepository>();
 // builder.Services.AddScoped<IUserService, UserService>();
 
@@ -84,6 +82,7 @@ builder.Services.AddScoped<IRegieMasterUnitOfWork, RegieMasterUnitOfWork>();
 builder.Services.AddScoped<IFixtureService, FixtureService>();
 builder.Services.AddScoped<ISceneService, SceneService>();
 builder.Services.AddScoped<IUserService, UserService>();
+builder.Services.AddScoped<ISpectacleService, SpectacleService>();
 
 builder.Services.AddControllers();
 
