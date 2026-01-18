@@ -41,15 +41,15 @@ namespace Services
 
         public async Task<UserDto?> Insert(long? id, UserDto input)
         {
-            var entity = UserMapper.ToEntity(input);
-            var inserted = await _unitOfWork.Users.Insert(entity);
+            var user = UserMapper.ToEntity(input);
+            var result = await _userManager.CreateAsync(user, "Pw0000!");
 
-            if (inserted != null)
+            if (result.Succeeded)
             {
-                await _unitOfWork.SaveChangesAsync();
+                return UserMapper.ToDto(user);
             }
 
-            return inserted == null ? null : UserMapper.ToDto(inserted);
+            return null;
         }
 
         public async Task<UserDto?> Update(long id, UserDto input)
