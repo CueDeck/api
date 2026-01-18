@@ -48,6 +48,10 @@ namespace Services
             {
                 return UserMapper.ToDto(user);
             }
+            foreach (var error in result.Errors)
+            {
+                Console.WriteLine($"Erreur Création : {error.Description}");
+            }
 
             return null;
         }
