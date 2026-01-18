@@ -1,18 +1,23 @@
 ﻿using DTO;
+using Entities;
+using Microsoft.AspNetCore.Identity;
 using RegieMaster.Services.Interfaces;
 using RegieMaster.Services.Mappers;
-using UnitOfWork;
 using Shared;
+using UnitOfWork;
 
 namespace Services
 {
     public class UserService : IUserService
     {
         private readonly IRegieMasterUnitOfWork _unitOfWork;
+        private readonly UserManager<UserEntity> _userManager;
 
-        public UserService(IRegieMasterUnitOfWork unitOfWork)
+
+        public UserService(IRegieMasterUnitOfWork unitOfWork, UserManager<UserEntity> userManager)
         {
             _unitOfWork = unitOfWork;
+            _userManager = userManager;
         }
 
         public async Task<PagingResult<UserDto>> GetAll(long id, int index, int count)
@@ -49,15 +54,21 @@ namespace Services
 
         public async Task<UserDto?> Update(long id, UserDto input)
         {
-            var entity = UserMapper.ToEntity(input);
-            var updated = await _unitOfWork.Users.Update(id, entity);
+            var user = await _userManager.FindByIdAsync(id.ToString());
+            if (user == null) return null;
 
-            if (updated != null)
+            user.UserName = input.UserName;
+            user.Email = input.Email;
+            user.IsAdmin = input.IsAdmin;
+
+            var result = await _userManager.UpdateAsync(user);
+
+            if (result.Succeeded)
             {
-                await _unitOfWork.SaveChangesAsync();
+                return UserMapper.ToDto(user);
             }
 
-            return updated == null ? null : UserMapper.ToDto(updated);
+            return null;
         }
 
         public async Task<bool> Delete(long id)
