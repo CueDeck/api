@@ -2,6 +2,7 @@
 using DTO;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
+using RegieMaster.Services.Interfaces;
 using Shared;
 
 namespace RegieMaster_API.Controllers
@@ -18,7 +19,7 @@ namespace RegieMaster_API.Controllers
     [ApiController]
     [ApiVersion("2.0")]
     [Route("api/v{version:apiVersion}/spectacles")]
-    public class SpectacleController(IGenericService<SpectacleDto, SpectacleDto> service, ILogger<SpectacleController> logger) : ControllerBase
+    public class SpectacleController(ISpectacleService service, ILogger<SpectacleController> logger) : ControllerBase
     {
         private readonly IGenericService<SpectacleDto, SpectacleDto> _service = service;
         private readonly ILogger<SpectacleController> _logger = logger;
