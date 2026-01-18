@@ -1,39 +1,91 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using DTO;
+﻿using DTO;
+using Entities;
 using RegieMaster.Services.Interfaces;
+using RegieMaster.Services.Mappers;
 using Shared;
+using UnitOfWork;
 
 namespace RegieMaster.Services
 {
     public class SpectacleService : ISpectacleService
     {
-        public Task<bool> Delete(long id)
+
+        private readonly IRegieMasterUnitOfWork _unitOfWork;
+
+        public SpectacleService(IRegieMasterUnitOfWork unitOfWork)
         {
-            throw new NotImplementedException();
+            _unitOfWork = unitOfWork;
         }
 
-        public Task<PagingResult<SpectacleDto>> GetAll(long id, int index = 0, int count = 10)
+        public async Task<PagingResult<SpectacleDto>> GetAll(long id, int index = 0, int count = 10)
         {
-            throw new NotImplementedException();
+            var entities = await _unitOfWork.Spectacles.GetAll(
+                s => s.Users!.Any(u => u.Id == id),
+                index,
+                count
+            );
+
+            return new PagingResult<SpectacleDto>
+            {
+                TotalCount = entities.TotalCount,
+                PageIndex = entities.PageIndex,
+                CountPerPage = entities.CountPerPage,
+                Items = entities.Items.Select(SpectacleMapper.ToDto)
+            };
         }
 
-        public Task<SpectacleDto?> GetById(long id)
+        public async Task<SpectacleDto?> GetById(long id)
         {
-            throw new NotImplementedException();
+            var entity = await _unitOfWork.Spectacles.GetById(id);
+            return entity == null ? null : SpectacleMapper.ToDto(entity);
         }
 
-        public Task<SpectacleDto?> Insert(long? id, SpectacleDto input)
+        public async Task<SpectacleDto?> Insert(long? id, SpectacleDto input)
         {
-            throw new NotImplementedException();
+            var entity = SpectacleMapper.ToEntity(input);
+            if (id.HasValue)
+            {
+                var user = await _unitOfWork.Users.GetById(id.Value);
+                if (user == null)
+                {
+                    return null;
+                }
+
+                entity.Users ??= new List<UserEntity>();
+                user.Spectacles ??= new List<SpectacleEntity>();
+
+                entity.Users.Add(user);
+                user.Spectacles.Add(entity);
+            }
+
+            await _unitOfWork.Spectacles.Insert(entity);
+            await _unitOfWork.SaveChangesAsync();
+
+            return SpectacleMapper.ToDto(entity);
         }
 
-        public Task<SpectacleDto?> Update(long id, SpectacleDto input)
+        public async Task<SpectacleDto?> Update(long id, SpectacleDto input)
         {
-            throw new NotImplementedException();
+            var entity = SpectacleMapper.ToEntity(input);
+
+            await _unitOfWork.Spectacles.Update(id, entity);
+
+            await _unitOfWork.SaveChangesAsync();
+
+            return SpectacleMapper.ToDto(entity);
+        }
+
+        public async Task<bool> Delete(long id)
+        {
+            var result = await _unitOfWork.Spectacles.Delete(id);
+
+            
+            if (result)
+            {
+                await _unitOfWork.SaveChangesAsync();
+            }
+
+            return result;
         }
     }
 }
