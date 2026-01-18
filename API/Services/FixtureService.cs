@@ -1,9 +1,10 @@
 ﻿using DTO;
+using Entities;
 using Microsoft.IdentityModel.Tokens;
 using RegieMaster.Services.Interfaces;
 using RegieMaster.Services.Mappers;
-using UnitOfWork;
 using Shared;
+using UnitOfWork;
 
 namespace RegieMaster.Services
 {
@@ -48,9 +49,26 @@ namespace RegieMaster.Services
             return entity == null ? null : FixtureMapper.ToDto(entity);
         }
 
-        public async Task<FixtureDto?> Insert(FixtureDto input)
+        public async Task<FixtureDto?> Insert(long? id, FixtureDto input)
         {
             var entity = FixtureMapper.ToEntity(input);
+            if (id.HasValue)
+            {
+                var user = await _unitOfWork.Users.GetById(id.Value);
+                if (user == null)
+                {
+                    // Utilisateur introuvable -> indiquer l'échec (le contrôleur renverra BadRequest/NotFound selon logique)
+                    return null;
+                }
+
+                // Assurer les collections non-null avant d'ajouter
+                entity.Users ??= new List<UserEntity>();
+                user.Fixtures ??= new List<FixtureEntity>();
+
+                // Lier les deux côtés de la relation
+                entity.Users.Add(user);
+                user.Fixtures.Add(entity);
+            }
 
             await _unitOfWork.Fixtures.Insert(entity);
 

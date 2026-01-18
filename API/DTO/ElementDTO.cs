@@ -7,6 +7,9 @@ namespace DTO
     [JsonDerivedType(typeof(ModeDto), "mode")]
     [JsonDerivedType(typeof(ChannelDto), "channel")]
     [JsonDerivedType(typeof(FixtureDto), "fixture")]
+    [JsonDerivedType(typeof(SceneDto), "scene")]
+    [JsonDerivedType(typeof(SequenceDto), "Sequence")]
+    [JsonDerivedType(typeof(SpectacleDto), "Spectacle")]
     public class ElementDto
     {
         /// <summary>

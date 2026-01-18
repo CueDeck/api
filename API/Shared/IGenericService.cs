@@ -15,7 +15,7 @@
     {
         Task<PagingResult<TOutput>> GetAll(long id, int index = 0, int count = 10);
         Task<TOutput?> GetById(long id);
-        Task<TOutput?> Insert(TInput dto);
+        Task<TOutput?> Insert(long? id, TInput dto);
         Task<TOutput?> Update(long id, TInput dto);
         Task<bool> Delete(long id);
     }

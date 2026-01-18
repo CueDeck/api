@@ -79,6 +79,7 @@ namespace RegieMaster_API.Controllers
         /// </summary>
         /// <remarks>This method requires the caller to be authorized with the "USER" role. The fixture
         /// data is provided in the request body as a <see cref="FixtureDto"/> object.</remarks>
+        /// <param name="id"></param>
         /// <param name="fixture">The fixture data to be inserted. The <paramref name="fixture"/> object must have an ID of 0 to indicate a
         /// new fixture.</param>
         /// <returns>An <see cref="IActionResult"/> representing the result of the operation: <list type="bullet">
@@ -93,10 +94,10 @@ namespace RegieMaster_API.Controllers
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> PostFixture([FromBody] FixtureDto fixture)
+        public async Task<IActionResult> PostFixture([FromQuery] long? id, [FromBody] FixtureDto fixture)
         {
             _logger.LogInformation("Inserting new fixture: {@Fixture}", fixture);
-            var result = await _service.Insert(fixture);
+            var result = await _service.Insert(id, fixture);
             if (result == null)
             {
                 return BadRequest("Fixture ID must be 0 for new fixtures.");

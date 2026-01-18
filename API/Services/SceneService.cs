@@ -38,7 +38,7 @@ namespace RegieMaster.Services
             return entity == null ? null : SceneMapper.ToDto(entity);
         }
 
-        public async Task<SceneDto> Insert(SceneDto input)
+        public async Task<SceneDto> Insert(long? id, SceneDto input)
         {
             var entity = SceneMapper.ToEntity(input);
             await _unitOfWork.Scenes.Insert(entity);
