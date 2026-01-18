@@ -41,7 +41,13 @@ namespace Services
 
         public async Task<UserDto?> Insert(long? id, UserDto input)
         {
-            var user = UserMapper.ToEntity(input);
+            var user = new UserEntity
+            {
+                UserName = input.UserName,
+                Email = input.Email,
+                IsAdmin = input.IsAdmin,
+                EmailConfirmed = true
+            };
             var result = await _userManager.CreateAsync(user, "Pw0000!");
 
             if (result.Succeeded)
