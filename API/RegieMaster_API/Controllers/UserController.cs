@@ -42,7 +42,7 @@ namespace RegieMaster_API.Controllers
         [HttpPost]
         public async Task<IActionResult> Create([FromBody] UserDto dto)
         {
-            var user = await _service.Insert(dto);
+            var user = await _service.Insert(null, dto);
             return CreatedAtAction(nameof(GetById), new { id = user!.Id }, user);
         }
 

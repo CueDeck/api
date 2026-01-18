@@ -99,7 +99,7 @@ namespace RegieMaster_API.Controllers
             {
                 return BadRequest("Fixture ID must be 0 for new fixtures.");
             }
-            return CreatedAtAction(nameof(GetFixtures), new { id = result.Id }, result);
+            return CreatedAtAction(nameof(GetScene), new { id = result.Id }, result);
         }
 
         // TODO: Implement related endpoints here
