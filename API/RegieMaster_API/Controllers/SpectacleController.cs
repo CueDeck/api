@@ -156,6 +156,21 @@ namespace RegieMaster_API.Controllers
             return Ok();
         }
 
+        /// <summary>
+        /// Returns the total number of spectacles registered in the system.
+        /// </summary>
+        /// <remarks>This endpoint requires the user to be authorized with the "USER" role. </remarks>
+        /// <returns>An <see cref="IActionResult"/> containing the spectacle count.</returns>
+        /// <response code="200">Count successfully retrieved.</response>
+        [HttpGet("count")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        public async Task<IActionResult> GetSpectacleCount()
+        {
+            _logger.LogInformation("Fetching the number of spectcle registered");
+            var count = await (_service as dynamic).GetCount();
+            return Ok(count);
+        }
+
         // TODO: Implement related endpoints here
         [HttpGet("todo")]
         [ProducesResponseType(StatusCodes.Status501NotImplemented)]
