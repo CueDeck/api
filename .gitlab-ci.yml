@@ -72,8 +72,6 @@ push-swagger:
   #     when: on_success
   #   - when: never
   needs:
-    - job: build-api
-      artifacts: true
     - job: build-swagger
       artifacts: true
     - job: build-swagger-json
@@ -83,14 +81,6 @@ push-swagger:
 tests:
   stage: 🧪 test
   image: mcr.microsoft.com/dotnet/sdk:9.0
-  # ### Run the tests
-  #
-  # You can either run tests for all test projects that are defined in your solution
-  # with 'dotnet test' or run tests only for specific project by specifying
-  # a relative path to the directory where it is located (e.g. 'dotnet test ./test/UnitTests').
-  #
-  # You may want to define separate testing jobs for different types of testing
-  # (e.g. integration tests, unit tests etc).
   script:
     - dotnet test tests/Tests.sln
 
@@ -142,8 +132,6 @@ deploy-api:
     CONTAINER_RAM: 500M
     CONTAINER_CPU: 0.1
     CONTAINER_ENV_VAR_CONNECTION_STRING: "Host=regie-master-db;Database=regiemaster_db;Username=admin;Password=$POSTGRES_PASSWORD"
-  needs:
-    - job: deploy-db # On s'assure que la DB est lancée (optionnel mais conseillé)
   allow_failure: true
   # rules:
   #   - if: '$CI_COMMIT_BRANCH == "master"'

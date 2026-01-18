@@ -3,16 +3,12 @@ using ContextLib;
 using Entities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Diagnostics;
-using Microsoft.EntityFrameworkCore.Infrastructure;
-using Microsoft.EntityFrameworkCore.Storage;
 using NSwag;
 using NSwag.Generation.Processors.Security;
 using RegieMaster.Services;
 using RegieMaster.Services.Interfaces;
 using Services;
-using Shared;
-using StubbedLib;
+using System.Security.Claims;
 using UnitOfWork;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -25,12 +21,11 @@ Console.WriteLine($"Chaîne de connexion utilisée : {connectionString}");
 builder.Services.AddDbContext<RegieMasterDbContext>(options =>
     options.UseNpgsql(connectionString, b => b.MigrationsAssembly("ContextLib")));
 
-// Configuration des Controllers
 builder.Services.AddControllers()
     .AddJsonOptions(options =>
     {
         options.JsonSerializerOptions.ReferenceHandler = System.Text.Json.Serialization.ReferenceHandler.IgnoreCycles;
-        // On retire UnknownTypeHandling car JsonDerivedType fait le travail proprement
+
     });
 
 // Configuration de Swagger pour accepter le polymorphisme
@@ -151,19 +146,26 @@ builder.Services.AddAuthorizationBuilder()
     .AddPolicy("RequireAdministratorRole", policy => policy.RequireRole("ADMIN"));
 
 var app = builder.Build();
-/*
-try
-{
-    app.Services.CreateScope().ServiceProvider.GetRequiredService<RegieMasterDbContext>().Database.EnsureCreated();
-} catch (System.PlatformNotSupportedException)
-{
 
-}
-*/
 
 app.MapGroup("auth")
     .MapIdentityApi<UserEntity>()
     .WithTags("Auth");
+
+
+//route pour recuperer l'id user, necessaire pour le php
+var authGroup = app.MapGroup("auth").WithTags("Auth");
+
+authGroup.MapGet("/me", async (ClaimsPrincipal user, UserManager<UserEntity> userManager) =>
+{
+    var userId = user.FindFirstValue(ClaimTypes.NameIdentifier);
+
+    if (userId == null) return Results.Unauthorized();
+
+    return Results.Ok(new { id = userId });
+})
+.RequireAuthorization();
+
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
@@ -182,7 +184,7 @@ app.MapControllers();
 using (var scope = app.Services.CreateScope())
 {
     var context = scope.ServiceProvider.GetRequiredService<RegieMasterDbContext>();
-    int retries = 10; // On va essayer 10 fois
+    int retries = 10;
     bool migrationSucceeded = false;
 
     while (retries > 0 && !migrationSucceeded)
@@ -214,7 +216,7 @@ using (var scope = app.Services.CreateScope())
             else
             {
                 Console.WriteLine("La base démarre... On attend 5 secondes avant de réessayer.");
-                System.Threading.Thread.Sleep(5000); // Attend 5 secondes
+                System.Threading.Thread.Sleep(5000);
             }
         }
     }
