@@ -1,8 +1,9 @@
 ﻿using DTO;
+using Entities;
 using RegieMaster.Services.Interfaces;
 using RegieMaster.Services.Mappers;
-using UnitOfWork;
 using Shared;
+using UnitOfWork;
 
 namespace RegieMaster.Services
 {
@@ -38,9 +39,26 @@ namespace RegieMaster.Services
             return entity == null ? null : SceneMapper.ToDto(entity);
         }
 
-        public async Task<SceneDto> Insert(SceneDto input)
+        public async Task<SceneDto> Insert(long? id, SceneDto input)
         {
             var entity = SceneMapper.ToEntity(input);
+
+            if (id.HasValue)
+            {
+                var spectacle = await _unitOfWork.Spectacles.GetById(id.Value);
+                if (spectacle == null)
+                {
+                    // Spectacle introuvable -> indiquer l'échec (le contrôleur renverra BadRequest/NotFound selon logique)
+                    return null;
+                }
+
+                spectacle.Scenes ??= new List<SceneEntity>();
+
+                // Lier les deux côtés de la relation
+                entity.Spectacle = spectacle;
+                spectacle.Scenes.Add(entity);
+            }
+
             await _unitOfWork.Scenes.Insert(entity);
             await _unitOfWork.SaveChangesAsync();
             return SceneMapper.ToDto(entity);

@@ -93,7 +93,7 @@ namespace UnitTest
             _mockRepository.Setup(repo => repo.Insert(It.IsAny<UserEntity>()))
                 .ReturnsAsync(entity);
 
-            var result = await _service.Insert(dto);
+            var result = await _service.Insert(null, dto);
 
             Assert.NotNull(result);
             Assert.Equal(1, result.Id);

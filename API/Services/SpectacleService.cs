@@ -26,7 +26,7 @@ namespace RegieMaster.Services
             throw new NotImplementedException();
         }
 
-        public Task<SpectacleDto?> Insert(SpectacleDto input)
+        public Task<SpectacleDto?> Insert(long? id, SpectacleDto input)
         {
             throw new NotImplementedException();
         }

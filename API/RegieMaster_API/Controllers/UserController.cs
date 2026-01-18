@@ -1,8 +1,11 @@
 ﻿using Asp.Versioning;
 using DTO;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using RegieMaster.Services.Interfaces;
+using System.Net;
+using System.Numerics;
 
 namespace RegieMaster_API.Controllers
 {
@@ -42,8 +45,12 @@ namespace RegieMaster_API.Controllers
         [HttpPost]
         public async Task<IActionResult> Create([FromBody] UserDto dto)
         {
-            var user = await _service.Insert(dto);
-            return CreatedAtAction(nameof(GetById), new { id = user!.Id }, user);
+            var user = await _service.Insert(null, dto);
+            if (user == null)
+            {
+                return BadRequest("Unable to create user.Verify that the email address is unique and that the password complies with the rules.");
+            }
+            return CreatedAtAction(nameof(GetById), new { id = user.Id }, user);
         }
 
         [HttpPut("{id}")]

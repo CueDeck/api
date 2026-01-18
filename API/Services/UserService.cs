@@ -1,18 +1,23 @@
 ﻿using DTO;
+using Entities;
+using Microsoft.AspNetCore.Identity;
 using RegieMaster.Services.Interfaces;
 using RegieMaster.Services.Mappers;
-using UnitOfWork;
 using Shared;
+using UnitOfWork;
 
 namespace Services
 {
     public class UserService : IUserService
     {
         private readonly IRegieMasterUnitOfWork _unitOfWork;
+        private readonly UserManager<UserEntity> _userManager;
 
-        public UserService(IRegieMasterUnitOfWork unitOfWork)
+
+        public UserService(IRegieMasterUnitOfWork unitOfWork, UserManager<UserEntity> userManager)
         {
             _unitOfWork = unitOfWork;
+            _userManager = userManager;
         }
 
         public async Task<PagingResult<UserDto>> GetAll(long id, int index, int count)
@@ -34,30 +39,50 @@ namespace Services
             return entity == null ? null : UserMapper.ToDto(entity);
         }
 
-        public async Task<UserDto?> Insert(UserDto input)
+        public async Task<UserDto?> Insert(long? id, UserDto input)
         {
-            var entity = UserMapper.ToEntity(input);
-            var inserted = await _unitOfWork.Users.Insert(entity);
-
-            if (inserted != null)
+            var user = new UserEntity
             {
-                await _unitOfWork.SaveChangesAsync();
+                UserName = input.UserName,
+                Email = input.Email,
+                IsAdmin = input.IsAdmin,
+                EmailConfirmed = true
+            };
+            var result = await _userManager.CreateAsync(user, "Pw0000!");
+
+            if (result.Succeeded)
+            {
+                return UserMapper.ToDto(user);
+            }
+            foreach (var error in result.Errors)
+            {
+                Console.WriteLine($"Erreur Création : {error.Description}");
             }
 
-            return inserted == null ? null : UserMapper.ToDto(inserted);
+            return null;
         }
 
         public async Task<UserDto?> Update(long id, UserDto input)
         {
-            var entity = UserMapper.ToEntity(input);
-            var updated = await _unitOfWork.Users.Update(id, entity);
-
-            if (updated != null)
+            var user = await _userManager.FindByIdAsync(id.ToString());
+            if (user == null)
             {
-                await _unitOfWork.SaveChangesAsync();
+                Console.WriteLine($"[DEBUG] Utilisateur avec l'ID {id} non trouvé.");
+                return null;
             }
 
-            return updated == null ? null : UserMapper.ToDto(updated);
+            user.UserName = input.UserName;
+            user.Email = input.Email;
+            user.IsAdmin = input.IsAdmin;
+
+            var result = await _userManager.UpdateAsync(user);
+
+            //if (!result.Succeeded)
+            //{
+                
+            //}
+
+            return UserMapper.ToDto(user);
         }
 
         public async Task<bool> Delete(long id)
