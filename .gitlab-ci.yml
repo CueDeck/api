@@ -13,7 +13,14 @@ include:
       - 'build/.documentation-build.yml'
       - 'deploy/.docker-deploy.yml'
 
+.manual_independent: &manual_independent
+  rules:
+    - when: manual
+      allow_failure: true
+  needs: []
+
 build-swagger-json:
+  <<: *manual_independent
   image: mcr.microsoft.com/dotnet/sdk:9.0
   stage: 🏗️ build
   variables:
@@ -35,6 +42,7 @@ build-swagger-json:
 
 
 build-api:
+  <<: *manual_independent
   extends: .build-and-push-docker-image
   stage: 🏗️ build
   variables: 
@@ -42,7 +50,6 @@ build-api:
     DOCKERFILE_CONTEXT_PATH: '.'
     DESTINATION_REGISTRY_IMAGE_NAME: '$CI_REGISTRY_IMAGE/api'
     DESTINATION_REGISTRY_IMAGE_VERSION: "latest"
-  allow_failure: true
   # rules:
   #   - if: '$CI_COMMIT_BRANCH == "master"'
   #     when: on_success
@@ -57,14 +64,14 @@ build-swagger:
     DESTINATION_REGISTRY_IMAGE_VERSION: "latest"
     DOC_TYPE: 'SWAGGER'
   allow_failure: true
-  # rules:
-  #   - if: '$CI_COMMIT_BRANCH == "master"'
-  #     when: on_success
-  #   - when: never
   needs:
     - job: build-swagger-json
+  rules:
+    - when: on_success
+
 
 push-swagger:
+  <<: *manual_independent
   extends: .push-documentation-image
   stage: 📦️ push
   # rules:
@@ -79,12 +86,14 @@ push-swagger:
 
 
 tests:
+  <<: *manual_independent
   stage: 🧪 test
   image: mcr.microsoft.com/dotnet/sdk:9.0
   script:
     - dotnet test tests/Tests.sln
 
 deploy-db:
+  <<: *manual_independent
   extends: .deploy-image
   stage: 🚀 deploy
   variables:
@@ -99,12 +108,12 @@ deploy-db:
     CONTAINER_ENV_VAR_POSTGRES_USER: "admin" # Nom de l'utilisateur
     CONTAINER_RAM: 400M
     CONTAINER_CPU: 0.1
-  allow_failure: true
     # rules:
     #     - if: '$CI_COMMIT_BRANCH == "master"'
     #       when: on_success
 
 deploy-adminer:
+  <<: *manual_independent
   extends: .deploy-image
   stage: 🚀 deploy
   variables:
@@ -115,13 +124,13 @@ deploy-adminer:
     
     # Port HTTP Adminer
     CONTAINER_HTTP_PORT: "80"
-  allow_failure: true
   # rules:
   #   - if: '$CI_COMMIT_BRANCH == "master"'
   #     when: on_success
   #   - when: never
 
 deploy-api:
+  <<: *manual_independent
   extends: .deploy-image
   stage: 🚀 deploy
   variables:
@@ -132,13 +141,13 @@ deploy-api:
     CONTAINER_RAM: 500M
     CONTAINER_CPU: 0.1
     CONTAINER_ENV_VAR_CONNECTION_STRING: "Host=regie-master-db;Database=regiemaster_db;Username=admin;Password=$POSTGRES_PASSWORD"
-  allow_failure: true
   # rules:
   #   - if: '$CI_COMMIT_BRANCH == "master"'
   #     when: on_success
   #   - when: never
 
 deploy-swagger:
+  <<: *manual_independent
   extends: .deploy-image
   stage: 🚀 deploy
   variables:
@@ -146,13 +155,13 @@ deploy-swagger:
     CONTAINER_IMAGE_PATH: '$CI_REGISTRY_IMAGE/swagger:latest'
     NAMESPACE_NAME: iut-inf63-projets-etudiants-sae-assistant-regie
     NAMESPACE_TOKEN: '$CI_NAMESPACE_TOKEN'
-  allow_failure: true
   # rules:
   #   - if: '$CI_COMMIT_BRANCH == "master"'
   #     when: on_success
   #   - when: never
 
 sonarqube-check:
+  <<: *manual_independent
   stage: 🔎 sonar
   image: mcr.microsoft.com/dotnet/sdk:9.0
   variables:
@@ -171,4 +180,3 @@ sonarqube-check:
     - dotnet build API/API_EF.sln
     - dotnet test tests/Tests.sln --collect:"XPlat Code Coverage" -- DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.Format=opencover
     - 'dotnet sonarscanner end /d:sonar.login="$SONAR_TOKEN"'
-  allow_failure: true
