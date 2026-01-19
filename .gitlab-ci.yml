@@ -26,6 +26,8 @@ build-swagger-json:
   variables:
     PROJECT_PATH: API/RegieMaster_API/RegieMaster_API.csproj
     GIT_FETCH_EXTRA_FLAGS: --prune
+    GIT_STRATEGY: clone  # Force un nouveau clone au lieu d'un fetch
+    GIT_DEPTH: 0
   script: 
     - dotnet new tool-manifest
     - dotnet tool install NSwag.ConsoleCore
