@@ -1,9 +1,7 @@
 ﻿using Asp.Versioning;
 using DTO;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Logging;
 using RegieMaster.Services.Interfaces;
-using Shared;
 
 namespace RegieMaster_API.Controllers
 {
@@ -21,7 +19,7 @@ namespace RegieMaster_API.Controllers
     [Route("api/v{version:apiVersion}/spectacles")]
     public class SpectacleController(ISpectacleService service, ILogger<SpectacleController> logger) : ControllerBase
     {
-        private readonly IGenericService<SpectacleDto, SpectacleDto> _service = service;
+        private readonly ISpectacleService _service = service;
         private readonly ILogger<SpectacleController> _logger = logger;
 
         /// <summary>
@@ -175,12 +173,50 @@ namespace RegieMaster_API.Controllers
         public async Task<IActionResult> PostFixtureToSpectacle([FromBody] long idSpectacle, [FromBody] long idMode, [FromBody] int address)
         {
             _logger.LogInformation("Inserting new SpectacleFixture with idSpectacle: {idSpectacle}, idMode: {idMode}, address: {address}", idSpectacle, idMode, address);
-            var result = await _service.Insert(idUser, spectacle);
-            if (result == null)
+
+            try
             {
-                return BadRequest("Spectacle ID must be 0 for new spectacles.");
+                var result = await _service.InsertSpectacleFixture(idSpectacle, idMode, address);
+                return CreatedAtAction(nameof(GetSpectacle), new { id = result.Id }, result);
+            } catch
+            {
+                return BadRequest("Bad content.");
             }
-            return CreatedAtAction(nameof(GetSpectacle), new { id = result.Id }, result);
+            
+        }
+
+        [HttpDelete]
+        public async Task<IActionResult> DeleteFixtureFromSpectacle([FromQuery] long idSpectacleFixture)
+        {
+            _logger.LogInformation("Deleting SpectacleFixture with id: {idSpectacleFixture}", idSpectacleFixture);
+            try
+            {
+                bool success = await _service.DeleteSpectacleFixture(idSpectacleFixture);
+                if (!success)
+                {
+                    return NotFound("SpectacleFixture not found.");
+                }
+                return Ok();
+            }
+            catch
+            {
+                return BadRequest("Bad content.");
+            }
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> UpdateSpectacleOrder([FromBody] long idSpectacle, [FromBody] List<long> orderedIds)
+        {
+            _logger.LogInformation("Updating spectacle order for spectacle with id: {idSpectacle}", idSpectacle);
+            try
+            {
+                await _service.updateSpectacleOrder(idSpectacle, orderedIds);
+                return Ok();
+            }
+            catch
+            {
+                return BadRequest("Bad content.");
+            }
         }
 
         // TODO: Implement related endpoints here

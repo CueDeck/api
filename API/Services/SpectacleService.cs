@@ -91,7 +91,7 @@ namespace RegieMaster.Services
             return result;
         }
 
-        public async Task<long> InsertSpectacleFixture(long idSpectacle, long idMode, int address)
+        public async Task<SpectacleFixtureEntity> InsertSpectacleFixture(long idSpectacle, long idMode, int address)
         {
             var entity = new SpectacleFixtureEntity();
             entity.IdSpectacle = idSpectacle;
@@ -109,7 +109,7 @@ namespace RegieMaster.Services
             entity.Mode = mode;
             entity.Spectacle = spectacle;
             var result = await _unitOfWork.SpectacleFixtures.Insert(entity);
-            return result.Id;
+            return result;
         }
 
         public async Task<bool> DeleteSpectacleFixture(long idSpectacleFixture)
