@@ -42,29 +42,24 @@ namespace RegieMaster.Services
         {
             var entity = SceneMapper.ToEntity(input);
 
+            // Forcer la date en UTC si non spécifiée
+            if (entity.Date.Kind == DateTimeKind.Unspecified)
+                entity.Date = DateTime.SpecifyKind(entity.Date, DateTimeKind.Utc);
+
             if (id.HasValue)
             {
                 var spectacle = await _unitOfWork.Spectacles.GetById(id.Value);
-                if (spectacle == null)
-                {
-                    return null;
-                }
+                if (spectacle == null) return null;
 
-                // Renseigner la FK explicitement
                 entity.IdSpectacle = spectacle.Id;
                 spectacle.Scenes ??= new List<SceneEntity>();
-
                 entity.Spectacle = spectacle;
                 spectacle.Scenes.Add(entity);
             }
 
             await _unitOfWork.Scenes.Insert(entity);
-
             var saved = await _unitOfWork.SaveChangesAsync();
-            if (saved <= 0)
-            {
-                return null;
-            }
+            if (saved <= 0) return null;
 
             return SceneMapper.ToDto(entity);
         }
@@ -72,6 +67,10 @@ namespace RegieMaster.Services
         public async Task<SceneDto> Update(long id, SceneDto input)
         {
             var entity = SceneMapper.ToEntity(input);
+
+            if (entity.Date.Kind == DateTimeKind.Unspecified)
+                entity.Date = DateTime.SpecifyKind(entity.Date, DateTimeKind.Utc);
+
             await _unitOfWork.Scenes.Update(id, entity);
             await _unitOfWork.SaveChangesAsync();
             return SceneMapper.ToDto(entity);
