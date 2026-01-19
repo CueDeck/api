@@ -205,5 +205,46 @@ namespace RegieMaster_API.Controllers
 
             return Ok();
         }
+
+        /// <summary>Returns the number of scenes for a spectacle.</summary>
+        [HttpGet("count")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        public async Task<IActionResult> GetCountBySpectacle([FromQuery] long spectacleId)
+        {
+            var count = await _service.GetCountBySpectacle(spectacleId);
+            return Ok(count);
+        }
+
+        /// <summary>Retrieves scenes by sequence.</summary>
+        [HttpGet("sequence/{sequenceId:long}")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        public async Task<IActionResult> GetScenesBySequence(long sequenceId, [FromQuery] int index = 0, [FromQuery] int count = 10)
+        {
+            var result = await _service.GetBySequence(sequenceId, index, count);
+            return Ok(result);
+        }
+
+        /// <summary>Retrieves detailed scene (alias of GetById with includes).</summary>
+        [HttpGet("{id:long}/detail")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> GetSceneDetail(long id)
+        {
+            var result = await _service.GetDetail(id);
+            if (result == null) return NotFound("Scene not found.");
+            return Ok(result);
+        }
+
+        /// <summary>Runs a scene.</summary>
+        /// <remarks>Implémentation minimale : renvoie 404 si la scène n'existe pas, 200 sinon.</remarks>
+        [HttpPost("{id:long}/run")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> RunScene(long id)
+        {
+            var success = await _service.RunScene(id);
+            if (!success) return NotFound("Scene not found.");
+            return Ok();
+        }
     }
 }

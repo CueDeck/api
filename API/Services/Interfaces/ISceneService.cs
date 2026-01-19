@@ -8,5 +8,10 @@ namespace RegieMaster.Services.Interfaces
         Task<bool> AddFixtureToScene(long sceneId, long fixtureId, long modeId);
         Task<bool> RemoveFixtureFromScene(long sceneId, long fixtureId);
         Task<bool> UpdateChannels(long sceneId, IEnumerable<ChannelDto> channels);
+
+        Task<int> GetCountBySpectacle(long spectacleId);
+        Task<PagingResult<SceneDto>> GetBySequence(long sequenceId, int index = 0, int count = 10);
+        Task<SceneDto?> GetDetail(long id);
+        Task<bool> RunScene(long sceneId);
     }
 }

@@ -161,5 +161,18 @@ namespace Repositories
                 _context.ScenesSet.Remove(scene);
             }
         }
+
+        public Task<int> GetCountBySpectacle(long spectacleId)
+        {
+            return _context.ScenesSet.CountAsync(s => s.IdSpectacle == spectacleId);
+        }
+
+        public Task<PagingResult<SceneEntity>> GetScenesBySequence(
+            long sequenceId,
+            int index = 0,
+            int count = 10)
+        {
+            return Find(s => s.SequenceScenes.Any(ss => ss.IdSequence == sequenceId), index, count);
+        }
     }
 }
