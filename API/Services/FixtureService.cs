@@ -52,27 +52,39 @@ namespace RegieMaster.Services
         public async Task<FixtureDto?> Insert(long? id, FixtureDto input)
         {
             var entity = FixtureMapper.ToEntity(input);
+
+            // Lier explicitement les relations parent/enfant pour s'assurer que EF Core va persister les modes et channels
+            if (entity.Modes != null)
+            {
+                foreach (var mode in entity.Modes)
+                {
+                    mode.Fixture = entity;
+                    if (mode.Channels != null)
+                    {
+                        foreach (var ch in mode.Channels)
+                        {
+                            ch.Mode = mode;
+                        }
+                    }
+                }
+            }
+
             if (id.HasValue)
             {
                 var user = await _unitOfWork.Users.GetById(id.Value);
                 if (user == null)
                 {
-                    // Utilisateur introuvable -> indiquer l'échec (le contrôleur renverra BadRequest/NotFound selon logique)
                     return null;
                 }
 
-                // Assurer les collections non-null avant d'ajouter
                 entity.Users ??= new List<UserEntity>();
                 user.Fixtures ??= new List<FixtureEntity>();
 
-                // Lier les deux côtés de la relation
                 entity.Users.Add(user);
                 user.Fixtures.Add(entity);
             }
 
             await _unitOfWork.Fixtures.Insert(entity);
-
-            // Sauvegarder les changements via le UnitOfWork
             await _unitOfWork.SaveChangesAsync();
 
             return FixtureMapper.ToDto(entity);
@@ -81,6 +93,21 @@ namespace RegieMaster.Services
         public async Task<FixtureDto?> Update(long id, FixtureDto input)
         {
             var entity = FixtureMapper.ToEntity(input);
+
+            if (entity.Modes != null)
+            {
+                foreach (var mode in entity.Modes)
+                {
+                    mode.Fixture = entity;
+                    if (mode.Channels != null)
+                    {
+                        foreach (var ch in mode.Channels)
+                        {
+                            ch.Mode = mode;
+                        }
+                    }
+                }
+            }
 
             await _unitOfWork.Fixtures.Update(id, entity);
 
