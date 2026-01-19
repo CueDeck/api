@@ -107,7 +107,7 @@ deploy-db:
     CONTAINER_ENV_VAR_POSTGRES_PASSWORD: '$POSTGRES_PASSWORD' # Mot de passe admin
     CONTAINER_ENV_VAR_POSTGRES_DB: "regiemaster_db" # Nom bdd
     CONTAINER_ENV_VAR_POSTGRES_USER: "admin" # Nom de l'utilisateur
-    CONTAINER_RAM: 400M
+    CONTAINER_RAM: 300M
     CONTAINER_CPU: 0.1
     # rules:
     #     - if: '$CI_COMMIT_BRANCH == "master"'

@@ -133,6 +133,29 @@ namespace RegieMaster_API.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Deletes a SceneDto object by its ID.
+        /// </summary>
+        /// <remarks>This endpoint requires the user to be authorized with the "USER" role. </remarks>
+        /// <param name="id"></param>
+        /// <returns> A OK response if the scene is deleted; otherwise, a NotFound response.
+        /// </returns>
+        [HttpDelete("{id}")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+        public async Task<IActionResult> DeleteScene(long id)
+        {
+            _logger.LogInformation("Deleting scene with ID: {id}", id);
+            bool success = await _service.Delete(id);
+            if (!success)
+            {
+                return NotFound("Scene not found.");
+            }
+            return Ok();
+        }
+
         // TODO: Implement related endpoints here
         [HttpGet("todo")]
         [ProducesResponseType(StatusCodes.Status501NotImplemented)]
