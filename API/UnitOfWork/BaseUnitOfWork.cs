@@ -67,7 +67,7 @@ namespace UnitOfWork
             catch
             {
                 await RejectChangesAsync();
-                return -1;
+                throw;
             }
             foreach (var entity in Context.ChangeTracker.Entries()
                 .Where(e => e.State != EntityState.Detached))
