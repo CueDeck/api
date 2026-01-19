@@ -12,21 +12,24 @@ namespace RegieMaster.Services.Auth
         private readonly IConfiguration _config = config;
 
         public int ExpiresInSeconds =>
-            int.Parse(_config["Jwt:ExpiresMinutes"]!) * 60;
+            int.Parse(_config["Jwt:ExpiresInSeconds"]!);
 
         public string GenerateAccessToken(UserEntity user)
         {
             var claims = new List<Claim>
-            {
-                new(ClaimTypes.NameIdentifier, user.Id.ToString()),
-                new(ClaimTypes.Email, user.Email!)
-            };
+    {
+        new(ClaimTypes.NameIdentifier, user.Id.ToString()),
+        new(ClaimTypes.Email, user.Email!)
+    };
 
             if (user.IsAdmin)
                 claims.Add(new Claim(ClaimTypes.Role, "ADMIN"));
 
+            var keyString = _config["Jwt:Key"]
+                ?? throw new InvalidOperationException("Jwt:Key is missing");
+
             var key = new SymmetricSecurityKey(
-                Encoding.UTF8.GetBytes(_config["Jwt:Key"]!)
+                Encoding.UTF8.GetBytes(keyString)
             );
 
             var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
@@ -35,9 +38,7 @@ namespace RegieMaster.Services.Auth
                 issuer: _config["Jwt:Issuer"],
                 audience: _config["Jwt:Audience"],
                 claims: claims,
-                expires: DateTime.UtcNow.AddMinutes(
-                    int.Parse(_config["Jwt:ExpiresMinutes"]!)
-                ),
+                expires: DateTime.UtcNow.AddSeconds(ExpiresInSeconds),
                 signingCredentials: creds
             );
 

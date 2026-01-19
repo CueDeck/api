@@ -60,12 +60,6 @@ builder.Services
 // builder.Services.AddDbContext<ApplicationDbContext>(
 //     options => options.UseInMemoryDatabase("AppDb"));
 
-builder.Services.AddDbContext<RegieMasterDbContext>(options =>
-{
-        options.UseNpgsql(connectionString);
-});
-
-
 
 // Stubbed service
 // builder.Services.AddSingleton<IFixtureRepository, StubbedFixtureRepository>();
