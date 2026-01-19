@@ -66,8 +66,8 @@ namespace RegieMaster.Services
 
         public async Task<SceneDto> Update(long id, SceneDto input)
         {
+            input.Id = id;
             var entity = SceneMapper.ToEntity(input);
-
             if (entity.Date.Kind == DateTimeKind.Unspecified)
                 entity.Date = DateTime.SpecifyKind(entity.Date, DateTimeKind.Utc);
 
