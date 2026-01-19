@@ -12,12 +12,14 @@ namespace ContextLib.Configuration
             // Mode - SpectacleFixture : One to Many
             builder.HasMany(sf => sf.SpectacleFixtures)
                 .WithOne(m => m.Mode)
-                .HasForeignKey(fk => fk.IdMode);
+                .HasForeignKey(fk => fk.IdMode)
+                .OnDelete(DeleteBehavior.Cascade);
 
             // Mode - Channel : One to Many
             builder.HasMany(c => c.Channels)
                 .WithOne(m => m.Mode)
-                .HasForeignKey(fk => fk.IdMode);
+                .HasForeignKey(fk => fk.IdMode)
+                .OnDelete(DeleteBehavior.Cascade);
         }
     }
 }

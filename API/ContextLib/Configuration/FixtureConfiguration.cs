@@ -11,7 +11,9 @@ namespace ContextLib.Configuration
             // Fixture - Mode : One to Many
             builder.HasMany(m => m.Modes)
                 .WithOne(f => f.Fixture)
-                .HasForeignKey(fk => fk.IdFixture);
+                .HasForeignKey(fk => fk.IdFixture)
+                .OnDelete(DeleteBehavior.Cascade);
+
 
         }
     }

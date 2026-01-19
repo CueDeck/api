@@ -32,6 +32,10 @@ namespace ContextLib
 
         public DbSet<RefreshToken> RefreshTokens { get; set; }
 
+        public DbSet<SequenceSpectacleEntity> SequenceSpectaclesSet { get; set; }
+
+
+
         /// <summary>
         /// Constructor for the application DB context
         /// </summary>

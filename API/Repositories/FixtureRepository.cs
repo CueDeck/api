@@ -50,6 +50,7 @@ namespace Repositories
         {
             return await _context.ModesSet
                 .Where(m => m.IdFixture == fixtureId)
+                .Include(m => m.Channels)
                 .ToListAsync();
         }
 

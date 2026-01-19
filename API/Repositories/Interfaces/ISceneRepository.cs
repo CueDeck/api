@@ -14,5 +14,8 @@ namespace Repositories.Interfaces
         Task<SceneEntity> AddAsync(long spectacleId, string name, int time, int fadeIn, int fadeOut, int intensity, DateTime date);
         Task UpdateAsync(long id, string name, int time, int fadeIn, int fadeOut, int intensity, DateTime date);
         Task DeleteAsync(long id);
+
+        Task<int> GetCountBySpectacle(long spectacleId);
+        Task<PagingResult<SceneEntity>> GetScenesBySequence(long sequenceId, int index = 0, int count = 10);
     }
 }
