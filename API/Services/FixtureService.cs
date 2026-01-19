@@ -58,7 +58,6 @@ namespace RegieMaster.Services
         {
             var entity = FixtureMapper.ToEntity(input);
 
-            // Lier explicitement les relations parent/enfant pour s'assurer que EF Core va persister les modes et channels
             if (entity.Modes != null)
             {
                 foreach (var mode in entity.Modes)
