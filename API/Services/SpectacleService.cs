@@ -126,26 +126,23 @@ namespace RegieMaster.Services
             return result;
         }
 
-        //public async Task<bool> updateSpectacleOrder(long idSpectacle, List<long> orderedIds)
-        //{
-        //    var spectacle = await _unitOfWork.Spectacles.GetById(idSpectacle);
-        //    if (spectacle == null)
-        //    {
-        //        throw new InvalidDataException();
-        //    }
-        //    var sequences = spectacle.SequenceSpectacles;
-        //    if (sequences.Count != orderedIds.Count || !orderedIds.All(id => sequences.Any(s => s.Id == id)))
-        //    {
-        //        throw new InvalidDataException();
-        //    }
-        //    for (int i = 0; i < orderedIds.Count; i++)
-        //    {
-        //        var sequence = sequences.First(f => f.Id == orderedIds[i]);
-        //        sequence.Place = i;
-        //        _unitOfWork.Sequences.Update(sequence.Id, sequence);
-        //    }
-        //    _unitOfWork.SaveChangesSync();
-        //    return true;
-        //}
+        public async Task updateSpectacleOrder(long idSpectacle, List<long> orderedIds)
+        {
+            var spectacle = await _unitOfWork.Spectacles.GetById(idSpectacle);
+            if (spectacle == null)
+            {
+                throw new InvalidDataException();
+            }
+            var sequences = spectacle.SequenceSpectacles;
+            if (sequences.Count != orderedIds.Count || !orderedIds.All(id => sequences.Any(s => s.Id == id)))
+            {
+                throw new InvalidDataException();
+            }
+            for (int i = 0; i < orderedIds.Count; i++)
+            {
+                await _unitOfWork.Sequences.UpdateOrder(orderedIds[i], i);
+            }
+            await _unitOfWork.SaveChangesAsync();
+        }
     }
 }

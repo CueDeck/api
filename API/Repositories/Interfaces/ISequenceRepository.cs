@@ -28,5 +28,6 @@ namespace Repositories.Interfaces
         Task<SequenceEntity> AddAsync(long spectacleId, string name, DateOnly dateCreation, DateOnly dateLastModif);
         Task UpdateAsync(long id, string name, DateOnly dateCreation, DateOnly dateLastModif);
         Task DeleteAsync(long id);
+        Task UpdateOrder(long id, int newOrder);
     }
 }
