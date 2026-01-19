@@ -204,7 +204,7 @@ namespace RegieMaster_API.Controllers
             }
         }
 
-        [HttpPost("reorder")]
+        [HttpPut("reorder")]
         public async Task<IActionResult> UpdateSpectacleOrder([FromQuery] long idSpectacle, [FromBody] List<long> orderedIds)
         {
             _logger.LogInformation("Updating spectacle order for spectacle with id: {idSpectacle}", idSpectacle);

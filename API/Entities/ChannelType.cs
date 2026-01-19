@@ -8,6 +8,7 @@ namespace Entities
 {
     public enum ChannelType
     {
+        GENERIC,
         // Intensité
         DIMMER,
 
