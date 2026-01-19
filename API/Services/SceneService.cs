@@ -64,15 +64,24 @@ namespace RegieMaster.Services
             return SceneMapper.ToDto(entity);
         }
 
-        public async Task<SceneDto> Update(long id, SceneDto input)
+        public async Task<SceneDto?> Update(long id, SceneDto input)
         {
+            // Récupération de l'entité existante pour garder l'IdSpectacle
+            var existing = await _unitOfWork.Scenes.GetById(id);
+            if (existing == null) return null;
+
             input.Id = id;
-            var entity = SceneMapper.ToEntity(input);
+
+            // Construire le modèle en conservant l'IdSpectacle existant
+            var model = SceneMapper.ToModel(input, existing.IdSpectacle);
+            var entity = SceneMapper.ToEntity(model);
+
             if (entity.Date.Kind == DateTimeKind.Unspecified)
                 entity.Date = DateTime.SpecifyKind(entity.Date, DateTimeKind.Utc);
 
             await _unitOfWork.Scenes.Update(id, entity);
             await _unitOfWork.SaveChangesAsync();
+
             return SceneMapper.ToDto(entity);
         }
 
