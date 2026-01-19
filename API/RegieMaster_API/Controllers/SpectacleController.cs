@@ -170,7 +170,7 @@ namespace RegieMaster_API.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> PostFixtureToSpectacle([FromBody] long idSpectacle, [FromBody] long idMode, [FromBody] int address)
+        public async Task<IActionResult> PostFixtureToSpectacle([FromQuery] long idSpectacle, [FromQuery] long idMode, [FromQuery] int address)
         {
             _logger.LogInformation("Inserting new SpectacleFixture with idSpectacle: {idSpectacle}, idMode: {idMode}, address: {address}", idSpectacle, idMode, address);
 
@@ -205,7 +205,7 @@ namespace RegieMaster_API.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> UpdateSpectacleOrder([FromBody] long idSpectacle, [FromBody] List<long> orderedIds)
+        public async Task<IActionResult> UpdateSpectacleOrder([FromQuery] long idSpectacle, [FromBody] List<long> orderedIds)
         {
             _logger.LogInformation("Updating spectacle order for spectacle with id: {idSpectacle}", idSpectacle);
             try
