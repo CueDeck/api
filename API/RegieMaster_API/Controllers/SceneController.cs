@@ -3,7 +3,6 @@ using DTO;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using RegieMaster.Services.Interfaces;
-using Shared;
 
 namespace RegieMaster_API.Controllers
 {
@@ -61,12 +60,12 @@ namespace RegieMaster_API.Controllers
         /// <remarks>This endpoint requires the user to be authorized with the "USER" role. </remarks>
         /// <param name="id">Identifier of the fixture</param>
         /// <returns>An <see cref="IActionResult"/> containing the scene if the operation is successful.</returns>
-        [HttpGet("{id}")]
+        [HttpGet("{id:long}")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         public async Task<IActionResult> GetSceneById(long id)
         {
-            _logger.LogInformation("Fetching scene with id: {id}", id);
+            _logger.LogInformation("Fetching scene with id: {Id}", id);
             var result = await _service.GetById(id);
             if (result == null) return NotFound("Scene not found.");
             return Ok(result);
@@ -100,7 +99,7 @@ namespace RegieMaster_API.Controllers
             {
                 return BadRequest("Scene ID must be 0 for new scenes.");
             }
-            return CreatedAtAction(nameof(GetScene), new { id = result.Id }, result);
+            return CreatedAtAction(nameof(GetSceneById), new { id = result.Id }, result);
         }
 
         /// <summary>
@@ -117,8 +116,8 @@ namespace RegieMaster_API.Controllers
         /// cref="StatusCodes.Status401Unauthorized"/> if the user is not authorized to perform this
         /// operation.</description></item> <item><description><see cref="StatusCodes.Status500InternalServerError"/> if
         /// an unexpected error occurs.</description></item> </list></returns>
-        [HttpPut("{id}")]
-        [ProducesResponseType(StatusCodes.Status201Created)]
+        [HttpPut("{id:long}")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
@@ -140,14 +139,14 @@ namespace RegieMaster_API.Controllers
         /// <param name="id"></param>
         /// <returns> A OK response if the scene is deleted; otherwise, a NotFound response.
         /// </returns>
-        [HttpDelete("{id}")]
+        [HttpDelete("{id:long}")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> DeleteScene(long id)
         {
-            _logger.LogInformation("Deleting scene with ID: {id}", id);
+            _logger.LogInformation("Deleting scene with ID: {Id}", id);
             bool success = await _service.Delete(id);
             if (!success)
             {
@@ -156,13 +155,55 @@ namespace RegieMaster_API.Controllers
             return Ok();
         }
 
-        // TODO: Implement related endpoints here
-        [HttpGet("todo")]
-        [ProducesResponseType(StatusCodes.Status501NotImplemented)]
-        public IActionResult Todo()
+        /// <summary>
+        /// TODO
+        /// </summary>
+        [HttpPost("{sceneId:long}/fixtures")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> AddFixtureToScene(
+            long sceneId,
+            [FromQuery] long fixtureId,
+            [FromQuery] long modeId)
         {
-            return StatusCode(501, "Not implemented yet");
+            _logger.LogInformation("Adding fixture {FixtureId} (mode {ModeId}) to scene {SceneId}", fixtureId, modeId, sceneId);
+
+            var success = await _service.AddFixtureToScene(sceneId, fixtureId, modeId);
+            if (!success) return NotFound("Scene or fixture not found, or already linked.");
+
+            return Ok();
         }
 
+        /// <summary>
+        /// TODO
+        /// </summary>
+        [HttpDelete("{sceneId:long}/fixtures/{fixtureId:long}")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> RemoveFixtureFromScene(long sceneId, long fixtureId)
+        {
+            _logger.LogInformation("Removing fixture {FixtureId} from scene {SceneId}", fixtureId, sceneId);
+
+            var success = await _service.RemoveFixtureFromScene(sceneId, fixtureId);
+            if (!success) return NotFound("Scene or fixture not found, or not linked.");
+
+            return Ok();
+        }
+
+        /// <summary>
+        /// TODO
+        /// </summary>
+        [HttpPut("{sceneId:long}/channels")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> UpdateChannels(long sceneId, [FromBody] IEnumerable<ChannelDto> channels)
+        {
+            _logger.LogInformation("Updating channels for scene {SceneId}", sceneId);
+
+            var success = await _service.UpdateChannels(sceneId, channels);
+            if (!success) return NotFound("Scene not found.");
+
+            return Ok();
+        }
     }
 }
