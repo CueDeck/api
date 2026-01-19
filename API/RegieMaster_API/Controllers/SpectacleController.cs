@@ -160,9 +160,9 @@ namespace RegieMaster_API.Controllers
         /// <remarks>This endpoint requires the user to be authorized with the "USER" role. </remarks>
         /// <returns>An <see cref="IActionResult"/> containing the spectacle count.</returns>
         /// <response code="200">Count successfully retrieved.</response>
-        [HttpGet("count")]
+        [HttpGet("count/{idUser}")]
         [ProducesResponseType(StatusCodes.Status200OK)]
-        public async Task<IActionResult> GetSpectacleCount()
+        public async Task<IActionResult> GetSpectacleCount(long idUser)
         {
             _logger.LogInformation("Fetching the number of spectcle registered");
             var count = await (_service as dynamic).GetCount();
@@ -210,7 +210,7 @@ namespace RegieMaster_API.Controllers
             _logger.LogInformation("Updating spectacle order for spectacle with id: {idSpectacle}", idSpectacle);
             try
             {
-                await _service.updateSpectacleOrder(idSpectacle, orderedIds);
+                await _service.UpdateSpectacleOrder(idSpectacle, orderedIds);
                 return Ok();
             }
             catch

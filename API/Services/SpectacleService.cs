@@ -67,6 +67,7 @@ namespace RegieMaster.Services
 
         public async Task<SpectacleDto?> Update(long id, SpectacleDto input)
         {
+            input.Id = id;
             var entity = SpectacleMapper.ToEntity(input);
 
             await _unitOfWork.Spectacles.Update(id, entity);
@@ -126,7 +127,7 @@ namespace RegieMaster.Services
             return result;
         }
 
-        public async Task updateSpectacleOrder(long idSpectacle, List<long> orderedIds)
+        public async Task UpdateSpectacleOrder(long idSpectacle, List<long> orderedIds)
         {
             var spectacle = await _unitOfWork.Spectacles.GetById(idSpectacle);
             if (spectacle == null)
@@ -143,6 +144,11 @@ namespace RegieMaster.Services
                 await _unitOfWork.Sequences.UpdateOrder(orderedIds[i], i);
             }
             await _unitOfWork.SaveChangesAsync();
+        }
+
+        public async Task<int> GetCount(long idUser)
+        {
+            return await 
         }
     }
 }
