@@ -78,15 +78,38 @@ namespace RegieMaster.Services
         public async Task<bool> Delete(long id)
         {
             var result = await _unitOfWork.Spectacles.Delete(id);
-            
+
             if (result)
             {
                 await _unitOfWork.SaveChangesAsync();
-            } else
+            }
+            else
             {
                 throw new Exception("error suppr non detecter");
             }
-                return result;
+            return result;
+        }
+
+        public async Task<long> InsertSpectacleFixture(long idSpectacle, long idMode, int address)
+        {
+            var entity = new SpectacleFixtureEntity();
+            entity.IdSpectacle = idSpectacle;
+            entity.IdMode = idMode;
+            entity.Address = address;
+
+            var spectacle = await _unitOfWork.Spectacles.GetById(idSpectacle);
+            var mode = await _unitOfWork.Modes.GetById(idMode);
+            if (spectacle == null || mode == null)
+            {
+                throw new InvalidDataException();
+            }
+            mode.SpectacleFixtures.Add(entity);
+            spectacle.SpectacleFixtures.Add(entity);
+            entity.Mode = mode;
+            entity.Spectacle = spectacle;
+            var result = await _unitOfWork.SpectacleFixtures.Insert(entity);
+            return result.Id;
+
         }
     }
 }

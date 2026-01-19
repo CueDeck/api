@@ -171,6 +171,18 @@ namespace RegieMaster_API.Controllers
             return Ok(count);
         }
 
+        [HttpPost]
+        public async Task<IActionResult> PostFixtureToSpectacle([FromBody] long idSpectacle, [FromBody] long idMode, [FromBody] int address)
+        {
+            _logger.LogInformation("Inserting new SpectacleFixture with idSpectacle: {idSpectacle}, idMode: {idMode}, address: {address}", idSpectacle, idMode, address);
+            var result = await _service.Insert(idUser, spectacle);
+            if (result == null)
+            {
+                return BadRequest("Spectacle ID must be 0 for new spectacles.");
+            }
+            return CreatedAtAction(nameof(GetSpectacle), new { id = result.Id }, result);
+        }
+
         // TODO: Implement related endpoints here
         [HttpGet("todo")]
         [ProducesResponseType(StatusCodes.Status501NotImplemented)]
