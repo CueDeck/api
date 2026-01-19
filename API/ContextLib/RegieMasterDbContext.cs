@@ -30,6 +30,7 @@ namespace ContextLib
 
         public DbSet<ConfigurationEntity> ConfigurationsSet { get; set; }
 
+        public DbSet<RefreshToken> RefreshTokens { get; set; }
 
         /// <summary>
         /// Constructor for the application DB context
