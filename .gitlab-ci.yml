@@ -25,6 +25,7 @@ build-swagger-json:
   stage: 🏗️ build
   variables:
     PROJECT_PATH: API/RegieMaster_API/RegieMaster_API.csproj
+    GIT_FETCH_EXTRA_FLAGS: --prune
   script: 
     - dotnet new tool-manifest
     - dotnet tool install NSwag.ConsoleCore
