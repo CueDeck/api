@@ -141,5 +141,15 @@ namespace StubbedLib
         {
             throw new NotImplementedException();
         }
+
+        public Task<int> GetCountBySpectacle(long spectacleId)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task<PagingResult<SceneEntity>> GetScenesBySequence(long sequenceId, int index = 0, int count = 10)
+        {
+            throw new NotImplementedException();
+        }
     }
 }

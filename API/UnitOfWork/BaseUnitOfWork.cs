@@ -1,11 +1,6 @@
 ﻿using ContextLib;
 using Microsoft.EntityFrameworkCore;
 using Shared;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace UnitOfWork
 {
@@ -59,16 +54,10 @@ namespace UnitOfWork
 
         public virtual async Task<int> SaveChangesAsync()
         {
-            int result = 0;
-            try
-            {
-                result = await Context.SaveChangesAsync();
-            }
-            catch
-            {
-                await RejectChangesAsync();
-                throw;
-            }
+            // Laisse remonter l’exception EF pour que le service/contrôleur voie l’erreur
+            var result = await Context.SaveChangesAsync();
+
+            // Détacher les entités suivies
             foreach (var entity in Context.ChangeTracker.Entries()
                 .Where(e => e.State != EntityState.Detached))
             {
