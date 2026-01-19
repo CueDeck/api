@@ -81,15 +81,16 @@ namespace RegieMaster.Services
         {
             var result = await _unitOfWork.Spectacles.Delete(id);
 
-            if (result)
+            if (!result)
             {
-                await _unitOfWork.SaveChangesAsync();
+                return false;
             }
-            else
+            var saved = await _unitOfWork.SaveChangesAsync();
+            if (saved <= 0)
             {
-                throw new Exception("error suppr non detecter");
+                throw new InvalidOperationException("Échec de la sauvegarde lors de la suppression du spectacle.");
             }
-            return result;
+            return true;
         }
 
         public async Task<SpectacleFixtureEntity> InsertSpectacleFixture(long idSpectacle, long idMode, int address)
@@ -146,9 +147,10 @@ namespace RegieMaster.Services
             await _unitOfWork.SaveChangesAsync();
         }
 
-        public async Task<int> GetCount(long idUser)
+        public async Task<long> GetCount(long idUser)
         {
-            return await 
+            var result = await _unitOfWork.Spectacles.Find(s => s.Users!.Any(u => u.Id == idUser), 0, int.MaxValue);
+            return result.TotalCount;
         }
     }
 }

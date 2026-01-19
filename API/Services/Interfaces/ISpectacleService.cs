@@ -9,6 +9,6 @@ namespace RegieMaster.Services.Interfaces
         Task<SpectacleFixtureEntity> InsertSpectacleFixture(long idSpectacle, long idMode, int address);
         Task<bool> DeleteSpectacleFixture(long idSpectacleFixture);
         Task UpdateSpectacleOrder(long idSpectacle, List<long> orderedIds);
-        Task<int> GetCount(long idUser);
+        Task<long> GetCount(long idUser);
     }
 }

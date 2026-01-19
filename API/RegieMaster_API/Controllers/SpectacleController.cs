@@ -219,13 +219,5 @@ namespace RegieMaster_API.Controllers
             }
         }
 
-        // TODO: Implement related endpoints here
-        [HttpGet("todo")]
-        [ProducesResponseType(StatusCodes.Status501NotImplemented)]
-        public IActionResult Todo()
-        {
-            return StatusCode(501, "Not implemented yet");
-        }
-
     }
 }
