@@ -13,6 +13,11 @@ include:
       - 'build/.documentation-build.yml'
       - 'deploy/.docker-deploy.yml'
 
+variables:
+  GIT_FETCH_EXTRA_FLAGS: --prune
+  GIT_CLEAN_FLAGS: -ffdx 
+  GIT_STRATEGY: clone
+
 .manual_independent: &manual_independent
   rules:
     - when: manual
@@ -25,9 +30,6 @@ build-swagger-json:
   stage: 🏗️ build
   variables:
     PROJECT_PATH: API/RegieMaster_API/RegieMaster_API.csproj
-    GIT_FETCH_EXTRA_FLAGS: --prune
-    GIT_STRATEGY: clone  # Force un nouveau clone au lieu d'un fetch
-    GIT_DEPTH: 0
   script: 
     - dotnet new tool-manifest
     - dotnet tool install NSwag.ConsoleCore
