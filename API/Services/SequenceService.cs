@@ -78,7 +78,7 @@ namespace RegieMaster.Services
             };
 
             sequence.SequenceSpectacles.Add(seqSpec);
-            spectacle.SequenceSpectacles.Add(seqSpec);
+            spectacle.SequenceSpectacles!.Add(seqSpec);
 
             var saved = await _unitOfWork.SaveChangesAsync();
             if (saved <= 0)

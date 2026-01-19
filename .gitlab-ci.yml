@@ -13,6 +13,11 @@ include:
       - 'build/.documentation-build.yml'
       - 'deploy/.docker-deploy.yml'
 
+variables:
+  GIT_FETCH_EXTRA_FLAGS: --prune
+  GIT_CLEAN_FLAGS: -ffdx 
+  GIT_STRATEGY: clone
+
 .manual_independent: &manual_independent
   rules:
     - when: manual
