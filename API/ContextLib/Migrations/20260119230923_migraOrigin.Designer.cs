@@ -12,8 +12,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace ContextLib.Migrations
 {
     [DbContext(typeof(RegieMasterDbContext))]
-    [Migration("20260119225917_mergeAVECBranchAuth")]
-    partial class mergeAVECBranchAuth
+    [Migration("20260119230923_migraOrigin")]
+    partial class migraOrigin
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
