@@ -20,8 +20,8 @@ namespace ContextLib.Configuration
             builder.HasMany(s => s.Spectacles)
                 .WithMany(u => u.Users)
                 .UsingEntity<UserSpectacleEntity>(
-                    us => us.HasOne<SpectacleEntity>().WithMany().HasForeignKey(fk => fk.IdSpectacle),
-                    us => us.HasOne<UserEntity>().WithMany().HasForeignKey(fk => fk.IdUser)
+                    us => us.HasOne<SpectacleEntity>().WithMany().HasForeignKey(fk => fk.IdSpectacle).OnDelete(DeleteBehavior.Cascade),
+                    us => us.HasOne<UserEntity>().WithMany().HasForeignKey(fk => fk.IdUser).OnDelete(DeleteBehavior.Cascade)
                     );
         }
     }

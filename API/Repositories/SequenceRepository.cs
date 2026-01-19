@@ -101,13 +101,13 @@ namespace Repositories
             }
         }
 
-        //public async Task UpdateOrder(long id, int newOrder)
-        //{
-        //    var sequence = await _context.SequenceSpectaclesSet.FindAsync(id);
-        //    if (sequence != null)
-        //    {
-        //        sequence.Order = newOrder;
-        //    }
-        //}
+        public async Task UpdateOrder(long id, int newOrder)
+        {
+            var sequence = await _context.SequenceSpectaclesSet.FindAsync(id);
+            if (sequence != null)
+            {
+                sequence.Place = newOrder;
+            }
+        }
     }
 }
