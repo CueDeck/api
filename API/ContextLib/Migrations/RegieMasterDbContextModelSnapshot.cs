@@ -64,7 +64,7 @@ namespace ContextLib.Migrations
 
                     b.HasIndex("IdChannel");
 
-                    b.ToTable("ConfigurationEntity");
+                    b.ToTable("ConfigurationsSet");
                 });
 
             modelBuilder.Entity("Entities.FixtureEntity", b =>
@@ -212,7 +212,7 @@ namespace ContextLib.Migrations
 
                     b.HasIndex("IdSequence");
 
-                    b.ToTable("SequenceSceneEntity");
+                    b.ToTable("SequenceScenesSet");
                 });
 
             modelBuilder.Entity("Entities.SequenceSpectacleEntity", b =>
