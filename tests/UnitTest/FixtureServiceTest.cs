@@ -78,7 +78,7 @@ namespace UnitTest
                 .ReturnsAsync(entity); 
 
             // Act
-            var result = await _service.Insert(dto);
+            var result = await _service.Insert(1, dto);
 
             // Assert
             Assert.NotNull(result);

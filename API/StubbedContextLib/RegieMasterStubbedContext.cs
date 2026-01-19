@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 
 namespace StubbedContextLib
 {
-    public class RegieMasterStubbedContext : RegieMasterContext
+    public class RegieMasterStubbedContext : RegieMasterDbContext
     {
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
@@ -18,7 +18,11 @@ namespace StubbedContextLib
         }
 
         private static readonly PasswordHasher<UserEntity> hasher = new();
-        
+
+        public RegieMasterStubbedContext(DbContextOptions<RegieMasterDbContext> options) : base(options)
+        {
+        }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);

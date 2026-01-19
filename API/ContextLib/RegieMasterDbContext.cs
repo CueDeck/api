@@ -26,6 +26,11 @@ namespace ContextLib
 
         public DbSet<ChannelEntity> ChannelsSet { get; set; }
 
+        public DbSet<SequenceSceneEntity> SequenceScenesSet { get; set; }
+
+        public DbSet<ConfigurationEntity> ConfigurationsSet { get; set; }
+
+
         /// <summary>
         /// Constructor for the application DB context
         /// </summary>
@@ -33,16 +38,13 @@ namespace ContextLib
         public RegieMasterDbContext(DbContextOptions<RegieMasterDbContext> options)
             : base(options)
         {
-            //Database.EnsureCreated(); // ensure DB is created at initialization
         }
 
-        private static readonly PasswordHasher<UserEntity> hasher = new();
-
-        protected override void OnConfiguring(DbContextOptionsBuilder options)
+        protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
-            if (!options.IsConfigured)
+            if (!optionsBuilder.IsConfigured)
             {
-                options.
+                optionsBuilder.
                 UseSqlServer(@"Server=(localdb)\mssqllocaldb;Database=RegieMasterDb;Trusted_Connection=True;")
                 .ConfigureWarnings(warnings => warnings.Ignore(RelationalEventId.PendingModelChangesWarning));            
             }             
@@ -53,9 +55,6 @@ namespace ContextLib
             base.OnModelCreating(builder);
 
             builder.ApplyConfigurationsFromAssembly(typeof(RegieMasterDbContext).Assembly);
-
-            // Seed deterministic Identity users and roles
-            //builder.SeedDefaultUsersAndRoles();
         }
     }
 }

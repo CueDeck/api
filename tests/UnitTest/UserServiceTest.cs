@@ -25,7 +25,7 @@ namespace UnitTest
             _mockRepository = new Mock<IUserRepository>();
             _mockUow = new Mock<IRegieMasterUnitOfWork>();
             _mockUow.Setup(uow => uow.Users).Returns(_mockRepository.Object);
-            _service = new UserService(_mockUow.Object);
+            _service = new UserService(_mockUow.Object, null!);
         }
 
         [Fact]
