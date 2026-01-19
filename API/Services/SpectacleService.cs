@@ -3,6 +3,7 @@ using Entities;
 using RegieMaster.Services.Interfaces;
 using RegieMaster.Services.Mappers;
 using Shared;
+using SQLitePCL;
 using UnitOfWork;
 
 namespace RegieMaster.Services
@@ -109,7 +110,42 @@ namespace RegieMaster.Services
             entity.Spectacle = spectacle;
             var result = await _unitOfWork.SpectacleFixtures.Insert(entity);
             return result.Id;
-
         }
+
+        public async Task<bool> DeleteSpectacleFixture(long idSpectacleFixture)
+        {
+            var result = await _unitOfWork.SpectacleFixtures.Delete(idSpectacleFixture);
+            if (result)
+            {
+                await _unitOfWork.SaveChangesAsync();
+            }
+            else
+            {
+                throw new Exception("error suppr non detecter");
+            }
+            return result;
+        }
+
+        //public async Task<bool> updateSpectacleOrder(long idSpectacle, List<long> orderedIds)
+        //{
+        //    var spectacle = await _unitOfWork.Spectacles.GetById(idSpectacle);
+        //    if (spectacle == null)
+        //    {
+        //        throw new InvalidDataException();
+        //    }
+        //    var sequences = spectacle.SequenceSpectacles;
+        //    if (sequences.Count != orderedIds.Count || !orderedIds.All(id => sequences.Any(s => s.Id == id)))
+        //    {
+        //        throw new InvalidDataException();
+        //    }
+        //    for (int i = 0; i < orderedIds.Count; i++)
+        //    {
+        //        var sequence = sequences.First(f => f.Id == orderedIds[i]);
+        //        sequence.Place = i;
+        //        _unitOfWork.Sequences.Update(sequence.Id, sequence);
+        //    }
+        //    _unitOfWork.SaveChangesSync();
+        //    return true;
+        //}
     }
 }
