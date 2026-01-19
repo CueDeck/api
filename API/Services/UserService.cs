@@ -20,7 +20,7 @@ namespace Services
             _userManager = userManager;
         }
 
-        public async Task<PagingResult<UserDto>> GetAll(long id, int index, int count)
+        public async Task<PagingResult<UserDto>> GetAll(long id, int index = 0, int count = 10)
         {
             var entities = await _unitOfWork.Users.GetAll(null!, index, count);
 

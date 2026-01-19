@@ -1,9 +1,7 @@
 ﻿using Asp.Versioning;
 using DTO;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Logging;
 using RegieMaster.Services.Interfaces;
-using Shared;
 
 namespace RegieMaster_API.Controllers
 {
@@ -21,7 +19,7 @@ namespace RegieMaster_API.Controllers
     [Route("api/v{version:apiVersion}/spectacles")]
     public class SpectacleController(ISpectacleService service, ILogger<SpectacleController> logger) : ControllerBase
     {
-        private readonly IGenericService<SpectacleDto, SpectacleDto> _service = service;
+        private readonly ISpectacleService _service = service;
         private readonly ILogger<SpectacleController> _logger = logger;
 
         /// <summary>
@@ -162,21 +160,63 @@ namespace RegieMaster_API.Controllers
         /// <remarks>This endpoint requires the user to be authorized with the "USER" role. </remarks>
         /// <returns>An <see cref="IActionResult"/> containing the spectacle count.</returns>
         /// <response code="200">Count successfully retrieved.</response>
-        [HttpGet("count")]
+        [HttpGet("count/{idUser}")]
         [ProducesResponseType(StatusCodes.Status200OK)]
-        public async Task<IActionResult> GetSpectacleCount()
+        public async Task<IActionResult> GetSpectacleCount(long idUser)
         {
             _logger.LogInformation("Fetching the number of spectcle registered");
-            var count = await (_service as dynamic).GetCount();
+            var count = await _service.GetCount(idUser);
             return Ok(count);
         }
 
-        // TODO: Implement related endpoints here
-        [HttpGet("todo")]
-        [ProducesResponseType(StatusCodes.Status501NotImplemented)]
-        public IActionResult Todo()
+        [HttpPost("{idSpectacle}/fixture")]
+        public async Task<IActionResult> PostFixtureToSpectacle(long idSpectacle, [FromQuery] long idMode, [FromQuery] int address)
         {
-            return StatusCode(501, "Not implemented yet");
+            _logger.LogInformation("Inserting new SpectacleFixture with idSpectacle: {idSpectacle}, idMode: {idMode}, address: {address}", idSpectacle, idMode, address);
+
+            try
+            {
+                var result = await _service.InsertSpectacleFixture(idSpectacle, idMode, address);
+                return CreatedAtAction(nameof(GetSpectacle), new { id = result.Id }, result);
+            } catch
+            {
+                return BadRequest("Bad content.");
+            }
+            
+        }
+
+        [HttpDelete("fixture")]
+        public async Task<IActionResult> DeleteFixtureFromSpectacle([FromQuery] long idSpectacleFixture)
+        {
+            _logger.LogInformation("Deleting SpectacleFixture with id: {idSpectacleFixture}", idSpectacleFixture);
+            try
+            {
+                bool success = await _service.DeleteSpectacleFixture(idSpectacleFixture);
+                if (!success)
+                {
+                    return NotFound("SpectacleFixture not found.");
+                }
+                return Ok();
+            }
+            catch
+            {
+                return BadRequest("Bad content.");
+            }
+        }
+
+        [HttpPut("reorder")]
+        public async Task<IActionResult> UpdateSpectacleOrder([FromQuery] long idSpectacle, [FromBody] List<long> orderedIds)
+        {
+            _logger.LogInformation("Updating spectacle order for spectacle with id: {idSpectacle}", idSpectacle);
+            try
+            {
+                await _service.UpdateSpectacleOrder(idSpectacle, orderedIds);
+                return Ok();
+            }
+            catch
+            {
+                return BadRequest("Bad content.");
+            }
         }
 
     }

@@ -42,10 +42,8 @@ builder.Services.AddSwaggerGen(c =>
 // Add services to the container.
 // Activate Identity APIs
 builder.Services
-    .AddIdentityApiEndpoints<UserEntity>(options =>
+    .AddIdentity<UserEntity, IdentityRole<long>>(options =>
     {
-        
-        //options.Password.RequiredLength = 8;
         options.User.RequireUniqueEmail = true;
         options.Password.RequireDigit = true;
         options.Password.RequireUppercase = true;
@@ -53,11 +51,10 @@ builder.Services
         options.Password.RequireNonAlphanumeric = true;
         options.Lockout.MaxFailedAccessAttempts = 5;
         options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
-        options.User.AllowedUserNameCharacters = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._@+";
     })
-    .AddRoles<IdentityRole<long>>()
     .AddEntityFrameworkStores<RegieMasterDbContext>()
-    .AddDefaultTokenProviders(); // needed for email confirmation, password reset etc.
+    .AddDefaultTokenProviders();
+
 
 // builder.Services.AddDbContext<ApplicationDbContext>(
 //     options => options.UseInMemoryDatabase("AppDb"));
@@ -148,7 +145,7 @@ builder.Services.AddAuthorizationBuilder()
 var app = builder.Build();
 
 
-app.MapGroup("auth")
+/*app.MapGroup("auth")
     .MapIdentityApi<UserEntity>()
     .WithTags("Auth");
 
@@ -164,7 +161,7 @@ authGroup.MapGet("/me", async (ClaimsPrincipal user, UserManager<UserEntity> use
 
     return Results.Ok(new { id = userId });
 })
-.RequireAuthorization();
+.RequireAuthorization();*/
 
 
 // Configure the HTTP request pipeline.

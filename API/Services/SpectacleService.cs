@@ -3,6 +3,7 @@ using Entities;
 using RegieMaster.Services.Interfaces;
 using RegieMaster.Services.Mappers;
 using Shared;
+using SQLitePCL;
 using UnitOfWork;
 
 namespace RegieMaster.Services
@@ -66,6 +67,7 @@ namespace RegieMaster.Services
 
         public async Task<SpectacleDto?> Update(long id, SpectacleDto input)
         {
+            input.Id = id;
             var entity = SpectacleMapper.ToEntity(input);
 
             await _unitOfWork.Spectacles.Update(id, entity);
@@ -78,15 +80,77 @@ namespace RegieMaster.Services
         public async Task<bool> Delete(long id)
         {
             var result = await _unitOfWork.Spectacles.Delete(id);
-            
+
+            if (!result)
+            {
+                return false;
+            }
+            var saved = await _unitOfWork.SaveChangesAsync();
+            if (saved <= 0)
+            {
+                throw new InvalidOperationException("Échec de la sauvegarde lors de la suppression du spectacle.");
+            }
+            return true;
+        }
+
+        public async Task<SpectacleFixtureEntity> InsertSpectacleFixture(long idSpectacle, long idMode, int address)
+        {
+            var entity = new SpectacleFixtureEntity();
+            entity.IdSpectacle = idSpectacle;
+            entity.IdMode = idMode;
+            entity.Address = address;
+
+            var spectacle = await _unitOfWork.Spectacles.GetById(idSpectacle);
+            var mode = await _unitOfWork.Modes.GetById(idMode);
+            if (spectacle == null || mode == null)
+            {
+                throw new InvalidDataException();
+            }
+            mode.SpectacleFixtures.Add(entity);
+            spectacle.SpectacleFixtures.Add(entity);
+            entity.Mode = mode;
+            entity.Spectacle = spectacle;
+            var result = await _unitOfWork.SpectacleFixtures.Insert(entity);
+            return result;
+        }
+
+        public async Task<bool> DeleteSpectacleFixture(long idSpectacleFixture)
+        {
+            var result = await _unitOfWork.SpectacleFixtures.Delete(idSpectacleFixture);
             if (result)
             {
                 await _unitOfWork.SaveChangesAsync();
-            } else
+            }
+            else
             {
                 throw new Exception("error suppr non detecter");
             }
-                return result;
+            return result;
+        }
+
+        public async Task UpdateSpectacleOrder(long idSpectacle, List<long> orderedIds)
+        {
+            var spectacle = await _unitOfWork.Spectacles.GetById(idSpectacle);
+            if (spectacle == null)
+            {
+                throw new InvalidDataException();
+            }
+            var sequences = spectacle.SequenceSpectacles;
+            if (sequences.Count != orderedIds.Count || !orderedIds.All(id => sequences.Any(s => s.Id == id)))
+            {
+                throw new InvalidDataException();
+            }
+            for (int i = 0; i < orderedIds.Count; i++)
+            {
+                await _unitOfWork.Sequences.UpdateOrder(orderedIds[i], i);
+            }
+            await _unitOfWork.SaveChangesAsync();
+        }
+
+        public async Task<long> GetCount(long idUser)
+        {
+            var result = await _unitOfWork.Spectacles.Find(s => s.Users!.Any(u => u.Id == idUser), 0, int.MaxValue);
+            return result.TotalCount;
         }
     }
 }

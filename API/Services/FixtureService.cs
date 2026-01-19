@@ -26,7 +26,7 @@ namespace RegieMaster.Services
 
         // Implémentation de IGenericService<FixtureDto, FixtureDto>
 
-        public async Task<PagingResult<FixtureDto>> GetAll(long id, int index = 0, int count = 1)
+        public async Task<PagingResult<FixtureDto>> GetAll(long id, int index = 0, int count = 10)
         {
             var entities = await _unitOfWork.Fixtures.GetAll(
                 f => f.Users!.Any(u => u.Id == id) || !f.Users.Any(),

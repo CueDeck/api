@@ -75,7 +75,7 @@ namespace UnitTest
             _mockRepository.Setup(repo => repo.Insert(It.IsAny<SceneEntity>()))
                 .ReturnsAsync(entity);
 
-            var result = await _service.Insert(dto);
+            var result = await _service.Insert(1, dto);
 
             Assert.NotNull(result);
             Assert.Equal("NewScene", result.Name);
