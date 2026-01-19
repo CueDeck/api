@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
+using System.Reflection;
 
 namespace Shared
 {
@@ -53,7 +54,20 @@ namespace Shared
             var existing = await _set.FindAsync(id);
             if (existing == null) return null;
 
-            _set.Entry(existing).CurrentValues.SetValues(t);
+            var entityType = context.Model.FindEntityType(typeof(TEntity));
+            var keyNames = entityType.FindPrimaryKey().Properties.Select(p => p.Name).ToHashSet();
+
+            var props = typeof(TEntity).GetProperties(BindingFlags.Public | BindingFlags.Instance)
+                .Where(pi => pi.CanRead && pi.CanWrite && !keyNames.Contains(pi.Name));
+
+            var entry = context.Entry(existing);
+            foreach (var pi in props)
+            {
+                var val = pi.GetValue(t);
+                entry.Property(pi.Name).CurrentValue = val;
+                entry.Property(pi.Name).IsModified = true;
+            }
+
             return existing;
         }
 
