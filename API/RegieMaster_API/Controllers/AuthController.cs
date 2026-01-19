@@ -72,6 +72,8 @@ namespace RegieMaster_API.Controllers
                 dto.Password,
                 false,
                 true);
+            _logger.LogInformation("Login result: Succeeded={Succeeded}, IsLockedOut={IsLockedOut}, IsNotAllowed={IsNotAllowed}, RequiresTwoFactor={RequiresTwoFactor}",
+    result.Succeeded, result.IsLockedOut, result.IsNotAllowed, result.RequiresTwoFactor);
 
             if (!result.Succeeded)
                 return Unauthorized();
