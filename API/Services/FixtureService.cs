@@ -46,7 +46,12 @@ namespace RegieMaster.Services
         public async Task<FixtureDto?> GetById(long id)
         {
             var entity = await _unitOfWork.Fixtures.GetById(id);
-            return entity == null ? null : FixtureMapper.ToDto(entity);
+            if (entity == null) return null;
+
+            var modes = await _unitOfWork.Fixtures.GetAllModes(id);
+            entity.Modes = modes;
+
+            return FixtureMapper.ToDto(entity);
         }
 
         public async Task<FixtureDto?> Insert(long? id, FixtureDto input)
@@ -92,29 +97,63 @@ namespace RegieMaster.Services
 
         public async Task<FixtureDto?> Update(long id, FixtureDto input)
         {
-            var entity = FixtureMapper.ToEntity(input);
+            var existing = await _unitOfWork.Fixtures.GetById(id);
+            if (existing == null) return null;
 
-            if (entity.Modes != null)
+            var incoming = FixtureMapper.ToEntity(input);
+
+            existing.Name = incoming.Name;
+            existing.Manufacturer = incoming.Manufacturer;
+            existing.Reference = incoming.Reference;
+
+            existing.Modes ??= new List<ModeEntity>();
+            incoming.Modes ??= new List<ModeEntity>();
+
+            var toRemoveModes = existing.Modes.Where(em => !incoming.Modes.Any(nm => nm.Id == em.Id)).ToList();
+            foreach (var rm in toRemoveModes) existing.Modes.Remove(rm);
+
+            foreach (var nm in incoming.Modes)
             {
-                foreach (var mode in entity.Modes)
+                var em = existing.Modes.SingleOrDefault(x => x.Id == nm.Id);
+                if (em == null)
                 {
-                    mode.Fixture = entity;
-                    if (mode.Channels != null)
+                    nm.Fixture = existing;
+                    if (nm.Channels != null)
                     {
-                        foreach (var ch in mode.Channels)
+                        foreach (var ch in nm.Channels) ch.Mode = nm;
+                    }
+                    existing.Modes.Add(nm);
+                }
+                else
+                {
+                    em.Name = nm.Name;
+                    em.Channels ??= new List<ChannelEntity>();
+                    nm.Channels ??= new List<ChannelEntity>();
+
+                    var toRemoveCh = em.Channels.Where(ec => !nm.Channels.Any(nc => nc.Id == ec.Id)).ToList();
+                    foreach (var rc in toRemoveCh) em.Channels.Remove(rc);
+
+                    foreach (var nc in nm.Channels)
+                    {
+                        var ec = em.Channels.SingleOrDefault(c => c.Id == nc.Id);
+                        if (ec == null)
                         {
-                            ch.Mode = mode;
+                            nc.Mode = em;
+                            em.Channels.Add(nc);
+                        }
+                        else
+                        {
+                            ec.NumChannel = nc.NumChannel;
+                            ec.IsTechnical = nc.IsTechnical;
+                            ec.Type = nc.Type;
                         }
                     }
                 }
             }
 
-            await _unitOfWork.Fixtures.Update(id, entity);
-
-            // Sauvegarder les changements via le UnitOfWork
             await _unitOfWork.SaveChangesAsync();
-
-            return FixtureMapper.ToDto(entity);
+            existing.Modes = await _unitOfWork.Fixtures.GetAllModes(id);
+            return FixtureMapper.ToDto(existing);
         }
 
         public async Task<bool> Delete(long id)
