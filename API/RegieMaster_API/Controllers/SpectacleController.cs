@@ -165,7 +165,7 @@ namespace RegieMaster_API.Controllers
         public async Task<IActionResult> GetSpectacleCount(long idUser)
         {
             _logger.LogInformation("Fetching the number of spectcle registered");
-            var count = await (_service as dynamic).GetCount();
+            var count = await _service.GetCount(idUser);
             return Ok(count);
         }
 

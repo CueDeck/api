@@ -64,7 +64,7 @@ namespace ContextLib.Migrations
 
                     b.HasIndex("IdChannel");
 
-                    b.ToTable("ConfigurationEntity");
+                    b.ToTable("ConfigurationsSet");
                 });
 
             modelBuilder.Entity("Entities.FixtureEntity", b =>
@@ -212,7 +212,7 @@ namespace ContextLib.Migrations
 
                     b.HasIndex("IdSequence");
 
-                    b.ToTable("SequenceSceneEntity");
+                    b.ToTable("SequenceScenesSet");
                 });
 
             modelBuilder.Entity("Entities.SequenceSpectacleEntity", b =>
@@ -238,7 +238,7 @@ namespace ContextLib.Migrations
 
                     b.HasIndex("IdSpectacle");
 
-                    b.ToTable("SequenceSpectacleEntity");
+                    b.ToTable("SequenceSpectaclesSet");
                 });
 
             modelBuilder.Entity("Entities.SpectacleEntity", b =>
@@ -689,13 +689,13 @@ namespace ContextLib.Migrations
                     b.HasOne("Entities.SpectacleEntity", null)
                         .WithMany()
                         .HasForeignKey("IdSpectacle")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("Entities.UserEntity", null)
                         .WithMany()
                         .HasForeignKey("IdUser")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
