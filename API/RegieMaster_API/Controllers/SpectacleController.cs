@@ -169,8 +169,8 @@ namespace RegieMaster_API.Controllers
             return Ok(count);
         }
 
-        [HttpPost]
-        public async Task<IActionResult> PostFixtureToSpectacle([FromQuery] long idSpectacle, [FromQuery] long idMode, [FromQuery] int address)
+        [HttpPost("{idSpectacle}/fixture")]
+        public async Task<IActionResult> PostFixtureToSpectacle(long idSpectacle, [FromQuery] long idMode, [FromQuery] int address)
         {
             _logger.LogInformation("Inserting new SpectacleFixture with idSpectacle: {idSpectacle}, idMode: {idMode}, address: {address}", idSpectacle, idMode, address);
 
@@ -185,7 +185,7 @@ namespace RegieMaster_API.Controllers
             
         }
 
-        [HttpDelete]
+        [HttpDelete("fixture")]
         public async Task<IActionResult> DeleteFixtureFromSpectacle([FromQuery] long idSpectacleFixture)
         {
             _logger.LogInformation("Deleting SpectacleFixture with id: {idSpectacleFixture}", idSpectacleFixture);
@@ -204,7 +204,7 @@ namespace RegieMaster_API.Controllers
             }
         }
 
-        [HttpPost]
+        [HttpPost("reorder")]
         public async Task<IActionResult> UpdateSpectacleOrder([FromQuery] long idSpectacle, [FromBody] List<long> orderedIds)
         {
             _logger.LogInformation("Updating spectacle order for spectacle with id: {idSpectacle}", idSpectacle);
