@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using NSwag;
 using NSwag.Generation.Processors.Security;
 using RegieMaster.Services;
+using RegieMaster.Services.Auth;
 using RegieMaster.Services.Interfaces;
 using Services;
 using System.Security.Claims;
@@ -82,6 +83,9 @@ builder.Services.AddScoped<IFixtureService, FixtureService>();
 builder.Services.AddScoped<ISceneService, SceneService>();
 builder.Services.AddScoped<IUserService, UserService>();
 
+
+builder.Services.AddScoped<IJwtService, JwtService>();
+builder.Services.AddScoped<IRefreshTokenService, RefreshTokenService>();
 builder.Services.AddControllers();
 
 

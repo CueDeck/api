@@ -7,7 +7,9 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.Mvc;
+using RegieMaster.Services.Auth;
 using RegieMaster.Services.Mappers;
+using System.Security.Claims;
 
 namespace RegieMaster_API.Controllers
 {
@@ -56,26 +58,51 @@ namespace RegieMaster_API.Controllers
         }
 
         [HttpPost("login")]
-        public async Task<IActionResult> Login(LoginDto dto)
+        public async Task<IActionResult> Login(
+            LoginDto dto,
+            [FromServices] IJwtService jwt,
+            [FromServices] IRefreshTokenService refreshTokens)
         {
             var user = await _userManager.FindByEmailAsync(dto.Email);
             if (user == null)
-                return Unauthorized("Invalid credentials");
+                return Unauthorized();
 
-            var result = await _signInManager.CheckPasswordSignInAsync(user, dto.Password, true);
+            var result = await _signInManager.PasswordSignInAsync(
+                user,
+                dto.Password,
+                false,
+                true);
+
             if (!result.Succeeded)
-                return Unauthorized("Invalid credentials");
+                return Unauthorized();
 
-            // JWT / cookie ici
-            return Ok(UserMapper.ToDto(user));
+            return Ok(new TokenDto
+            {
+                AccessToken = jwt.GenerateAccessToken(user),
+                RefreshToken = await refreshTokens.GenerateAsync(user),
+                ExpiresIn = jwt.ExpiresInSeconds
+            });
         }
+
 
         [HttpPost("refresh")]
-        public IActionResult Refresh([FromBody] TokenDto dto)
+        public async Task<IActionResult> Refresh(
+            RefreshTokenDto dto,
+            [FromServices] IJwtService jwt,
+            [FromServices] IRefreshTokenService refreshTokens)
         {
-            // JWT refresh
-            return Ok(new { token = "new-token" });
+            var user = await refreshTokens.ValidateAsync(dto.RefreshToken);
+            if (user == null)
+                return Unauthorized();
+
+            return Ok(new TokenDto
+            {
+                AccessToken = jwt.GenerateAccessToken(user),
+                RefreshToken = await refreshTokens.RotateAsync(dto.RefreshToken),
+                ExpiresIn = jwt.ExpiresInSeconds
+            });
         }
+
 
         [HttpGet("confirmEmail")]
         public async Task<IActionResult> ConfirmEmail([FromQuery] ConfirmEmailDto dto)
@@ -88,7 +115,7 @@ namespace RegieMaster_API.Controllers
             if (!result.Succeeded)
                 return BadRequest(result.Errors.Select(e => e.Description));
 
-            return Ok("Email confirmed");
+            return Ok();
         }
 
         [HttpPost("resendConfirmationEmail")]
@@ -120,7 +147,7 @@ namespace RegieMaster_API.Controllers
         {
             var user = await _userManager.FindByEmailAsync(dto.Email);
             if (user == null)
-                return BadRequest("Invalid token");
+                return Ok();
 
             var result = await _userManager.ResetPasswordAsync(
                 user,
@@ -177,11 +204,10 @@ namespace RegieMaster_API.Controllers
         [Authorize]
         public async Task<IActionResult> Me()
         {
-            var user = await _userManager.GetUserAsync(User);
-            if (user == null)
-                return Unauthorized();
-
-            return Ok(UserMapper.ToDto(user));
+            return Ok(new
+            {
+                id = User.FindFirstValue(ClaimTypes.NameIdentifier)
+            });
         }
     }
 }
