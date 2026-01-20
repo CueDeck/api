@@ -54,6 +54,11 @@ namespace RegieMaster_API.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Returns the total number of spectacles registered in the system (alias route).
+        /// </summary>
+        /// <param name="idUser">Optional user id parameter</param>
+        /// <returns>Count of spectacles</returns>
         // GET /spectacles/count
         [HttpGet("count")]
         [ProducesResponseType(StatusCodes.Status200OK)]
@@ -109,7 +114,11 @@ namespace RegieMaster_API.Controllers
             return CreatedAtAction(nameof(GetSpectacleById), new { id = result.Id }, result);
         }
 
-        // PUT /spectacles/{id}
+        /// <summary>
+        /// Updates an existing spectacle with the specified ID using the provided data.
+        /// </summary>
+        /// <param name="id">Spectacle id</param>
+        /// <param name="spectacle">Updated spectacle data</param>
         [HttpPut("{id}")]
         public async Task<IActionResult> PutSpectacle(long id, [FromBody] SpectacleDto spectacle)
         {
@@ -145,6 +154,13 @@ namespace RegieMaster_API.Controllers
             return Ok();
         }
 
+        /// <summary>
+        /// Adds a fixture to a spectacle. Accepts JSON body, form data or query parameters.
+        /// </summary>
+        /// <param name="idSpectacle">Spectacle id</param>
+        /// <param name="idMode">Optional mode id from query</param>
+        /// <param name="address">Optional address from query</param>
+        /// <param name="body">Optional JSON body</param>
         [HttpPost("{idSpectacle}/fixture")]
         public async Task<IActionResult> PostFixtureToSpectacle(long idSpectacle, [FromQuery] long? idMode, [FromQuery] int? address, [FromBody] AddFixtureBody? body)
         {
@@ -152,6 +168,28 @@ namespace RegieMaster_API.Controllers
 
             try
             {
+                // Si body null, tenter de lire form-data (PHP peut envoyer application/x-www-form-urlencoded)
+                if (body == null && Request.HasFormContentType)
+                {
+                    var form = await Request.ReadFormAsync();
+
+                    long mv = 0, mv2 = 0;
+                    int av = 0, av2 = 0;
+
+                    if (form.TryGetValue("ModeId", out var m)) long.TryParse(m, out mv);
+                    if (form.TryGetValue("modeId", out var m2)) long.TryParse(m2, out mv2);
+                    if (form.TryGetValue("Address", out var a)) int.TryParse(a, out av);
+                    if (form.TryGetValue("address", out var a2)) int.TryParse(a2, out av2);
+
+                    long parsedMode = mv != 0 ? mv : mv2;
+                    int parsedAddress = av != 0 ? av : av2;
+
+                    if (parsedMode != 0)
+                    {
+                        body = new AddFixtureBody { ModeId = parsedMode, Address = parsedAddress };
+                    }
+                }
+
                 long modeToUse;
                 int addressToUse;
 
@@ -167,18 +205,28 @@ namespace RegieMaster_API.Controllers
                 }
                 else
                 {
-                    return BadRequest("ModeId is required either in query or body.");
+                    return BadRequest("ModeId is required either in query, form or body.");
                 }
 
                 var result = await _service.InsertSpectacleFixture(idSpectacle, modeToUse, addressToUse);
                 return CreatedAtAction(nameof(GetSpectacleById), new { id = result.IdSpectacle }, result);
             }
-            catch
+            catch (InvalidDataException ex)
             {
+                _logger.LogWarning(ex, "InsertSpectacleFixture failed for spectacle {IdSpectacle}", idSpectacle);
+                return NotFound(ex.Message);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error inserting SpectacleFixture for spectacle {IdSpectacle}", idSpectacle);
                 return BadRequest("Bad content.");
             }
         }
 
+        /// <summary>
+        /// Deletes a SpectacleFixture by id (alias route).
+        /// </summary>
+        /// <param name="idSpectacleFixture">Id of the spectacle fixture to delete</param>
         // DELETE /spectacles/fixture/{id}
         [HttpDelete("fixture/{idSpectacleFixture}")]
         public async Task<IActionResult> DeleteFixtureFromSpectacleById(long idSpectacleFixture)
@@ -196,7 +244,11 @@ namespace RegieMaster_API.Controllers
             }
         }
 
-        // PUT /spectacles/{idSpectacle}/fixture/order
+        /// <summary>
+        /// Updates the order of spectacle sequences. Accepts array or { orderedIds: [...] }.
+        /// </summary>
+        /// <param name="idSpectacle">Spectacle id</param>
+        /// <param name="body">Json array or object containing orderedIds</param>
         [HttpPut("{idSpectacle}/fixture/order")]
         public async Task<IActionResult> UpdateSpectacleOrderByRoute(long idSpectacle, [FromBody] JsonElement body)
         {
