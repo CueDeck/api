@@ -195,10 +195,15 @@ namespace RegieMaster.Services
         /// </summary>
         /// <param name="spectacleId">The ID of the spectacle.</param>
         /// <returns>A list of FixtureDto objects used in the spectacle.</returns>
-        public async Task<IEnumerable<FixtureDto>> GetFixturesBySpectacle(long spectacleId)
+        public async Task<IEnumerable<SpectacleFixtureDto>> GetFixturesBySpectacle(long spectacleId)
         {
-            var fixtures = await _unitOfWork.Fixtures.GetFixturesBySpectacle(spectacleId);
-            return fixtures.Select(FixtureMapper.ToDto).ToList();
+            var spectaclefixtures = await _unitOfWork.SpectacleFixtures.GetBySpectacle(spectacleId);
+            var fixtures = new List<SpectacleFixtureDto>();
+            foreach(var sp in spectaclefixtures.Items)
+            {
+                fixtures.Add(new SpectacleFixtureDto() { Id = sp.Id, Address = sp.Address, Mode = ModeMapper.ToDto(sp.Mode), Name = sp.Mode.Fixture.Name });
+            }
+            return fixtures;
         }
 
         /// <summary>
