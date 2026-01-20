@@ -9,7 +9,9 @@ using RegieMaster.Services;
 using RegieMaster.Services.Auth;
 using RegieMaster.Services.Interfaces;
 using Services;
-using System.Security.Claims;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
 using UnitOfWork;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -55,6 +57,34 @@ builder.Services
     })
     .AddEntityFrameworkStores<RegieMasterDbContext>()
     .AddDefaultTokenProviders();
+
+builder.Services.AddAuthentication(options =>
+{
+    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+    options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+})
+.AddJwtBearer(options =>
+{
+    options.TokenValidationParameters = new TokenValidationParameters
+    {
+        ValidateIssuer = false,
+        ValidateAudience = false,
+        ValidateLifetime = true,
+        ValidateIssuerSigningKey = true,
+        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"]))
+    };
+
+    options.Events = new JwtBearerEvents
+    {
+        OnChallenge = context =>
+        {
+            context.HandleResponse();
+            context.Response.StatusCode = 401;
+            context.Response.ContentType = "application/json";
+            return context.Response.WriteAsync("{\"error\": \"Non autorisé. Token absent ou invalide.\"}");
+        }
+    };
+});
 
 
 // builder.Services.AddDbContext<ApplicationDbContext>(
