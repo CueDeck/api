@@ -61,11 +61,25 @@ namespace Repositories
 
         public async Task<List<FixtureEntity>> GetFixturesBySpectacle(long spectacleId)
         {
-            return await _context.SpectacleFixturesSet
+            var sfs = await _context.SpectacleFixturesSet
                 .Where(sf => sf.IdSpectacle == spectacleId)
-                .Select(sf => sf.Mode.Fixture)
-                .Distinct()
+                .Include(sf => sf.Mode)
+                    .ThenInclude(m => m.Channels)
+                .Include(sf => sf.Mode)
+                    .ThenInclude(m => m.Fixture)
                 .ToListAsync();
+
+            var fixtures = sfs
+                .GroupBy(sf => sf.Mode.IdFixture)
+                .Select(g =>
+                {
+                    var fixture = g.First().Mode.Fixture;
+                    fixture.Modes = g.Select(sf => sf.Mode).Distinct().ToList();
+                    return fixture;
+                })
+                .ToList();
+
+            return fixtures;
         }
 
         public async Task<List<FixtureEntity>> GetFixturesByScene(long sceneId)
