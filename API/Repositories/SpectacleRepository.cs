@@ -136,5 +136,11 @@ namespace Repositories
             return existing;
         }
 
+        public async Task<SpectacleEntity?> GetByIdWithRelations(long id)
+        {
+            return await _context.SpectaclesSet
+                .Include(s => s.SpectacleFixtures)
+                .FirstOrDefaultAsync(s => s.Id == id);
+        }
     }
 }
