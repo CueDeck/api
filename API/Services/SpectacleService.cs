@@ -102,8 +102,8 @@ namespace RegieMaster.Services
                 Address = address
             };
 
-            var spectacle = await _unitOfWork.Spectacles.GetById(idSpectacle);
-            var mode = await _unitOfWork.Modes.GetById(idMode);
+            var spectacle = await _unitOfWork.Spectacles.GetByIdWithRelations(idSpectacle);
+            var mode = await _unitOfWork.Modes.GetByIdWithChannels(idMode);
             if (spectacle == null || mode == null)
             {
                 throw new InvalidDataException("Spectacle ou Mode introuvable.");

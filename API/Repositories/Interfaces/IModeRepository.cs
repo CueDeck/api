@@ -16,5 +16,6 @@ namespace Repositories.Interfaces
             ModeOrderingCriteria criterium = ModeOrderingCriteria.None,
             int index = 0,
             int count = 10);*/
+        Task<ModeEntity?> GetByIdWithChannels(long id);
     }
 }
