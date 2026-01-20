@@ -698,13 +698,13 @@ namespace ContextLib.Migrations
                     b.HasOne("Entities.FixtureEntity", null)
                         .WithMany()
                         .HasForeignKey("IdFixture")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("Entities.UserEntity", null)
                         .WithMany()
                         .HasForeignKey("IdUser")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
