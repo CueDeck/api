@@ -91,10 +91,10 @@ namespace RegieMaster_API.Controllers
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> PostScene([FromQuery] long? idSpectcale, [FromBody] SceneDto scene)
+        public async Task<IActionResult> PostScene([FromQuery] long? idSpectacle, [FromBody] SceneDto scene)
         {
             _logger.LogInformation("Inserting new scene: {@Scene}", scene);
-            var result = await _service.Insert(idSpectcale, scene);
+            var result = await _service.Insert(idSpectacle, scene);
             if (result == null)
             {
                 return BadRequest("Scene ID must be 0 for new scenes.");
