@@ -30,7 +30,7 @@ namespace RegieMaster_API.Controllers
         /// supports pagination and filtering to efficiently retrieve scenes. Ensure that the <paramref name="index"/>
         /// and <paramref name="count"/> parameters are within valid ranges to avoid errors.
         /// </remarks>
-        /// <param name="id">Identifier of the user</param>
+        /// <param name="id">Identifier of the spectacle</param>
         /// <param name="index">The zero-based index of the first scene to retrieve. Must be non-negative.</param>
         /// <param name="count">The maximum number of scenes to retrieve. Must be greater than zero.</param>
         /// <param name="crtiteria">The criteria used to filter or sort the scenes. Defaults to "ById".</param>

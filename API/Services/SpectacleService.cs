@@ -133,6 +133,7 @@ namespace RegieMaster.Services
             }
 
             var result = await _unitOfWork.SpectacleFixtures.Insert(entity);
+            await _unitOfWork.SaveChangesAsync();
             return result;
         }
 
