@@ -95,21 +95,43 @@ namespace RegieMaster.Services
 
         public async Task<SpectacleFixtureEntity> InsertSpectacleFixture(long idSpectacle, long idMode, int address)
         {
-            var entity = new SpectacleFixtureEntity();
-            entity.IdSpectacle = idSpectacle;
-            entity.IdMode = idMode;
-            entity.Address = address;
+            var entity = new SpectacleFixtureEntity
+            {
+                IdSpectacle = idSpectacle,
+                IdMode = idMode,
+                Address = address
+            };
 
             var spectacle = await _unitOfWork.Spectacles.GetById(idSpectacle);
             var mode = await _unitOfWork.Modes.GetById(idMode);
             if (spectacle == null || mode == null)
             {
-                throw new InvalidDataException();
+                throw new InvalidDataException("Spectacle ou Mode introuvable.");
             }
+
+            mode.SpectacleFixtures ??= new List<SpectacleFixtureEntity>();
+            spectacle.SpectacleFixtures ??= new List<SpectacleFixtureEntity>();
+            entity.Channels ??= new List<ChannelEntity>();
+
             mode.SpectacleFixtures.Add(entity);
             spectacle.SpectacleFixtures.Add(entity);
             entity.Mode = mode;
             entity.Spectacle = spectacle;
+
+            if (mode.Channels != null && mode.Channels.Any())
+            {
+                foreach (var ch in mode.Channels)
+                {
+                    entity.Channels.Add(ch);
+
+                    ch.SpectacleFixtures ??= new List<SpectacleFixtureEntity>();
+                    if (!ch.SpectacleFixtures.Contains(entity))
+                    {
+                        ch.SpectacleFixtures.Add(entity);
+                    }
+                }
+            }
+
             var result = await _unitOfWork.SpectacleFixtures.Insert(entity);
             return result;
         }
