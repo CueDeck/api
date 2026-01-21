@@ -158,57 +158,22 @@ namespace RegieMaster_API.Controllers
         /// Adds a fixture to a spectacle. Accepts JSON body, form data or query parameters.
         /// </summary>
         /// <param name="idSpectacle">Spectacle id</param>
-        /// <param name="idMode">Optional mode id from query</param>
-        /// <param name="address">Optional address from query</param>
-        /// <param name="body">Optional JSON body</param>
+        /// <param name="idMode">mode id from query</param>
+        /// <param name="address">address from query</param>
         [HttpPost("{idSpectacle}/fixture")]
-        public async Task<IActionResult> PostFixtureToSpectacle(long idSpectacle, [FromQuery] long? idMode, [FromQuery] int? address, [FromBody] AddFixtureBody? body)
+        public async Task<IActionResult> PostFixtureToSpectacle(long idSpectacle, [FromQuery] long idMode, [FromQuery] int address)
         {
             _logger.LogInformation("Inserting new SpectacleFixture with idSpectacle: {idSpectacle}, idMode: {idMode}, address: {address}", idSpectacle, idMode, address);
 
+            if (idMode == 0)
+            {
+                _logger.LogWarning("PostFixtureToSpectacle: missing idMode for spectacle {IdSpectacle}", idSpectacle);
+                return BadRequest("Query parameter 'idMode' is required.");
+            }
+
             try
             {
-                // Si body null, tenter de lire form-data (PHP peut envoyer application/x-www-form-urlencoded)
-                if (body == null && Request.HasFormContentType)
-                {
-                    var form = await Request.ReadFormAsync();
-
-                    long mv = 0, mv2 = 0;
-                    int av = 0, av2 = 0;
-
-                    if (form.TryGetValue("ModeId", out var m)) long.TryParse(m, out mv);
-                    if (form.TryGetValue("modeId", out var m2)) long.TryParse(m2, out mv2);
-                    if (form.TryGetValue("Address", out var a)) int.TryParse(a, out av);
-                    if (form.TryGetValue("address", out var a2)) int.TryParse(a2, out av2);
-
-                    long parsedMode = mv != 0 ? mv : mv2;
-                    int parsedAddress = av != 0 ? av : av2;
-
-                    if (parsedMode != 0)
-                    {
-                        body = new AddFixtureBody { ModeId = parsedMode, Address = parsedAddress };
-                    }
-                }
-
-                long modeToUse;
-                int addressToUse;
-
-                if (body != null)
-                {
-                    modeToUse = body.ModeId;
-                    addressToUse = body.Address;
-                }
-                else if (idMode.HasValue)
-                {
-                    modeToUse = idMode.Value;
-                    addressToUse = address ?? 0;
-                }
-                else
-                {
-                    return BadRequest("ModeId is required either in query, form or body.");
-                }
-
-                var result = await _service.InsertSpectacleFixture(idSpectacle, modeToUse, addressToUse);
+                var result = await _service.InsertSpectacleFixture(idSpectacle, idMode, address);
                 return CreatedAtAction(nameof(GetSpectacleById), new { id = result.IdSpectacle }, result);
             }
             catch (InvalidDataException ex)
