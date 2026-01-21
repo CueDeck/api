@@ -151,5 +151,10 @@ namespace StubbedLib
         {
             throw new NotImplementedException();
         }
+
+        public Task<(SceneEntity? Scene, List<ConfigurationEntity> Configurations, List<ChannelEntity> Channels)> GetByIdWithConfigurationsAsync(long id)
+        {
+            throw new NotImplementedException();
+        }
     }
 }

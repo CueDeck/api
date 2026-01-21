@@ -138,6 +138,35 @@ namespace Repositories
                 .FirstOrDefaultAsync(s => s.Id == id);
         }
 
+        public async Task<(SceneEntity? Scene, List<ConfigurationEntity> Configurations, List<ChannelEntity> Channels)> GetByIdWithConfigurationsAsync(long id)
+        {
+            var scene = await _context.ScenesSet
+                .Include(s => s.Spectacle)
+                .Include(s => s.SequenceScenes)
+                .Include(s => s.SpectacleFixtures)
+                    .ThenInclude(sf => sf.Mode)
+                        .ThenInclude(m => m.Fixture)
+                .Include(s => s.Channels)
+                .FirstOrDefaultAsync(s => s.Id == id);
+
+            var configurations = await _context.Set<ConfigurationEntity>()
+                .Where(c => c.IdScene == id)
+                .ToListAsync();
+
+            var channelIds = configurations.Select(c => c.IdChannel).Distinct().ToList();
+            var channels = new List<ChannelEntity>();
+            if (channelIds.Any())
+            {
+                channels = await _context.ChannelsSet
+                    .Where(ch => channelIds.Contains(ch.Id))
+                    .Include(ch => ch.Mode)
+                        .ThenInclude(m => m.Fixture)
+                    .ToListAsync();
+            }
+
+            return (scene, configurations, channels);
+        }
+
         public async Task<SceneEntity> AddAsync(long spectacleId, string name, int time, int fadeIn, int fadeOut, int intensity, DateTime date)
         {
             var scene = new SceneEntity

@@ -146,10 +146,42 @@ namespace RegieMaster.Services
             };
         }
 
-        public async Task<SceneDto?> GetDetail(long id)
+        public async Task<SceneDetailDto?> GetDetail(long id)
         {
-            var entity = await _unitOfWork.Scenes.GetByIdAsync(id);
-            return entity == null ? null : SceneMapper.ToDto(entity);
+            var result = await _unitOfWork.Scenes.GetByIdWithConfigurationsAsync(id);
+            var scene = result.Scene;
+            var configurations = result.Configurations;
+            var channels = result.Channels;
+
+            if (scene == null) return null;
+
+            var channelById = (channels ?? Enumerable.Empty<ChannelEntity>())
+                .ToDictionary(ch => ch.Id, ch => ch);
+
+            var channelsDto = (configurations ?? Enumerable.Empty<ConfigurationEntity>())
+                .OrderBy(conf => channelById.TryGetValue(conf.IdChannel, out var ch0) ? (ch0.Mode?.Fixture?.Id ?? long.MaxValue) : long.MaxValue)
+                .ThenBy(conf => channelById.TryGetValue(conf.IdChannel, out var ch1) ? ch1.NumChannel : int.MaxValue)
+                .Select(conf =>
+                {
+                    channelById.TryGetValue(conf.IdChannel, out var ch);
+                    return new SceneDetailChannelDto
+                    {
+                        Value = conf.Value,
+                        ChannelId = conf.IdChannel,
+                        ChannelType = ch != null ? ch.Type.ToString() : string.Empty,
+                        NumChannel = ch?.NumChannel ?? 0,
+                        ModeName = ch?.Mode?.Name ?? string.Empty,
+                        FixtureName = ch?.Mode?.Fixture?.Name ?? string.Empty
+                    };
+                })
+                .ToList();
+
+            return new SceneDetailDto
+            {
+                SceneId = scene.Id,
+                Name = scene.Name,
+                Channels = channelsDto
+            };
         }
 
         public async Task<bool> RunScene(long sceneId)

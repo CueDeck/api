@@ -17,7 +17,7 @@ namespace RegieMaster_API.Controllers
     /// <param name="logger">The logger instance used to log diagnostic and operational information for the controller.</param>
     [ApiController]
     [ApiVersion("2.0")]
-    [Route("api/v{version:apiVersion}/spectacles")]
+    [Route("api/v{version:apiVersion}/spectacle")]
     public class SpectacleController(ISpectacleService service, ILogger<SpectacleController> logger) : ControllerBase
     {
         private readonly ISpectacleService _service = service;

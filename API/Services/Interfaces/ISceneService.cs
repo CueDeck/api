@@ -11,7 +11,7 @@ namespace RegieMaster.Services.Interfaces
 
         Task<int> GetCountBySpectacle(long spectacleId);
         Task<PagingResult<SceneDto>> GetBySequence(long sequenceId, int index = 0, int count = 10);
-        Task<SceneDto?> GetDetail(long id);
+        Task<SceneDetailDto?> GetDetail(long id);
         Task<bool> RunScene(long sceneId);
     }
 }
