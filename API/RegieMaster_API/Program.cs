@@ -21,6 +21,7 @@ var connectionString = builder.Configuration["CONNECTION_STRING"]
 
 
 
+
 Console.WriteLine($"Chaîne de connexion utilisée : {connectionString}");
 
 builder.Services.AddDbContext<RegieMasterDbContext>(options =>

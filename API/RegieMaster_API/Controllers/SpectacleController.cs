@@ -197,16 +197,15 @@ namespace RegieMaster_API.Controllers
         public async Task<IActionResult> DeleteFixtureFromSpectacleById(long idSpectacleFixture)
         {
             _logger.LogInformation("Deleting SpectacleFixture with id: {idSpectacleFixture} (alias route)", idSpectacleFixture);
-            try
-            {
+            
                 bool success = await _service.DeleteSpectacleFixture(idSpectacleFixture);
                 if (!success) return NotFound("SpectacleFixture not found.");
                 return Ok();
-            }
-            catch
-            {
-                return BadRequest("Bad content.");
-            }
+            
+            //catch
+            //{
+            //    return BadRequest("Bad content.");
+            //}
         }
 
         /// <summary>
