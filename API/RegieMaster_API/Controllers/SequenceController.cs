@@ -152,12 +152,12 @@ namespace RegieMaster_API.Controllers
         /// <remarks>This endpoint requires the user to be authorized with the "USER" role. </remarks>
         /// <returns>An <see cref="IActionResult"/> containing the sequence count.</returns>
         /// <response code="200">Count successfully retrieved.</response>
-        [HttpGet("count/{idUser}")]
+        [HttpGet("count/{IdSpectacle}")]
         [ProducesResponseType(StatusCodes.Status200OK)]
-        public async Task<IActionResult> GetSequenceCount(long idUser)
+        public async Task<IActionResult> GetSequenceCount(long idSpectacle)
         {
             _logger.LogInformation("Fetching the number of spectcle registered");
-            var count = await _service.GetCount(idUser);
+            var count = await _service.GetCount(idSpectacle);
             return Ok(count);
         }
 
