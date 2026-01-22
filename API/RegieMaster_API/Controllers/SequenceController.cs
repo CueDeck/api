@@ -107,12 +107,12 @@ namespace RegieMaster_API.Controllers
         /// cref="StatusCodes.Status401Unauthorized"/> if the user is not authorized to perform this
         /// operation.</description></item> <item><description><see cref="StatusCodes.Status500InternalServerError"/> if
         /// an unexpected error occurs.</description></item> </list></returns>
-        [HttpPut("{id}")]
+        [HttpPut("{idSequence:long}")]
         [ProducesResponseType(StatusCodes.Status201Created)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> PutSequence([FromQuery] long idSequence, [FromBody] SequenceDto sequence)
+        public async Task<IActionResult> PutSequence(long idSequence, [FromBody] SequenceDto sequence)
         {
             _logger.LogInformation("Updating sequence with ID: {Id}, New Data: {@Sequence}", idSequence, sequence);
             var result = await _service.Update(idSequence, sequence);

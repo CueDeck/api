@@ -111,7 +111,6 @@ builder.Services.AddScoped<ISceneService, SceneService>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<ISpectacleService, SpectacleService>();
 builder.Services.AddScoped<ISequenceService, SequenceService>();
-builder.Services.AddScoped<ISequenceRepository, SequenceRepository>();
 
 builder.Services.AddScoped<IJwtService, JwtService>();
 builder.Services.AddScoped<IRefreshTokenService, RefreshTokenService>();
