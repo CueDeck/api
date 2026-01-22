@@ -201,7 +201,7 @@ namespace Repositories
             if (scene != null)
             {
                 _context.ScenesSet.Remove(scene);
-            }
+            }            
         }
 
         public Task<int> GetCountBySpectacle(long spectacleId)
