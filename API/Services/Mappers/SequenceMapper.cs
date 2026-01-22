@@ -74,7 +74,7 @@ namespace RegieMaster.Services.Mappers
                 entity.SequenceSpectacles?.FirstOrDefault()?.IdSpectacle ?? 0);
             foreach (var sc in entity.SequenceScenes)
             {
-                sequence.SceneModels.Add(SceneMapper.ToModel(sc));
+                sequence.SceneModels.Add(SceneMapper.ToModel(sc.Scene));
             }
             return sequence;
         }

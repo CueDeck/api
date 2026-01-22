@@ -45,6 +45,10 @@ namespace RegieMaster.Services
             var entity = await _unitOfWork.Sequences.GetByIdAsync(id);
             if (entity == null)
                 return null;
+            foreach (var sc in entity.SequenceScenes)
+            {
+                sc.Scene = await _unitOfWork.Scenes.GetByIdAsync(sc.IdScene);
+            }
 
             return SequenceMapper.ToDto(entity);
         }
