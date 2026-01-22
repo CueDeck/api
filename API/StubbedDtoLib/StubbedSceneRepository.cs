@@ -108,13 +108,9 @@ namespace StubbedLib
             return Task.FromResult(true);
         }
 
-        public Task<bool> UpdateChannels(long sceneId, IEnumerable<ChannelEntity> channels)
+        public Task<bool> UpdateChannels(long sceneId, IEnumerable<(long, int)> channels)
         {
-            var scene = _scenes.SingleOrDefault(s => s.Id == sceneId);
-            if (scene == null) return Task.FromResult(false);
-
-            scene.Channels = channels.ToList();
-            return Task.FromResult(true);
+            throw new NotImplementedException();
         }
 
         public Task<IEnumerable<SceneEntity>> GetAllAsync()
@@ -148,6 +144,11 @@ namespace StubbedLib
         }
 
         public Task<PagingResult<SceneEntity>> GetScenesBySequence(long sequenceId, int index = 0, int count = 10)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task<(SceneEntity? Scene, List<ConfigurationEntity> Configurations, List<ChannelEntity> Channels)> GetByIdWithConfigurationsAsync(long id)
         {
             throw new NotImplementedException();
         }

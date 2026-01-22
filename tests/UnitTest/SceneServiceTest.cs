@@ -106,15 +106,15 @@ namespace UnitTest
         [Fact]
         public async Task UpdateChannels_ReturnsTrue_WhenSuccessful()
         {
-            var channels = new List<ChannelDto>
+            var channels = new List<(long, int)>
             {
-                new ChannelDto { Id = 1, Value = 100 }
+                (1, 100)
             };
 
-            _mockRepository.Setup(repo => repo.UpdateChannels(1, It.IsAny<IEnumerable<ChannelEntity>>()))
+            _mockRepository.Setup(repo => repo.UpdateChannels(1, It.IsAny<IEnumerable<(long, int)>>()))
                 .ReturnsAsync(true);
 
-            var result = await _service.UpdateChannels(1, channels);
+            var result = await _service.UpdateChannels(1, (channels));
 
             Assert.True(result);
         }
