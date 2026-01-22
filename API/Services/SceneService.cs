@@ -1,5 +1,6 @@
 ﻿using DTO;
 using Entities;
+using Microsoft.EntityFrameworkCore.Storage;
 using RegieMaster.Services.Interfaces;
 using RegieMaster.Services.Mappers;
 using Shared;
@@ -115,11 +116,11 @@ namespace RegieMaster.Services
             return result;
         }
 
-        public async Task<bool> UpdateChannels(long sceneId, IEnumerable<ChannelDto> channels)
+        public async Task<bool> UpdateChannels(long sceneId, IEnumerable<(long, int)> configs)
         {
             var result = await _unitOfWork.Scenes.UpdateChannels(
                 sceneId,
-                channels.Select(ChannelMapper.ToEntity));
+                configs);
 
             if (result)
             {

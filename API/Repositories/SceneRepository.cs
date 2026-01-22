@@ -48,24 +48,23 @@ namespace Repositories
 
         public async Task<bool> AddFixture(long sceneId, long fixtureId, long modeId)
         {
+
             var scene = await _context.ScenesSet
                 .Include(s => s.SpectacleFixtures)
                 .FirstOrDefaultAsync(s => s.Id == sceneId);
 
-            if (scene == null) return false;
-
             var spectacleFixture = await _context.SpectacleFixturesSet
                 .FirstOrDefaultAsync(sf => sf.Id == fixtureId);
 
-            if (spectacleFixture == null) return false;
+            if (spectacleFixture == null || scene == null 
+                || scene.SpectacleFixtures.Contains(spectacleFixture)) return false;
 
-            if (scene.SpectacleFixtures.Contains(spectacleFixture)) return false;
-           
             scene.SpectacleFixtures.Add(spectacleFixture);
             spectacleFixture.Scenes.Add(scene);
 
-            var channels = spectacleFixture.Mode?.Channels ?? Enumerable.Empty<ChannelEntity>();
-            foreach (var ch in channels)
+            var mode = await _context.ModesSet.Include(s => s.Channels).FirstOrDefaultAsync(c => c.Id == spectacleFixture.IdMode);
+
+            foreach (var ch in mode.Channels)
             {
                 var exists = await _context.Set<ConfigurationEntity>()
                     .AnyAsync(c => c.IdScene == sceneId && c.IdChannel == ch.Id);
@@ -76,7 +75,7 @@ namespace Repositories
                     {
                         IdScene = sceneId,
                         IdChannel = ch.Id,
-                        Value = 0 // valeur initiale ; adapte selon la logique métier
+                        Value = 0 
                     };
                     _context.Set<ConfigurationEntity>().Add(config);
                 }
@@ -103,18 +102,16 @@ namespace Repositories
             return true;
         }
 
-        public async Task<bool> UpdateChannels(long sceneId, IEnumerable<ChannelEntity> channels)
+        public async Task<bool> UpdateChannels(long sceneId, IEnumerable<(long, int)> configs)
         {
-            var scene = await _context.ScenesSet
-                .Include(s => s.Channels)
-                .FirstOrDefaultAsync(s => s.Id == sceneId);
-
-            if (scene == null) return false;
-
-            scene.Channels.Clear();
-            foreach (var channel in channels)
+            foreach (var config in configs)
             {
-                scene.Channels.Add(channel);
+                var conf =  _context.ConfigurationsSet.FirstOrDefault(c => c.IdScene == sceneId && c.IdChannel == config.Item1);
+                if ( conf == null )
+                {
+                    return false;
+                }
+                conf.Value = config.Item2;
             }
 
             return true;

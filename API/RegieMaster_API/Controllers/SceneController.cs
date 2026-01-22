@@ -156,7 +156,7 @@ namespace RegieMaster_API.Controllers
         }
 
         /// <summary>
-        /// TODO
+        /// Add a SpectacleFixtureDto to a scene at the end of his list
         /// </summary>
         [HttpPost("{sceneId:long}/fixtures")]
         [ProducesResponseType(StatusCodes.Status200OK)]
@@ -175,7 +175,7 @@ namespace RegieMaster_API.Controllers
         }
 
         /// <summary>
-        /// TODO
+        /// Remove a SpectacleFixtureDto to a scene
         /// </summary>
         [HttpDelete("{sceneId:long}/fixtures/{fixtureId:long}")]
         [ProducesResponseType(StatusCodes.Status200OK)]
@@ -191,16 +191,17 @@ namespace RegieMaster_API.Controllers
         }
 
         /// <summary>
-        /// TODO
+        /// Update all channel given with their new value
         /// </summary>
+        /// <param name="configs"> An <see cref="IEnumerable{T}"/> contain the id of the channel and his new value</param>
         [HttpPut("{sceneId:long}/channels")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public async Task<IActionResult> UpdateChannels(long sceneId, [FromBody] IEnumerable<ChannelDto> channels)
+        public async Task<IActionResult> UpdateChannels(long sceneId, [FromBody] IEnumerable<(long, int)> configs)
         {
             _logger.LogInformation("Updating channels for scene {SceneId}", sceneId);
 
-            var success = await _service.UpdateChannels(sceneId, channels);
+            var success = await _service.UpdateChannels(sceneId, configs);
             if (!success) return NotFound("Scene not found.");
 
             return Ok();

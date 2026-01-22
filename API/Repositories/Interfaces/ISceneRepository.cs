@@ -7,7 +7,7 @@ namespace Repositories.Interfaces
     {
         Task<bool> AddFixture(long sceneId, long fixtureId, long modeId);
         Task<bool> RemoveFixture(long sceneId, long fixtureId);
-        Task<bool> UpdateChannels(long sceneId, IEnumerable<ChannelEntity> channels);
+        Task<bool> UpdateChannels(long sceneId, IEnumerable<(long, int)> configs);
 
         Task<IEnumerable<SceneEntity>> GetAllAsync();
         Task<SceneEntity?> GetByIdAsync(long id);
