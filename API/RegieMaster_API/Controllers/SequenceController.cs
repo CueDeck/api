@@ -8,7 +8,7 @@ namespace RegieMaster_API.Controllers
 {
     [ApiController]
     [ApiVersion("2.0")]
-    [Route("api/v{version:apiVersion}/sequences")]
+    [Route("api/v{version:apiVersion}/sequence")]
     public class SequenceController(ISequenceService service, ILogger<SequenceController> logger) : ControllerBase
     {
         private readonly ISequenceService _service = service;
@@ -164,12 +164,12 @@ namespace RegieMaster_API.Controllers
         [HttpPost("{idSequence}/scene")]
         [ProducesResponseType(StatusCodes.Status201Created)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
-        public async Task<IActionResult> PostSceneToSequence(long idSequence, [FromQuery] long idSpectacle)
+        public async Task<IActionResult> PostSceneToSequence(long idSequence, [FromQuery] long idScene)
         {
-            _logger.LogInformation("Adding new scene to sequence {IdSequence} for spectacle {IdSpectacle}", idSequence, idSpectacle);
+            _logger.LogInformation("Adding new scene to scene {idScene} to a sequence {idSequence}", idScene, idSequence);
             try
             {
-                var newSceneId = await _service.AddSceneToSequence(idSpectacle, idSequence);
+                var newSceneId = await _service.AddSceneToSequence(idSequence, idScene);
                 return CreatedAtAction(nameof(GetSequenceById), new { id = idSequence }, new { SceneId = newSceneId });
             }
             catch (InvalidDataException ex)
