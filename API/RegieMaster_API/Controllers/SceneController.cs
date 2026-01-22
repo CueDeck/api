@@ -197,7 +197,7 @@ namespace RegieMaster_API.Controllers
         [HttpPut("{sceneId:long}/channels")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public async Task<IActionResult> UpdateChannels(long sceneId, [FromBody] IEnumerable<(long, int)> configs)
+        public async Task<IActionResult> UpdateChannels(long sceneId, [FromBody] IEnumerable<ChannelUpdateConfigDto> configs)
         {
             _logger.LogInformation("Updating channels for scene {SceneId}", sceneId);
 

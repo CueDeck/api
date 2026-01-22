@@ -116,11 +116,16 @@ namespace RegieMaster.Services
             return result;
         }
 
-        public async Task<bool> UpdateChannels(long sceneId, IEnumerable<(long, int)> configs)
+        public async Task<bool> UpdateChannels(long sceneId, IEnumerable<ChannelUpdateConfigDto> configs)
         {
+            List<(long, int)> tupleConfig = [];
+            foreach(var conf in configs)
+            {
+                tupleConfig.Add((conf.ChannelId, conf.Value));
+            }
             var result = await _unitOfWork.Scenes.UpdateChannels(
                 sceneId,
-                configs);
+                tupleConfig);
 
             if (result)
             {
