@@ -147,7 +147,7 @@ namespace RegieMaster.Services
             var scene = await _unitOfWork.Scenes.GetById(idScene)
                 ?? throw new InvalidDataException("Scène introuvable.");
 
-            var sequence = await _unitOfWork.Sequences.GetByIdAsync(idSequence)
+            var sequence = await _unitOfWork.Sequences.GetById(idSequence)
                 ?? throw new InvalidDataException("Séquence introuvable.");
 
             sequence.SequenceScenes ??= new List<SequenceSceneEntity>();

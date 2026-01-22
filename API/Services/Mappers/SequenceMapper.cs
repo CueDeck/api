@@ -66,19 +66,17 @@ namespace RegieMaster.Services.Mappers
         public static SequenceModel ToModel(SequenceEntity entity)
         {
             if (entity == null) return null!;
-            return new SequenceModel(
+            var sequence = new SequenceModel(
                 entity.Id,
                 entity.Name,
                 entity.DateCreation,
                 entity.DateLastModification,
-                entity.SequenceSpectacles?.FirstOrDefault()?.IdSpectacle ?? 0)
+                entity.SequenceSpectacles?.FirstOrDefault()?.IdSpectacle ?? 0);
+            foreach (var sc in entity.SequenceScenes)
             {
-                SceneModels = entity.SequenceScenes?
-                    .Where(ss => ss.Scene != null)
-                    .Select(ss => SceneMapper.ToModel(ss.Scene))
-                    .ToHashSet()
-                    ?? new HashSet<SceneModel>()
-            };
+                sequence.SceneModels.Add(SceneMapper.ToModel(sc));
+            }
+            return sequence;
         }
 
         public static SequenceModel ToModel(SequenceDto dto, long idSpectacle = 0)
