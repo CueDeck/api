@@ -195,10 +195,12 @@ namespace RegieMaster.Services
         /// </summary>
         /// <param name="spectacleId">The ID of the spectacle.</param>
         /// <returns>A list of FixtureDto objects used in the spectacle.</returns>
-        public async Task<IEnumerable<SpectacleFixtureDto>> GetFixturesBySpectacle(long spectacleId)
+        public async Task<IEnumerable<FixtureDto>> GetFixturesBySpectacle(long spectacleId)
         {
             var spectacleFixtures = await _unitOfWork.Spectacles.GetFixturesBySpectacleIdAsync(spectacleId);
-            if (spectacleFixtures == null) return Enumerable.Empty<FixtureDto>();
+            if (spectacleFixtures == null || !spectacleFixtures.Any())
+                return Enumerable.Empty<FixtureDto>();
+
 
             var result = new List<FixtureDto>(spectacleFixtures.Count());
 
