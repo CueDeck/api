@@ -9,6 +9,6 @@ namespace RegieMaster.Services.Interfaces
         Task<IEnumerable<ModeDto>> GetModesForFixture(long fixtureId);
         Task<IEnumerable<SpectacleFixtureDto>> GetFixturesBySpectacle(long spectacleId);
         Task<IEnumerable<FixtureDto>> GetFixturesByScene(long sceneId);
-        Task<IEnumerable<FixtureDto>> GetUnusedFixtures(long? spectacleId = null, long? sceneId = null);
+        Task<IEnumerable<FixtureDto>> GetUnusedFixtures(long spectacleId, long sceneId);
     }
 }

@@ -226,7 +226,7 @@ namespace RegieMaster_API.Controllers
         }
 
         /// <summary>
-        /// Retrieves all fixtures that are not currently used in any spectacle or scene.
+        /// Retrieves all spectaclefixtures that are not currently used in the scene.
         /// </summary>
         /// <remarks>This endpoint requires the user to be authorized with the "USER" role. </remarks>
         /// <returns>An <see cref="IActionResult"/> containing the list of unused fixtures.</returns>

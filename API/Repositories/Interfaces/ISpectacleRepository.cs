@@ -14,5 +14,6 @@ namespace Repositories.Interfaces
 
         // Gestion des fixtures associées au spectacle
         Task<IEnumerable<SpectacleFixtureEntity>> GetFixturesBySpectacleIdAsync(long spectacleId);
+        Task<SpectacleEntity?> GetByIdWithRelations(long id);
     }
 }

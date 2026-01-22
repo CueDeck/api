@@ -197,13 +197,24 @@ namespace RegieMaster.Services
         /// <returns>A list of FixtureDto objects used in the spectacle.</returns>
         public async Task<IEnumerable<SpectacleFixtureDto>> GetFixturesBySpectacle(long spectacleId)
         {
-            var spectaclefixtures = await _unitOfWork.SpectacleFixtures.GetBySpectacle(spectacleId);
-            var fixtures = new List<SpectacleFixtureDto>();
-            foreach(var sp in spectaclefixtures.Items)
+            var spectacleFixtures = await _unitOfWork.Spectacles.GetFixturesBySpectacleIdAsync(spectacleId);
+            if (spectacleFixtures == null) return Enumerable.Empty<FixtureDto>();
+
+            var result = new List<FixtureDto>(spectacleFixtures.Count());
+
+            foreach (var sf in spectacleFixtures)
             {
-                fixtures.Add(new SpectacleFixtureDto() { Id = sp.Id, Address = sp.Address, Mode = ModeMapper.ToDto(sp.Mode), Name = sp.Mode.Fixture.Name });
+                if (sf.Mode == null)
+                {
+                    sf.Mode = await _unitOfWork.Modes.GetByIdWithChannels(sf.IdMode);
+                }
+
+                var model = SpectacleFixtureMapper.ToModel(sf);
+                var dto = SpectacleFixtureMapper.ToDto(model);
+                result.Add(dto);
             }
-            return fixtures;
+
+            return result;
         }
 
         /// <summary>
@@ -220,13 +231,35 @@ namespace RegieMaster.Services
         /// <summary>
         /// Retrieves all fixtures that are not used in a specific spectacle or scene.
         /// </summary>
-        /// <param name="spectacleId">Optional spectacle ID to exclude used fixtures.</param>
-        /// <param name="sceneId">Optional scene ID to exclude used fixtures.</param>
-        /// <returns>A list of unused FixtureDto objects.</returns>
-        public async Task<IEnumerable<FixtureDto>> GetUnusedFixtures(long? spectacleId = null, long? sceneId = null)
+        /// <param name="spectacleId">spectacle ID to include fixtures.</param>
+        /// <param name="sceneId">scene ID to exclude used fixtures.</param>
+        /// <returns>A list of unused SpectacleFixtureDto objects.</returns>
+        public async Task<IEnumerable<FixtureDto>> GetUnusedFixtures(long spectacleId, long sceneId)
         {
-            var fixtures = await _unitOfWork.Fixtures.GetUnusedFixtures(spectacleId, sceneId);
-            return fixtures.Select(FixtureMapper.ToDto).ToList();
+            var spectacleFixtures = await _unitOfWork.Spectacles.GetFixturesBySpectacleIdAsync(spectacleId);
+            if (spectacleFixtures == null || !spectacleFixtures.Any())
+                return Enumerable.Empty<FixtureDto>();
+
+            var sceneFixturesDto = (await GetFixturesByScene(sceneId)).ToList();
+            var sceneSfIds = sceneFixturesDto.Select(d => d.Id).ToHashSet();
+
+            var result = new List<FixtureDto>(spectacleFixtures.Count());
+
+            foreach (var sf in spectacleFixtures)
+            {
+                if (sceneSfIds.Contains(sf.Id)) continue;
+
+                if (sf.Mode == null)
+                {
+                    sf.Mode = await _unitOfWork.Modes.GetByIdWithChannels(sf.IdMode);
+                }
+
+                var model = SpectacleFixtureMapper.ToModel(sf);
+                var dto = SpectacleFixtureMapper.ToDto(model);
+                result.Add(dto);
+            }
+
+            return result;
         }
     }
 }

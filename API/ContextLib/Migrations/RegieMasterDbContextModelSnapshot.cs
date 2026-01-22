@@ -664,13 +664,13 @@ namespace ContextLib.Migrations
                     b.HasOne("Entities.ChannelEntity", null)
                         .WithMany()
                         .HasForeignKey("IdChannel")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("Entities.SpectacleFixtureEntity", null)
                         .WithMany()
                         .HasForeignKey("IdSpectacleFixture")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 

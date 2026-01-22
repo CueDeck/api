@@ -55,15 +55,31 @@ namespace Repositories
             if (scene == null) return false;
 
             var spectacleFixture = await _context.SpectacleFixturesSet
-                .FirstOrDefaultAsync(sf => sf.IdSpectacle == scene.IdSpectacle
-                                        && sf.Mode.IdFixture == fixtureId
-                                        && sf.IdMode == modeId);
+                .FirstOrDefaultAsync(sf => sf.Id == fixtureId);
 
             if (spectacleFixture == null) return false;
 
-            if (!scene.SpectacleFixtures.Contains(spectacleFixture))
+            if (scene.SpectacleFixtures.Contains(spectacleFixture)) return false;
+           
+            scene.SpectacleFixtures.Add(spectacleFixture);
+            spectacleFixture.Scenes.Add(scene);
+
+            var channels = spectacleFixture.Mode?.Channels ?? Enumerable.Empty<ChannelEntity>();
+            foreach (var ch in channels)
             {
-                scene.SpectacleFixtures.Add(spectacleFixture);
+                var exists = await _context.Set<ConfigurationEntity>()
+                    .AnyAsync(c => c.IdScene == sceneId && c.IdChannel == ch.Id);
+
+                if (!exists)
+                {
+                    var config = new ConfigurationEntity
+                    {
+                        IdScene = sceneId,
+                        IdChannel = ch.Id,
+                        Value = 0 // valeur initiale ; adapte selon la logique métier
+                    };
+                    _context.Set<ConfigurationEntity>().Add(config);
+                }
             }
 
             return true;

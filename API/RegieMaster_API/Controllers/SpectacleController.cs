@@ -2,6 +2,7 @@
 using DTO;
 using Microsoft.AspNetCore.Mvc;
 using RegieMaster.Services.Interfaces;
+using System.Text.Json;
 
 namespace RegieMaster_API.Controllers
 {
@@ -16,7 +17,7 @@ namespace RegieMaster_API.Controllers
     /// <param name="logger">The logger instance used to log diagnostic and operational information for the controller.</param>
     [ApiController]
     [ApiVersion("2.0")]
-    [Route("api/v{version:apiVersion}/spectacles")]
+    [Route("api/v{version:apiVersion}/spectacle")]
     public class SpectacleController(ISpectacleService service, ILogger<SpectacleController> logger) : ControllerBase
     {
         private readonly ISpectacleService _service = service;
@@ -51,6 +52,21 @@ namespace RegieMaster_API.Controllers
             _logger.LogInformation("Fetching spectacles with index: {Index}, count: {Count}, criteria: {Criteria}", index, count, crtiteria);
             var result = await _service.GetAll(id, index, count);
             return Ok(result);
+        }
+
+        /// <summary>
+        /// Returns the total number of spectacles registered in the system (alias route).
+        /// </summary>
+        /// <param name="idUser">Optional user id parameter</param>
+        /// <returns>Count of spectacles</returns>
+        // GET /spectacles/count
+        [HttpGet("count")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        public async Task<IActionResult> GetSpectacleCount([FromQuery] long? idUser)
+        {
+            _logger.LogInformation("Fetching spectacle count (alias route).");
+            var count = await _service.GetCount(idUser ?? 0);
+            return Ok(count);
         }
 
         /// <summary>
@@ -94,32 +110,16 @@ namespace RegieMaster_API.Controllers
         {
             _logger.LogInformation("Inserting new spectacle: {@Spectacle}", spectacle);
             var result = await _service.Insert(idUser, spectacle);
-            if (result == null)
-            {
-                return BadRequest("Spectacle ID must be 0 for new spectacles.");
-            }
-            return CreatedAtAction(nameof(GetSpectacle), new { id = result.Id }, result);
+            if (result == null) return BadRequest("Spectacle ID must be 0 for new spectacles.");
+            return CreatedAtAction(nameof(GetSpectacleById), new { id = result.Id }, result);
         }
 
         /// <summary>
         /// Updates an existing spectacle with the specified ID using the provided data.
         /// </summary>
-        /// <remarks>This endpoint requires the user to have the "USER" role. The spectacle data is provided
-        /// in the request body,  and the spectacle ID is specified as a query parameter.</remarks>
-        /// <param name="id">The unique identifier of the spectacle to update.</param>
-        /// <param name="spectacle">The updated data for the spectacle.</param>
-        /// <returns>An <see cref="IActionResult"/> indicating the result of the operation: <list type="bullet">
-        /// <item><description><see cref="StatusCodes.Status201Created"/> if the spectacle was successfully
-        /// updated.</description></item> <item><description><see cref="StatusCodes.Status404NotFound"/> if no fixture
-        /// with the specified ID was found.</description></item> <item><description><see
-        /// cref="StatusCodes.Status401Unauthorized"/> if the user is not authorized to perform this
-        /// operation.</description></item> <item><description><see cref="StatusCodes.Status500InternalServerError"/> if
-        /// an unexpected error occurs.</description></item> </list></returns>
+        /// <param name="id">Spectacle id</param>
+        /// <param name="spectacle">Updated spectacle data</param>
         [HttpPut("{id}")]
-        [ProducesResponseType(StatusCodes.Status201Created)]
-        [ProducesResponseType(StatusCodes.Status404NotFound)]
-        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-        [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> PutSpectacle(long id, [FromBody] SpectacleDto spectacle)
         {
             _logger.LogInformation("Updating spectacle with ID: {Id}, New Data: {@Spectacle}", id, spectacle);
@@ -155,61 +155,91 @@ namespace RegieMaster_API.Controllers
         }
 
         /// <summary>
-        /// Returns the total number of spectacles registered in the system.
+        /// Adds a fixture to a spectacle. Accepts JSON body, form data or query parameters.
         /// </summary>
-        /// <remarks>This endpoint requires the user to be authorized with the "USER" role. </remarks>
-        /// <returns>An <see cref="IActionResult"/> containing the spectacle count.</returns>
-        /// <response code="200">Count successfully retrieved.</response>
-        [HttpGet("count/{idUser}")]
-        [ProducesResponseType(StatusCodes.Status200OK)]
-        public async Task<IActionResult> GetSpectacleCount(long idUser)
-        {
-            _logger.LogInformation("Fetching the number of spectcle registered");
-            var count = await _service.GetCount(idUser);
-            return Ok(count);
-        }
-
+        /// <param name="idSpectacle">Spectacle id</param>
+        /// <param name="idMode">mode id from query</param>
+        /// <param name="address">address from query</param>
         [HttpPost("{idSpectacle}/fixture")]
         public async Task<IActionResult> PostFixtureToSpectacle(long idSpectacle, [FromQuery] long idMode, [FromQuery] int address)
         {
             _logger.LogInformation("Inserting new SpectacleFixture with idSpectacle: {idSpectacle}, idMode: {idMode}, address: {address}", idSpectacle, idMode, address);
 
+            if (idMode == 0)
+            {
+                _logger.LogWarning("PostFixtureToSpectacle: missing idMode for spectacle {IdSpectacle}", idSpectacle);
+                return BadRequest("Query parameter 'idMode' is required.");
+            }
+
             try
             {
                 var result = await _service.InsertSpectacleFixture(idSpectacle, idMode, address);
-                return CreatedAtAction(nameof(GetSpectacle), new { id = result.Id }, result);
-            } catch
+                return CreatedAtAction(nameof(GetSpectacleById), new { id = result.IdSpectacle }, result);
+            }
+            catch (InvalidDataException ex)
             {
+                _logger.LogWarning(ex, "InsertSpectacleFixture failed for spectacle {IdSpectacle}", idSpectacle);
+                return NotFound(ex.Message);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error inserting SpectacleFixture for spectacle {IdSpectacle}", idSpectacle);
                 return BadRequest("Bad content.");
             }
+        }
+
+        /// <summary>
+        /// Deletes a SpectacleFixture by id (alias route).
+        /// </summary>
+        /// <param name="idSpectacleFixture">Id of the spectacle fixture to delete</param>
+        // DELETE /spectacles/fixture/{id}
+        [HttpDelete("fixture/{idSpectacleFixture}")]
+        public async Task<IActionResult> DeleteFixtureFromSpectacleById(long idSpectacleFixture)
+        {
+            _logger.LogInformation("Deleting SpectacleFixture with id: {idSpectacleFixture} (alias route)", idSpectacleFixture);
             
-        }
-
-        [HttpDelete("fixture")]
-        public async Task<IActionResult> DeleteFixtureFromSpectacle([FromQuery] long idSpectacleFixture)
-        {
-            _logger.LogInformation("Deleting SpectacleFixture with id: {idSpectacleFixture}", idSpectacleFixture);
-            try
-            {
                 bool success = await _service.DeleteSpectacleFixture(idSpectacleFixture);
-                if (!success)
-                {
-                    return NotFound("SpectacleFixture not found.");
-                }
+                if (!success) return NotFound("SpectacleFixture not found.");
                 return Ok();
-            }
-            catch
-            {
-                return BadRequest("Bad content.");
-            }
+            
+            //catch
+            //{
+            //    return BadRequest("Bad content.");
+            //}
         }
 
-        [HttpPut("reorder")]
-        public async Task<IActionResult> UpdateSpectacleOrder([FromQuery] long idSpectacle, [FromBody] List<long> orderedIds)
+        /// <summary>
+        /// Updates the order of spectacle sequences. Accepts array or { orderedIds: [...] }.
+        /// </summary>
+        /// <param name="idSpectacle">Spectacle id</param>
+        /// <param name="body">Json array or object containing orderedIds</param>
+        [HttpPut("{idSpectacle}/fixture/order")]
+        public async Task<IActionResult> UpdateSpectacleOrderByRoute(long idSpectacle, [FromBody] JsonElement body)
         {
-            _logger.LogInformation("Updating spectacle order for spectacle with id: {idSpectacle}", idSpectacle);
+            _logger.LogInformation("Updating spectacle order for spectacle with id: {idSpectacle} (alias route)", idSpectacle);
             try
             {
+                List<long> orderedIds = new();
+
+                if (body.ValueKind == JsonValueKind.Array)
+                {
+                    foreach (var el in body.EnumerateArray())
+                    {
+                        if (el.ValueKind == JsonValueKind.Number && el.TryGetInt64(out var v)) orderedIds.Add(v);
+                    }
+                }
+                else if (body.ValueKind == JsonValueKind.Object && body.TryGetProperty("orderedIds", out var prop) && prop.ValueKind == JsonValueKind.Array)
+                {
+                    foreach (var el in prop.EnumerateArray())
+                    {
+                        if (el.ValueKind == JsonValueKind.Number && el.TryGetInt64(out var v)) orderedIds.Add(v);
+                    }
+                }
+                else
+                {
+                    return BadRequest("Expected JSON array or object with 'orderedIds' array.");
+                }
+
                 await _service.UpdateSpectacleOrder(idSpectacle, orderedIds);
                 return Ok();
             }
@@ -218,6 +248,5 @@ namespace RegieMaster_API.Controllers
                 return BadRequest("Bad content.");
             }
         }
-
     }
 }

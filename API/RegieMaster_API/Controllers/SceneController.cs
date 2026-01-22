@@ -17,7 +17,7 @@ namespace RegieMaster_API.Controllers
     /// <param name="logger">The logger instance used to log diagnostic and operational information for the controller.</param>
     [ApiController]
     [ApiVersion("2.0")]
-    [Route("api/v{version:apiVersion}/scenes")]
+    [Route("api/v{version:apiVersion}/scene")]
     public class SceneController(ISceneService service, ILogger<SceneController> logger) : ControllerBase
     {
         private readonly ISceneService _service = service;
@@ -91,10 +91,10 @@ namespace RegieMaster_API.Controllers
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> PostScene([FromQuery] long? idSpectcale, [FromBody] SceneDto scene)
+        public async Task<IActionResult> PostScene([FromQuery] long? idSpectacle, [FromBody] SceneDto scene)
         {
             _logger.LogInformation("Inserting new scene: {@Scene}", scene);
-            var result = await _service.Insert(idSpectcale, scene);
+            var result = await _service.Insert(idSpectacle, scene);
             if (result == null)
             {
                 return BadRequest("Scene ID must be 0 for new scenes.");
@@ -235,16 +235,5 @@ namespace RegieMaster_API.Controllers
             return Ok(result);
         }
 
-        /// <summary>Runs a scene.</summary>
-        /// <remarks>Implémentation minimale : renvoie 404 si la scène n'existe pas, 200 sinon.</remarks>
-        [HttpPost("{id:long}/run")]
-        [ProducesResponseType(StatusCodes.Status200OK)]
-        [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public async Task<IActionResult> RunScene(long id)
-        {
-            var success = await _service.RunScene(id);
-            if (!success) return NotFound("Scene not found.");
-            return Ok();
-        }
     }
 }

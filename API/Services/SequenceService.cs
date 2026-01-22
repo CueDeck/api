@@ -1,5 +1,6 @@
 ﻿using DTO;
 using Entities;
+using Microsoft.EntityFrameworkCore.Metadata.Internal;
 using RegieMaster.Services.Interfaces;
 using RegieMaster.Services.Mappers;
 using Shared;
@@ -41,9 +42,18 @@ namespace RegieMaster.Services
 
         public async Task<SequenceDto?> GetById(long id)
         {
-            var entity = await _unitOfWork.Sequences.GetById(id);
-            return entity == null ? null : SequenceMapper.ToDto(entity);
+            var entity = await _unitOfWork.Sequences.GetByIdAsync(id);
+            if (entity == null)
+                return null;
+            foreach (var sc in entity.SequenceScenes)
+            {
+                sc.Scene = await _unitOfWork.Scenes.GetByIdAsync(sc.IdScene);
+            }
+
+            return SequenceMapper.ToDto(entity);
         }
+
+
 
         public async Task<SequenceDto?> Insert(long? id, SequenceDto dto)
         {
@@ -136,58 +146,35 @@ namespace RegieMaster.Services
             return result.TotalCount;
         }
 
-        public async Task<long> AddSceneToSequence(long idSpectacle, long idSequence)
+        public async Task<long> AddSceneToSequence(long idSequence, long idScene)
         {
-            var spectacle = await _unitOfWork.Spectacles.GetById(idSpectacle);
-            if (spectacle == null)
-            {
-                throw new InvalidDataException("Spectacle introuvable.");
-            }
+            var scene = await _unitOfWork.Scenes.GetById(idScene)
+                ?? throw new InvalidDataException("Scène introuvable.");
 
-            var sequence = await _unitOfWork.Sequences.GetById(idSequence);
-            if (sequence == null)
-            {
-                throw new InvalidDataException("Séquence introuvable.");
-            }
+            var sequence = await _unitOfWork.Sequences.GetById(idSequence)
+                ?? throw new InvalidDataException("Séquence introuvable.");
 
-            var newScene = await _unitOfWork.Scenes.AddAsync(
-                idSpectacle,
-                name: "Nouvelle scène",
-                time: 60,
-                fadeIn: 0,
-                fadeOut: 0,
-                intensity: 100,
-                date: DateTime.UtcNow
-            );
-
-            newScene.SequenceScenes ??= new List<SequenceSceneEntity>();
             sequence.SequenceScenes ??= new List<SequenceSceneEntity>();
-            spectacle.Scenes ??= new List<SceneEntity>();
-            newScene.Spectacle = spectacle;
-            spectacle.Scenes.Add(newScene);
 
-            var classify = (sequence.SequenceScenes?.Count ?? 0);
-            var seqScene = new SequenceSceneEntity
+            var classify = sequence.SequenceScenes.Count + 1;
+
+            var sequenceScene = new SequenceSceneEntity
             {
-                IdSequence = sequence.Id,
-                IdScene = newScene.Id,
-                Classify = classify,
+                IdScene = idScene,
+                IdSequence = idSequence,
+                Scene = scene,
                 Sequence = sequence,
-                Scene = newScene
+                Classify = classify
             };
 
-            sequence.SequenceScenes.Add(seqScene);
-            newScene.SequenceScenes.Add(seqScene);
+            sequence.SequenceScenes.Add(sequenceScene);
 
             var saved = await _unitOfWork.SaveChangesAsync();
             if (saved <= 0)
-            {
-                throw new InvalidOperationException("Échec de la sauvegarde lors de l'ajout de la scène à la séquence.");
-            }
+                throw new InvalidOperationException("Échec de la sauvegarde.");
 
-            return newScene.Id;
+            return sequenceScene.Id;
         }
-
 
         public async Task<bool> RemoveSceneFromSequence(long idScene)
         {

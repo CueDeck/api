@@ -9,13 +9,19 @@ using RegieMaster.Services;
 using RegieMaster.Services.Auth;
 using RegieMaster.Services.Interfaces;
 using Services;
-using System.Security.Claims;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
 using UnitOfWork;
 
 var builder = WebApplication.CreateBuilder(args);
 
 var connectionString = builder.Configuration["CONNECTION_STRING"]
                        ?? builder.Configuration.GetConnectionString("DefaultConnection");
+
+//var connectionString = "Host=localhost;Port=5432;Database=regiemaster_db;Username=admin;Password=2707;Ssl Mode=Disable";
+
+
 
 Console.WriteLine($"Chaîne de connexion utilisée : {connectionString}");
 
@@ -56,6 +62,34 @@ builder.Services
     .AddEntityFrameworkStores<RegieMasterDbContext>()
     .AddDefaultTokenProviders();
 
+builder.Services.AddAuthentication(options =>
+{
+    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+    options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+})
+.AddJwtBearer(options =>
+{
+    options.TokenValidationParameters = new TokenValidationParameters
+    {
+        ValidateIssuer = false,
+        ValidateAudience = false,
+        ValidateLifetime = true,
+        ValidateIssuerSigningKey = true,
+        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"]))
+    };
+
+    options.Events = new JwtBearerEvents
+    {
+        OnChallenge = context =>
+        {
+            context.HandleResponse();
+            context.Response.StatusCode = 401;
+            context.Response.ContentType = "application/json";
+            return context.Response.WriteAsync("{\"error\": \"Non autorisé. Token absent ou invalide.\"}");
+        }
+    };
+});
+
 
 // builder.Services.AddDbContext<ApplicationDbContext>(
 //     options => options.UseInMemoryDatabase("AppDb"));
@@ -75,7 +109,7 @@ builder.Services.AddScoped<IFixtureService, FixtureService>();
 builder.Services.AddScoped<ISceneService, SceneService>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<ISpectacleService, SpectacleService>();
-
+builder.Services.AddScoped<ISequenceService, SequenceService>();
 
 builder.Services.AddScoped<IJwtService, JwtService>();
 builder.Services.AddScoped<IRefreshTokenService, RefreshTokenService>();
