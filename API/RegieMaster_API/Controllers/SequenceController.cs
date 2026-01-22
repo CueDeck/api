@@ -21,7 +21,7 @@ namespace RegieMaster_API.Controllers
         /// supports pagination and filtering to efficiently retrieve sequences. Ensure that the <paramref name="index"/>
         /// and <paramref name="count"/> parameters are within valid ranges to avoid errors.
         /// </remarks>
-        /// <param name="id">Identifier of the user</param>
+        /// <param name="id">Identifier of the spectacle</param>
         /// <param name="index">The zero-based index of the first sequence to retrieve. Must be non-negative.</param>
         /// <param name="count">The maximum number of sequences to retrieve. Must be greater than zero.</param>
         /// <param name="crtiteria">The criteria used to filter or sort the sequences. Defaults to "ById".</param>
@@ -152,24 +152,24 @@ namespace RegieMaster_API.Controllers
         /// <remarks>This endpoint requires the user to be authorized with the "USER" role. </remarks>
         /// <returns>An <see cref="IActionResult"/> containing the sequence count.</returns>
         /// <response code="200">Count successfully retrieved.</response>
-        [HttpGet("count/{idUser}")]
+        [HttpGet("count/{IdSpectacle}")]
         [ProducesResponseType(StatusCodes.Status200OK)]
-        public async Task<IActionResult> GetSequenceCount(long idUser)
+        public async Task<IActionResult> GetSequenceCount(long idSpectacle)
         {
             _logger.LogInformation("Fetching the number of spectcle registered");
-            var count = await _service.GetCount(idUser);
+            var count = await _service.GetCount(idSpectacle);
             return Ok(count);
         }
 
         [HttpPost("{idSequence}/scene")]
         [ProducesResponseType(StatusCodes.Status201Created)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
-        public async Task<IActionResult> PostSceneToSequence(long idSequence, [FromQuery] long idSpectacle)
+        public async Task<IActionResult> PostSceneToSequence(long idSequence, [FromQuery] long idScene)
         {
-            _logger.LogInformation("Adding new scene to sequence {IdSequence} for spectacle {IdSpectacle}", idSequence, idSpectacle);
+            _logger.LogInformation("Adding new scene to scene {idScene} to a sequence {idSequence}", idScene, idSequence);
             try
             {
-                var newSceneId = await _service.AddSceneToSequence(idSpectacle, idSequence);
+                var newSceneId = await _service.AddSceneToSequence(idSequence, idScene);
                 return CreatedAtAction(nameof(GetSequenceById), new { id = idSequence }, new { SceneId = newSceneId });
             }
             catch (InvalidDataException ex)
