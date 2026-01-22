@@ -18,12 +18,9 @@ namespace RegieMaster.Services
 
         private readonly IRegieMasterUnitOfWork _unitOfWork;
 
-        private readonly SequenceRepository _repo;
-
-        public SequenceService(IRegieMasterUnitOfWork unitOfWork, SequenceRepository repo)
+        public SequenceService(IRegieMasterUnitOfWork unitOfWork)
         {
             _unitOfWork = unitOfWork;
-            _repo = repo;
         }
 
         public async Task<PagingResult<SequenceDto>> GetAll(long id, int index = 0, int count = 10)
@@ -99,7 +96,7 @@ namespace RegieMaster.Services
             dto.Id = id;
             var entity = SequenceMapper.ToEntity(dto);
             //var updated = await _unitOfWork.Sequences.Update(id, entity);
-            var updated = await _repo.UpdateAsync(id, entity.Name, entity.DateCreation, entity.DateLastModification);
+            var updated = await _unitOfWork.Sequences.UpdateAsync(id, entity.Name, entity.DateCreation, entity.DateLastModification);
 
             if (updated == null)
             {
