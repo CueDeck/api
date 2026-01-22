@@ -65,7 +65,7 @@ namespace Shared
             {
                 var val = pi.GetValue(t);
                 entry.Property(pi.Name).CurrentValue = val;
-                entry.Property(pi.Name).IsModified = true;
+                entry.Property(pi.Name).IsModified = true; 
             }
 
             return existing;

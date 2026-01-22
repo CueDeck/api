@@ -81,7 +81,7 @@ namespace Repositories
             return sequence;
         }
 
-        public async Task UpdateAsync(long id, string name, DateOnly dateCreation, DateOnly dateLastModif)
+        public async Task<SequenceEntity> UpdateAsync(long id, string name, DateOnly dateCreation, DateOnly dateLastModif)
         {
             var sequence = await _context.SequencesSet.FindAsync(id);
             if (sequence != null)
@@ -90,6 +90,7 @@ namespace Repositories
                 sequence.DateCreation = dateCreation;
                 sequence.DateLastModification = dateLastModif;
             }
+            return sequence!;
         }
 
         public async Task DeleteAsync(long id)
