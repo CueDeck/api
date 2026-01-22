@@ -626,7 +626,7 @@ namespace ContextLib.Migrations
                     b.HasOne("Entities.SceneEntity", "Scene")
                         .WithMany("SequenceScenes")
                         .HasForeignKey("IdScene")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("Entities.SequenceEntity", "Sequence")

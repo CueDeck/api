@@ -39,7 +39,8 @@ namespace ContextLib.Configuration
             // Scene - SequenceScene : Many to One
             builder.HasMany(ssc => ssc.SequenceScenes)
                 .WithOne(sc => sc.Scene)
-                .HasForeignKey(fk => fk.IdScene);
+                .HasForeignKey(fk => fk.IdScene)
+                .OnDelete(DeleteBehavior.Cascade);
         }
     }
 }
