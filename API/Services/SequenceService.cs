@@ -42,9 +42,14 @@ namespace RegieMaster.Services
 
         public async Task<SequenceDto?> GetById(long id)
         {
-            var entity = await _unitOfWork.Sequences.GetById(id);
-            return entity == null ? null : SequenceMapper.ToDto(entity);
+            var entity = await _unitOfWork.Sequences.GetByIdAsync(id);
+            if (entity == null)
+                return null;
+
+            return SequenceMapper.ToDto(entity);
         }
+
+
 
         public async Task<SequenceDto?> Insert(long? id, SequenceDto dto)
         {
@@ -139,10 +144,15 @@ namespace RegieMaster.Services
 
         public async Task<long> AddSceneToSequence(long idSequence, long idScene)
         {
-            var scene = await _unitOfWork.Scenes.GetById(idScene) 
-                ?? throw new InvalidDataException("Spectacle introuvable.");
-            var sequence = await _unitOfWork.Sequences.GetById(idSequence)
+            var scene = await _unitOfWork.Scenes.GetById(idScene)
+                ?? throw new InvalidDataException("Scène introuvable.");
+
+            var sequence = await _unitOfWork.Sequences.GetByIdAsync(idSequence)
                 ?? throw new InvalidDataException("Séquence introuvable.");
+
+            sequence.SequenceScenes ??= new List<SequenceSceneEntity>();
+
+            var classify = sequence.SequenceScenes.Count + 1;
 
             var sequenceScene = new SequenceSceneEntity
             {
@@ -150,20 +160,17 @@ namespace RegieMaster.Services
                 IdSequence = idSequence,
                 Scene = scene,
                 Sequence = sequence,
-                Classify = sequence.SequenceScenes.Count + 1
+                Classify = classify
             };
-            
+
             sequence.SequenceScenes.Add(sequenceScene);
 
             var saved = await _unitOfWork.SaveChangesAsync();
             if (saved <= 0)
-            {
-                throw new InvalidOperationException("Échec de la sauvegarde lors de l'ajout de la scène à la séquence.");
-            }
+                throw new InvalidOperationException("Échec de la sauvegarde.");
 
             return sequenceScene.Id;
         }
-
 
         public async Task<bool> RemoveSceneFromSequence(long idScene)
         {
