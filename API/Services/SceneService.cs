@@ -186,7 +186,8 @@ namespace RegieMaster.Services
                         NumChannel = ch?.NumChannel ?? 0,
                         ModeName = ch?.Mode?.Name ?? string.Empty,
                         FixtureName = ch?.Mode?.Fixture?.Name ?? string.Empty,
-                        Adress = address
+                        Address = address,
+                        IsTechnical = ch?.IsTechnical ?? false
                     };
                 })
                 .ToList();
