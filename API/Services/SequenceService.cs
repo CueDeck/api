@@ -3,6 +3,7 @@ using Entities;
 using Microsoft.EntityFrameworkCore.Metadata.Internal;
 using RegieMaster.Services.Interfaces;
 using RegieMaster.Services.Mappers;
+using Repositories;
 using Shared;
 using System;
 using System.Collections.Generic;
@@ -104,7 +105,8 @@ namespace RegieMaster.Services
         {
             dto.Id = id;
             var entity = SequenceMapper.ToEntity(dto);
-            var updated = await _unitOfWork.Sequences.Update(id, entity);
+            //var updated = await _unitOfWork.Sequences.Update(id, entity);
+            var updated = await _unitOfWork.Sequences.UpdateAsync(id, entity.Name, entity.DateCreation, entity.DateLastModification);
 
             if (updated == null)
             {

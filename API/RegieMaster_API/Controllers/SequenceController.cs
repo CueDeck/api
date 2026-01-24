@@ -67,7 +67,7 @@ namespace RegieMaster_API.Controllers
         /// </summary>
         /// <remarks>This method requires the caller to be authorized with the "USER" role. The sequence
         /// data is provided in the request body as a <see cref="SequenceDto"/> object.</remarks>
-        /// <param name="idUser"></param>
+        /// <param name="idSpectacle"></param>
         /// <param name="sequence">The sequence data to be inserted. The <paramref name="sequence"/> object must have an ID of 0 to indicate a
         /// new sequence.</param>
         /// <returns>An <see cref="IActionResult"/> representing the result of the operation: <list type="bullet">
@@ -82,10 +82,10 @@ namespace RegieMaster_API.Controllers
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> PostSequence([FromQuery] long? idUser, [FromBody] SequenceDto sequence)
+        public async Task<IActionResult> PostSequence([FromQuery] long? idSpectacle, [FromBody] SequenceDto sequence)
         {
             _logger.LogInformation("Inserting new sequence: {@Sequence}", sequence);
-            var result = await _service.Insert(idUser, sequence);
+            var result = await _service.Insert(idSpectacle, sequence);
             if (result == null)
             {
                 return BadRequest("Sequence ID must be 0 for new sequences.");
@@ -98,7 +98,7 @@ namespace RegieMaster_API.Controllers
         /// </summary>
         /// <remarks>This endpoint requires the user to have the "USER" role. The sequence data is provided
         /// in the request body,  and the sequence ID is specified as a query parameter.</remarks>
-        /// <param name="id">The unique identifier of the sequence to update.</param>
+        /// <param name="idSequence">The unique identifier of the sequence to update.</param>
         /// <param name="sequence">The updated data for the sequence.</param>
         /// <returns>An <see cref="IActionResult"/> indicating the result of the operation: <list type="bullet">
         /// <item><description><see cref="StatusCodes.Status201Created"/> if the sequence was successfully
@@ -107,15 +107,15 @@ namespace RegieMaster_API.Controllers
         /// cref="StatusCodes.Status401Unauthorized"/> if the user is not authorized to perform this
         /// operation.</description></item> <item><description><see cref="StatusCodes.Status500InternalServerError"/> if
         /// an unexpected error occurs.</description></item> </list></returns>
-        [HttpPut("{id}")]
+        [HttpPut("{idSequence:long}")]
         [ProducesResponseType(StatusCodes.Status201Created)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> PutSequence(long id, [FromBody] SequenceDto sequence)
+        public async Task<IActionResult> PutSequence(long idSequence, [FromBody] SequenceDto sequence)
         {
-            _logger.LogInformation("Updating sequence with ID: {Id}, New Data: {@Sequence}", id, sequence);
-            var result = await _service.Update(id, sequence);
+            _logger.LogInformation("Updating sequence with ID: {Id}, New Data: {@Sequence}", idSequence, sequence);
+            var result = await _service.Update(idSequence, sequence);
             if (result == null)
             {
                 return NotFound("Sequence not found.");

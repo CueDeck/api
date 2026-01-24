@@ -13,6 +13,8 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
 using UnitOfWork;
+using Repositories.Interfaces;
+using Repositories;
 
 var builder = WebApplication.CreateBuilder(args);
 
