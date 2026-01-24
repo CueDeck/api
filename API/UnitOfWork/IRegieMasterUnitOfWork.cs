@@ -17,6 +17,7 @@ namespace UnitOfWork
         IChannelRepository Channels { get; }
         ISpectacleFixtureRepository SpectacleFixtures { get; }
         IUserRepository Users { get; }
+        ISequenceSceneRepository SequenceScenes { get; }
 
         Task<int> SaveChangesAsync();
         Task RejectChangesAsync();

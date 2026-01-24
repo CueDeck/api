@@ -1,15 +1,8 @@
 ﻿using DTO;
 using Entities;
-using Microsoft.EntityFrameworkCore.Metadata.Internal;
 using RegieMaster.Services.Interfaces;
 using RegieMaster.Services.Mappers;
-using Repositories;
 using Shared;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using UnitOfWork;
 
 namespace RegieMaster.Services
@@ -151,10 +144,10 @@ namespace RegieMaster.Services
         public async Task<long> AddSceneToSequence(long idSequence, long idScene)
         {
             var scene = await _unitOfWork.Scenes.GetById(idScene)
-                ?? throw new InvalidDataException("Scène introuvable.");
+                ?? throw new InvalidDataException("Scene not found.");
 
             var sequence = await _unitOfWork.Sequences.GetById(idSequence)
-                ?? throw new InvalidDataException("Séquence introuvable.");
+                ?? throw new InvalidDataException("Sequence not found.");
 
             sequence.SequenceScenes ??= new List<SequenceSceneEntity>();
 
@@ -173,39 +166,21 @@ namespace RegieMaster.Services
 
             var saved = await _unitOfWork.SaveChangesAsync();
             if (saved <= 0)
-                throw new InvalidOperationException("Échec de la sauvegarde.");
+                throw new InvalidOperationException("Failed to save data.");
 
             return sequenceScene.Id;
         }
 
         public async Task<bool> RemoveSceneFromSequence(long idScene)
         {
-            var sequences = await _unitOfWork.Sequences.Find(s => s.SequenceScenes!.Any(ss => ss.IdScene == idScene), 0, int.MaxValue);
-            if (sequences.TotalCount == 0)
+            var result = await _unitOfWork.SequenceScenes.RemoveSceneFromSequenceAsync(idScene);
+            if (!result)
                 return false;
 
-            var removedAny = false;
-            foreach (var seqSummary in sequences.Items)
-            {
-                var seqEntity = await _unitOfWork.Sequences.GetById(seqSummary.Id);
-                if (seqEntity == null || seqEntity.SequenceScenes == null) continue;
-                var toRemove = seqEntity.SequenceScenes.Where(ss => ss.IdScene == idScene).ToList();
-                if (!toRemove.Any()) continue;
-                foreach (var ss in toRemove)
-                {
-                    seqEntity.SequenceScenes.Remove(ss);
-                }
-
-                removedAny = true;
-            }
-
-            if (!removedAny)
-                return false;
             var saved = await _unitOfWork.SaveChangesAsync();
             if (saved <= 0)
-            {
-                throw new InvalidOperationException("Échec de la sauvegarde lors de la suppression de la liaison scène-séquence.");
-            }
+                throw new InvalidOperationException("Backup failed when deleting the scene-sequence link.");
+
             return true;
         }
 
