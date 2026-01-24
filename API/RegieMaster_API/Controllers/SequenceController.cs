@@ -179,6 +179,13 @@ namespace RegieMaster_API.Controllers
             }
         }
 
+        /// <summary>
+        /// Removes a specific scene from a sequence.
+        /// </summary>
+        /// <remarks>This endpoint requires the user to be authorized with the "USER" role. </remarks>
+        /// <param name="idSequence">Identifier of the sequence</param>
+        /// <param name="idScene">Identifier of the scene</param>
+        /// <returns>n <see cref="IActionResult"/> of wether the deletion worked or not</returns>
         [HttpDelete("scene/{idScene}")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
