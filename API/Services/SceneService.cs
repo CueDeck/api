@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore.Storage;
 using RegieMaster.Services.Interfaces;
 using RegieMaster.Services.Mappers;
 using Shared;
+using System.Runtime.Loader;
 using UnitOfWork;
 
 namespace RegieMaster.Services
@@ -170,6 +171,13 @@ namespace RegieMaster.Services
                 .Select(conf =>
                 {
                     channelById.TryGetValue(conf.IdChannel, out var ch);
+                    int address = 0;
+                    if (ch != null && scene.SpectacleFixtures != null)
+                    {
+                        var sf = scene.SpectacleFixtures.FirstOrDefault(sff => sff.IdMode == ch.IdMode);
+                        if (sf != null)
+                            address = sf.Address;
+                    }
                     return new SceneDetailChannelDto
                     {
                         Value = conf.Value,
@@ -177,7 +185,8 @@ namespace RegieMaster.Services
                         ChannelType = ch != null ? ch.Type.ToString() : string.Empty,
                         NumChannel = ch?.NumChannel ?? 0,
                         ModeName = ch?.Mode?.Name ?? string.Empty,
-                        FixtureName = ch?.Mode?.Fixture?.Name ?? string.Empty
+                        FixtureName = ch?.Mode?.Fixture?.Name ?? string.Empty,
+                        Adress = address
                     };
                 })
                 .ToList();
