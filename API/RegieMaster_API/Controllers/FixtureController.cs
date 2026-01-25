@@ -240,6 +240,13 @@ namespace RegieMaster_API.Controllers
             return Ok(fixtures);
         }
 
+
+        /// <summary>
+        /// Retrieves configurations for a SpectacleFixture.
+        /// </summary
+        [HttpGet("{fixtureId}/configurations")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
         public async Task<IActionResult> getConfigurationsForFixture(long fixtureId)
         {
             _logger.LogInformation("Fetching configurations from fixture with id : {fixtureId}", fixtureId);
