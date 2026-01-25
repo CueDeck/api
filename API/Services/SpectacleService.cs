@@ -37,7 +37,7 @@ namespace RegieMaster.Services
 
         public async Task<SpectacleDto?> GetById(long id)
         {
-            var entity = await _unitOfWork.Spectacles.GetById(id);
+            var entity = await _unitOfWork.Spectacles.GetByIdAsync(id);
             return entity == null ? null : SpectacleMapper.ToDto(entity);
         }
 
