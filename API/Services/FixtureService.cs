@@ -263,5 +263,36 @@ namespace RegieMaster.Services
 
             return result;
         }
+
+        public async Task<IEnumerable<SceneDetailChannelDto>> GetConfig(long id)
+        {
+            var result = await _unitOfWork.Fixtures.GetByIdWithConfigurationsAsync(id);
+            var spectacleFixture = result.Fixture;
+            var configurations = result.Configurations;
+
+            var channelById = (spectacleFixture.Channels ?? Enumerable.Empty<ChannelEntity>())
+                .ToDictionary(ch => ch.Id, ch => ch);
+
+            var channelsDto = (configurations ?? Enumerable.Empty<SpectacleFixtureConfigurationEntity>())
+                .OrderBy(conf => channelById.TryGetValue(conf.IdChannel, out var ch0) ? (ch0.Mode?.Fixture?.Id ?? long.MaxValue) : long.MaxValue)
+                .ThenBy(conf => channelById.TryGetValue(conf.IdChannel, out var ch1) ? ch1.NumChannel : int.MaxValue)
+                .Select(conf =>
+                {
+                    channelById.TryGetValue(conf.IdChannel, out var ch);
+
+                    return new SceneDetailChannelDto
+                    {
+                        Value = conf.Value,
+                        ChannelId = conf.IdChannel,
+                        ChannelType = ch != null ? ch.Type.ToString() : string.Empty,
+                        NumChannel = ch?.NumChannel ?? 0,
+                        Address = spectacleFixture.Address,
+                        ModeName = ch?.Mode?.Name ?? string.Empty,
+                        FixtureName = ch?.Mode?.Fixture?.Name ?? string.Empty
+                    };
+                })
+                .ToList();
+            return channelsDto;
+        }
     }
 }
