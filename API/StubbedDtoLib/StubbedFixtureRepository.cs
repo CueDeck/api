@@ -391,5 +391,10 @@ namespace StubbedLib
         {
             throw new NotImplementedException();
         }
+
+        public Task<(SpectacleFixtureEntity Fixture, List<SpectacleFixtureConfigurationEntity> Configurations)> GetByIdWithConfigurationsAsync(long id)
+        {
+            throw new NotImplementedException();
+        }
     }
 }

@@ -172,5 +172,24 @@ namespace Repositories
                 _context.FixturesSet.Remove(fixture);
             }
         }
+
+        public async Task<(SpectacleFixtureEntity Fixture, List<SpectacleFixtureConfigurationEntity> Configurations)> GetByIdWithConfigurationsAsync(long id)
+        {
+            var fixture = await _context.SpectacleFixturesSet
+                .Include(s => s.Channels)
+                .FirstOrDefaultAsync(s => s.Id == id);
+            if (fixture == null)
+            {
+                throw new ArgumentException("SpectacleFixture {id} not found");
+            }
+
+            var configurations = await _context.Set<SpectacleFixtureConfigurationEntity>()
+                .Where(spc => spc.IdSpectacleFixture == id)
+                .ToListAsync();
+
+            
+
+            return (fixture, configurations);
+        }
     }
 }
