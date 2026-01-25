@@ -68,13 +68,12 @@ namespace RegieMaster.Services
 
         public async Task<SceneDto?> Update(long id, SceneDto input)
         {
-            // Récupération de l'entité existante pour garder l'IdSpectacle
+            
             var existing = await _unitOfWork.Scenes.GetById(id);
             if (existing == null) return null;
 
             input.Id = id;
 
-            // Construire le modèle en conservant l'IdSpectacle existant
             var model = SceneMapper.ToModel(input, existing.IdSpectacle);
             var entity = SceneMapper.ToEntity(model);
 

@@ -5,6 +5,7 @@ using Repositories.Interfaces;
 using Shared;
 using Shared.OrderingCriteria;
 using System.Linq.Expressions;
+using System.Reflection;
 
 namespace Repositories
 {
@@ -230,6 +231,34 @@ namespace Repositories
             var tuples = page.Select(ss => (IdSequenceScene: ss.Id, Scene: ss.Scene!)).ToList();
 
             return new PagingResult<(long IdSequenceScene, SceneEntity Scene)>(tuples, total, index, count);
+        }
+
+        public async Task<SceneEntity?> Update(long id, SceneEntity t)
+        {
+            var existing = await _context.ScenesSet.FindAsync(id);
+            if (existing == null) return null;
+
+            var entityType = _context.Model.FindEntityType(typeof(SceneEntity));
+            if (entityType == null) return null;
+
+            // propriétés scalaires mappées par EF Core (exclut navigations)
+            var mappedPropertyNames = entityType.GetProperties().Select(p => p.Name).ToHashSet();
+
+            // récupérer la clé primaire pour l'exclure
+            var keyNames = entityType.FindPrimaryKey().Properties.Select(p => p.Name).ToHashSet();
+
+            var props = typeof(SceneEntity).GetProperties(BindingFlags.Public | BindingFlags.Instance)
+                .Where(pi => pi.CanRead && pi.CanWrite && !keyNames.Contains(pi.Name) && mappedPropertyNames.Contains(pi.Name));
+
+            var entry = _context.Entry(existing);
+            foreach (var pi in props)
+            {
+                var val = pi.GetValue(t);
+                entry.Property(pi.Name).CurrentValue = val;
+                entry.Property(pi.Name).IsModified = true;
+            }
+
+            return existing;
         }
     }
 }
