@@ -152,5 +152,10 @@ namespace StubbedLib
         {
             throw new NotImplementedException();
         }
+
+        Task<PagingResult<(long IdSequenceScene, SceneEntity Scene)>> ISceneRepository.GetScenesBySequence(long sequenceId, int index, int count)
+        {
+            throw new NotImplementedException();
+        }
     }
 }

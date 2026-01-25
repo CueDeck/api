@@ -17,6 +17,6 @@ namespace Repositories.Interfaces
         Task DeleteAsync(long id);
 
         Task<int> GetCountBySpectacle(long spectacleId);
-        Task<PagingResult<SceneEntity>> GetScenesBySequence(long sequenceId, int index = 0, int count = 10);
+        Task<PagingResult<(long IdSequenceScene, SceneEntity Scene)>> GetScenesBySequence(long sequenceId, int index = 0, int count = 10);
     }
 }
