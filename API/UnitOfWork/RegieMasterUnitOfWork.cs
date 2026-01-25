@@ -49,6 +49,10 @@ public class RegieMasterUnitOfWork : BaseUnitOfWork, IRegieMasterUnitOfWork
     public IUserRepository Users
         => _users ??= new UserRepository(Context);
 
+    private ISequenceSceneRepository? _sequenceScenes;
+    public ISequenceSceneRepository SequenceScenes
+        => _sequenceScenes ??= new SequenceSceneRepository(Context);
+
     public override Task<int> SaveChangesAsync()
         => base.SaveChangesAsync();
 

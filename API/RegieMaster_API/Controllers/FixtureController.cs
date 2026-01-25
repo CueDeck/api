@@ -239,5 +239,26 @@ namespace RegieMaster_API.Controllers
             var fixtures = await (_service as dynamic).GetUnusedFixtures(spectacleId, sceneId);
             return Ok(fixtures);
         }
+
+
+        /// <summary>
+        /// Retrieves configurations for a SpectacleFixture.
+        /// </summary
+        [HttpGet("{fixtureId}/configurations")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> getConfigurationsForFixture(long fixtureId)
+        {
+            _logger.LogInformation("Fetching configurations from fixture with id : {fixtureId}", fixtureId);
+            try
+            {
+                var result = await _service.GetConfig(fixtureId);
+                return Ok(result);
+            } catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error fetching configurations for fixture with id : {fixtureId}", fixtureId);
+                return NotFound("Fixture not found.");
+            }
+        }
     }
 }

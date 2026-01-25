@@ -10,5 +10,7 @@ namespace RegieMaster.Services.Interfaces
         Task<IEnumerable<FixtureDto>> GetFixturesBySpectacle(long spectacleId);
         Task<IEnumerable<FixtureDto>> GetFixturesByScene(long sceneId);
         Task<IEnumerable<FixtureDto>> GetUnusedFixtures(long spectacleId, long sceneId);
+        Task<IEnumerable<SceneDetailChannelDto>> GetConfig(long id);
+
     }
 }

@@ -45,5 +45,7 @@ namespace Repositories.Interfaces
         Task<FixtureEntity> AddAsync(string name, string manufacturer, string reference);
         Task UpdateAsync(long id, string name, string manufacturer, string reference);
         Task DeleteAsync(long id);
+
+        Task<(SpectacleFixtureEntity Fixture, List<SpectacleFixtureConfigurationEntity> Configurations)> GetByIdWithConfigurationsAsync(long id);
     }
 }

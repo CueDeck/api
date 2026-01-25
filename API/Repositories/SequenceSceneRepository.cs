@@ -29,15 +29,17 @@ namespace Repositories
             await _context.SequenceScenesSet.AddAsync(sequenceScene);
         }
 
-        public async Task RemoveSceneFromSequenceAsync(long sequenceId, long sceneId)
+        public async Task<bool> RemoveSceneFromSequenceAsync(long sceneId)
         {
             var sequenceScene = await _context.SequenceScenesSet
-                .FirstOrDefaultAsync(ss => ss.IdSequence == sequenceId && ss.IdScene == sceneId);
+                .FirstOrDefaultAsync(ss => ss.Id == sceneId);
 
-            if (sequenceScene != null)
+            if (sequenceScene is null)
             {
-                _context.SequenceScenesSet.Remove(sequenceScene);
+                return false;
             }
+            _context.SequenceScenesSet.Remove(sequenceScene);
+            return true;
         }
     }
 }
