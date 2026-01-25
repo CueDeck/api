@@ -209,12 +209,27 @@ namespace Repositories
             return _context.ScenesSet.CountAsync(s => s.IdSpectacle == spectacleId);
         }
 
-        public Task<PagingResult<SceneEntity>> GetScenesBySequence(
+        public async Task<PagingResult<(long IdSequenceScene, SceneEntity Scene)>> GetScenesBySequence(
             long sequenceId,
             int index = 0,
             int count = 10)
         {
-            return Find(s => s.SequenceScenes.Any(ss => ss.IdSequence == sequenceId), index, count);
+            var query = _context.SequenceScenesSet
+                .Where(ss => ss.IdSequence == sequenceId)
+                .Include(ss => ss.Scene)
+                .AsQueryable();
+
+            var total = await query.CountAsync();
+
+            var page = await query
+                .OrderBy(ss => ss.Classify)
+                .Skip(index * count)
+                .Take(count)
+                .ToListAsync();
+
+            var tuples = page.Select(ss => (IdSequenceScene: ss.Id, Scene: ss.Scene!)).ToList();
+
+            return new PagingResult<(long IdSequenceScene, SceneEntity Scene)>(tuples, total, index, count);
         }
     }
 }

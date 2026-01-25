@@ -140,17 +140,19 @@ namespace RegieMaster.Services
             return await _unitOfWork.Scenes.GetCountBySpectacle(spectacleId);
         }
 
-        public async Task<PagingResult<SceneDto>> GetBySequence(long sequenceId, int index = 0, int count = 10)
+        public async Task<PagingResult<SequenceSceneDto>> GetBySequence(long sequenceId, int index = 0, int count = 10)
         {
             var result = await _unitOfWork.Scenes.GetScenesBySequence(sequenceId, index, count);
 
-            return new PagingResult<SceneDto>
-            {
-                TotalCount = result.TotalCount,
-                PageIndex = result.PageIndex,
-                CountPerPage = result.CountPerPage,
-                Items = result.Items.Select(SceneMapper.ToDto)
-            };
+            var items = result.Items
+                .Select(t => new SequenceSceneDto
+                {
+                    IdSequenceScene = t.IdSequenceScene,
+                    Scene = SceneMapper.ToDto(t.Scene)
+                })
+                .ToList();
+
+            return new PagingResult<SequenceSceneDto>(items, result.TotalCount, result.PageIndex, result.CountPerPage);
         }
 
         public async Task<SceneDetailDto?> GetDetail(long id)
@@ -198,12 +200,6 @@ namespace RegieMaster.Services
                 Name = scene.Name,
                 Channels = channelsDto
             };
-        }
-
-        public async Task<bool> RunScene(long sceneId)
-        {
-            var exists = await _unitOfWork.Scenes.GetById(sceneId);
-            return exists != null;
         }
     }
 }
