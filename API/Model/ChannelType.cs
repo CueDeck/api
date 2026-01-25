@@ -8,12 +8,36 @@ namespace Model
 {
     public enum ChannelType
     {
+        GENERIC,
+        // Intensité
+        DIMMER,
+
+        // Couleurs
         RED,
         GREEN,
         BLUE,
-        DIMMER,
-        TILT,
+        WHITE,
+        AMBER,
+        UV,
+        COLOR_WHEEL,
+        CTC,
+
+        // Mouvements
         PAN,
-        GENERIC
+        TILT,
+
+        // Optique
+        SHUTTER,
+        ZOOM,
+        FOCUS,
+        IRIS,
+        FROST,
+
+        // Motifs
+        GOBO,
+
+        // Technique
+        CONTROL,
+        MACRO
     }
 }
