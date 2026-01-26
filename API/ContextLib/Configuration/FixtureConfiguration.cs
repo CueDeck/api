@@ -13,8 +13,6 @@ namespace ContextLib.Configuration
                 .WithOne(f => f.Fixture)
                 .HasForeignKey(fk => fk.IdFixture)
                 .OnDelete(DeleteBehavior.Cascade);
-
-
         }
     }
 }

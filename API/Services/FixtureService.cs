@@ -97,6 +97,7 @@ namespace RegieMaster.Services
         public async Task<FixtureDto?> Update(long id, FixtureDto input)
         {
             var existing = await _unitOfWork.Fixtures.GetById(id);
+            existing.Modes = await _unitOfWork.Fixtures.GetAllModes(id);
             if (existing == null) return null;
 
             var incoming = FixtureMapper.ToEntity(input);
@@ -109,14 +110,18 @@ namespace RegieMaster.Services
             incoming.Modes ??= new List<ModeEntity>();
 
             var toRemoveModes = existing.Modes.Where(em => !incoming.Modes.Any(nm => nm.Id == em.Id)).ToList();
-            foreach (var rm in toRemoveModes) existing.Modes.Remove(rm);
+            foreach (var rm in toRemoveModes)
+            {
+                existing.Modes.Remove(rm);
+
+                await _unitOfWork.Modes.Delete(rm.Id);
+            }
 
             foreach (var nm in incoming.Modes)
             {
                 var em = existing.Modes.SingleOrDefault(x => x.Id == nm.Id);
                 if (em == null)
                 {
-                    // New mode: attach to fixture and initialize channels (numChannel starts at 0)
                     nm.Fixture = existing;
                     nm.Channels ??= new List<ChannelEntity>();
                     int idx = 0;
@@ -134,7 +139,11 @@ namespace RegieMaster.Services
                     nm.Channels ??= new List<ChannelEntity>();
 
                     var toRemoveCh = em.Channels.Where(ec => !nm.Channels.Any(nc => nc.Id == ec.Id)).ToList();
-                    foreach (var rc in toRemoveCh) em.Channels.Remove(rc);
+                    foreach (var rc in toRemoveCh)
+                    {
+                        em.Channels.Remove(rc);
+                        await _unitOfWork.Channels.Delete(rc.Id);
+                    }
 
                     foreach (var nc in nm.Channels)
                     {
@@ -142,17 +151,33 @@ namespace RegieMaster.Services
                         if (ec == null)
                         {
                             nc.Mode = em;
-                            int next = em.Channels.Any() ? em.Channels.Max(c => c.NumChannel) + 1 : 0;
-                            nc.NumChannel = next;
                             em.Channels.Add(nc);
                         }
                         else
                         {
-                            ec.NumChannel = nc.NumChannel;
                             ec.IsTechnical = nc.IsTechnical;
                             ec.Type = nc.Type;
                         }
                     }
+
+                    var ordered = new List<ChannelEntity>();
+                    foreach (var nc in nm.Channels)
+                    {
+                        var match = em.Channels.SingleOrDefault(c => c.Id == nc.Id) ?? em.Channels.SingleOrDefault(c => ReferenceEquals(c, nc));
+                        if (match != null)
+                        {
+                            ordered.Add(match);
+                            match.IsTechnical = nc.IsTechnical;
+                            match.Type = nc.Type;
+                        }
+                    }
+
+                    for (int i = 0; i < ordered.Count; i++)
+                    {
+                        ordered[i].NumChannel = i;
+                    }
+
+                    em.Channels = ordered;
                 }
             }
 
