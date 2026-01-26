@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Shared;
 using Microsoft.AspNetCore.Authorization;
 using RegieMaster.Services.Interfaces;
+using Microsoft.AspNetCore.Http.HttpResults;
 
 
 namespace RegieMaster_API.Controllers
@@ -258,6 +259,34 @@ namespace RegieMaster_API.Controllers
             {
                 _logger.LogError(ex, "Error fetching configurations for fixture with id : {fixtureId}", fixtureId);
                 return NotFound("Fixture not found.");
+            }
+        }
+
+
+        /// <summary>
+        /// Updates configurations for a SpectacleFixture.
+        /// </summary>
+        [HttpPut("{fixtureId}/configurations")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> UpdateConfiguration(long fixtureId, [FromBody] IEnumerable<ChannelUpdateConfigDto> configs)
+        {
+            try
+            {
+                var result = await _service.UpdateConfigs(fixtureId, configs);
+                if (result)
+                {
+                    return Ok();
+                }
+                else
+                {
+                    return NotFound("Fixture or configurations not found.");
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error updating configurations for fixture with id : {fixtureId}", fixtureId);
+                return StatusCode(StatusCodes.Status500InternalServerError, "An error occurred while updating configurations.");
             }
         }
     }
