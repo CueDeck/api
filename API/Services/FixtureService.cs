@@ -337,11 +337,11 @@ namespace RegieMaster.Services
                 fixtureId,
                 tupleConfig);
 
-            if (result)
-            {
-                await _unitOfWork.SaveChangesAsync();
-            }
-            return result;
+            if (!result) return false;
+            
+            var saved = await _unitOfWork.SaveChangesAsync();
+            
+            return saved > 0;
         }
     }
 }
