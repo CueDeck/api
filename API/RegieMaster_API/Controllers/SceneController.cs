@@ -18,6 +18,7 @@ namespace RegieMaster_API.Controllers
     [ApiController]
     [ApiVersion("2.0")]
     [Route("api/v{version:apiVersion}/scene")]
+    // [Authorize(Roles = "USER")]
     public class SceneController(ISceneService service, ILogger<SceneController> logger) : ControllerBase
     {
         private readonly ISceneService _service = service;
@@ -58,7 +59,7 @@ namespace RegieMaster_API.Controllers
         /// Retrieves a specific scene based on his identifier
         /// </summary>
         /// <remarks>This endpoint requires the user to be authorized with the "USER" role. </remarks>
-        /// <param name="id">Identifier of the fixture</param>
+        /// <param name="id">Identifier of the scene</param>
         /// <returns>An <see cref="IActionResult"/> containing the scene if the operation is successful.</returns>
         [HttpGet("{id:long}")]
         [ProducesResponseType(StatusCodes.Status200OK)]
@@ -103,19 +104,11 @@ namespace RegieMaster_API.Controllers
         }
 
         /// <summary>
-        /// Updates an existing scene with the specified ID using the provided data.
+        /// Updates an existing scene with the specified ID using the provided scene data.
         /// </summary>
-        /// <remarks>This endpoint requires the user to have the "USER" role. The scene data is provided
-        /// in the request body,  and the scene ID is specified as a query parameter.</remarks>
         /// <param name="id">The unique identifier of the scene to update.</param>
-        /// <param name="scene">The updated data for the scene.</param>
-        /// <returns>An <see cref="IActionResult"/> indicating the result of the operation: <list type="bullet">
-        /// <item><description><see cref="StatusCodes.Status201Created"/> if the scene was successfully
-        /// updated.</description></item> <item><description><see cref="StatusCodes.Status404NotFound"/> if no fixture
-        /// with the specified ID was found.</description></item> <item><description><see
-        /// cref="StatusCodes.Status401Unauthorized"/> if the user is not authorized to perform this
-        /// operation.</description></item> <item><description><see cref="StatusCodes.Status500InternalServerError"/> if
-        /// an unexpected error occurs.</description></item> </list></returns>
+        /// <param name="scene">The updated scene data.</param>
+        /// <returns>An IActionResult indicating the outcome of the update operation.</returns>
         [HttpPut("{id:long}")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -156,8 +149,12 @@ namespace RegieMaster_API.Controllers
         }
 
         /// <summary>
-        /// Add a SpectacleFixtureDto to a scene at the end of his list
+        /// Adds a fixture with a specified mode to a scene.
         /// </summary>
+        /// <param name="sceneId">The ID of the scene to which the fixture will be added.</param>
+        /// <param name="fixtureId">The ID of the fixture to add.</param>
+        /// <param name="modeId">The ID of the mode to assign to the fixture.</param>
+        /// <returns>An IActionResult indicating the result of the operation.</returns>
         [HttpPost("{sceneId:long}/fixtures")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -175,8 +172,12 @@ namespace RegieMaster_API.Controllers
         }
 
         /// <summary>
-        /// Remove a SpectacleFixtureDto to a scene
+        /// Removes a fixture from a scene by their respective IDs.
         /// </summary>
+        /// <param name="sceneId">The ID of the scene.</param>
+        /// <param name="fixtureId">The ID of the fixture to remove.</param>
+        /// <returns>Returns 200 OK if the fixture was removed; returns 404 Not Found if the scene or fixture does not exist or
+        /// is not linked.</returns>
         [HttpDelete("{sceneId:long}/fixtures/{fixtureId:long}")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -207,7 +208,11 @@ namespace RegieMaster_API.Controllers
             return Ok();
         }
 
-        /// <summary>Returns the number of scenes for a spectacle.</summary>
+        /// <summary>
+        /// Returns the count of items associated with the specified spectacle.
+        /// </summary>
+        /// <param name="spectacleId">The unique identifier of the spectacle.</param>
+        /// <returns>An HTTP 200 response containing the count.</returns>
         [HttpGet("count")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         public async Task<IActionResult> GetCountBySpectacle([FromQuery] long spectacleId)
@@ -216,7 +221,13 @@ namespace RegieMaster_API.Controllers
             return Ok(count);
         }
 
-        /// <summary>Retrieves scenes by sequence.</summary>
+        /// <summary>
+        /// Retrieves a paginated list of scenes associated with the specified sequence.
+        /// </summary>
+        /// <param name="sequenceId">The unique identifier of the sequence.</param>
+        /// <param name="index">The zero-based index of the first scene to retrieve.</param>
+        /// <param name="count">The maximum number of scenes to return.</param>
+        /// <returns>An IActionResult containing the list of scenes.</returns>
         [HttpGet("sequence/{sequenceId:long}")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         public async Task<IActionResult> GetScenesBySequence(long sequenceId, [FromQuery] int index = 0, [FromQuery] int count = 10)
@@ -225,7 +236,11 @@ namespace RegieMaster_API.Controllers
             return Ok(result);
         }
 
-        /// <summary>Retrieves detailed scene (alias of GetById with includes).</summary>
+        /// <summary>
+        /// Retrieves detailed information for a scene by its unique identifier.
+        /// </summary>
+        /// <param name="id">The unique identifier of the scene.</param>
+        /// <returns>An IActionResult containing the scene details if found; otherwise, a 404 Not Found response.</returns>
         [HttpGet("{id:long}/detail")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]

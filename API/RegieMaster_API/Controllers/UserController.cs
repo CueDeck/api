@@ -10,7 +10,7 @@ using System.Numerics;
 namespace RegieMaster_API.Controllers
 {
     /// <summary>
-    /// Controller for all user operations.
+    /// Admin controller for all user operations.
     /// </summary>
     /// <remarks>
     /// Initializes a new instance of the <see cref="UserController"/> class.
@@ -27,6 +27,12 @@ namespace RegieMaster_API.Controllers
         private readonly IUserService _service = service;
         private readonly ILogger<UserController> _logger = logger;
 
+        /// <summary>
+        /// Retrieves a paginated list of users.
+        /// </summary>
+        /// <param name="index">The zero-based index of the first item to retrieve.</param>
+        /// <param name="count">The maximum number of items to retrieve.</param>
+        /// <returns>An IActionResult containing the paginated list of items.</returns>
         [HttpGet]
         public async Task<IActionResult> GetAll(int index = 0, int count = 10)
         {
@@ -34,6 +40,11 @@ namespace RegieMaster_API.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Retrieves a user by their unique identifier.
+        /// </summary>
+        /// <param name="id">The unique identifier of the user to retrieve.</param>
+        /// <returns>An IActionResult containing the user if found; otherwise, a NotFound result.</returns>
         [HttpGet("{id}")]
         public async Task<IActionResult> GetById(long id)
         {
@@ -42,6 +53,11 @@ namespace RegieMaster_API.Controllers
             return Ok(user);
         }
 
+        /// <summary>
+        /// Creates a new user with the provided data.
+        /// </summary>
+        /// <param name="dto">The user data transfer object containing information for the new user.</param>
+        /// <returns>A 201 Created response with the created user if successful; otherwise, a 400 Bad Request response.</returns>
         [HttpPost]
         public async Task<IActionResult> Create([FromBody] UserDto dto)
         {
@@ -53,6 +69,12 @@ namespace RegieMaster_API.Controllers
             return CreatedAtAction(nameof(GetById), new { id = user.Id }, user);
         }
 
+        /// <summary>
+        /// Updates an existing user with the specified ID using the provided data.
+        /// </summary>
+        /// <param name="id">The ID of the user to update.</param>
+        /// <param name="dto">The data to update the user with.</param>
+        /// <returns>An IActionResult containing the updated user or a NotFound result if the user does not exist.</returns>
         [HttpPut("{id}")]
         public async Task<IActionResult> Update(long id, [FromBody] UserDto dto)
         {
@@ -61,6 +83,11 @@ namespace RegieMaster_API.Controllers
             return Ok(user);
         }
 
+        /// <summary>
+        /// Deletes the resource with the specified identifier.
+        /// </summary>
+        /// <param name="id">The identifier of the resource to delete.</param>
+        /// <returns>No content if the resource was deleted; NotFound if the resource does not exist.</returns>
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(long id)
         {
