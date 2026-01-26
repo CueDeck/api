@@ -92,41 +92,6 @@ namespace Repositories
                 .ToListAsync();
         }
 
-        // TODO: Change the logic to get all the spectaclefixture in the spectacle but not in the scene
-        public async Task<List<FixtureEntity>> GetUnusedFixtures(long? spectacleId = null, long? sceneId = null)
-        {
-            IQueryable<FixtureEntity> allFixtures = _context.FixturesSet;
-
-            if (spectacleId.HasValue)
-            {
-                var usedFixtureIds = await _context.SpectacleFixturesSet
-                    .Where(sf => sf.IdSpectacle == spectacleId.Value)
-                    .Select(sf => sf.Mode.IdFixture)
-                    .Distinct()
-                    .ToListAsync();
-
-                return await allFixtures
-                    .Where(f => !usedFixtureIds.Contains(f.Id))
-                    .ToListAsync();
-            }
-
-            if (sceneId.HasValue)
-            {
-                var usedFixtureIds = await _context.ScenesSet
-                    .Where(s => s.Id == sceneId.Value)
-                    .SelectMany(s => s.SpectacleFixtures)
-                    .Select(sf => sf.Mode.IdFixture)
-                    .Distinct()
-                    .ToListAsync();
-
-                return await allFixtures
-                    .Where(f => !usedFixtureIds.Contains(f.Id))
-                    .ToListAsync();
-            }
-
-            return await allFixtures.ToListAsync();
-        }
-
         public async Task<IEnumerable<FixtureEntity>> GetAllAsync()
         {
             return await _context.FixturesSet.ToListAsync();
@@ -191,5 +156,7 @@ namespace Repositories
 
             return (fixture, configurations);
         }
+
+        
     }
 }

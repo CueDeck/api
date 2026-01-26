@@ -325,5 +325,23 @@ namespace RegieMaster.Services
                 .ToList();
             return channelsDto;
         }
+
+        public async Task<bool> UpdateConfigs(long fixtureId, IEnumerable<ChannelUpdateConfigDto> configs)
+        {
+            List<(long, int)> tupleConfig = [];
+            foreach (var conf in configs)
+            {
+                tupleConfig.Add((conf.ChannelId, conf.Value));
+            }
+            var result = await _unitOfWork.SpectacleFixtures.UpdateConfigs(
+                fixtureId,
+                tupleConfig);
+
+            if (result)
+            {
+                await _unitOfWork.SaveChangesAsync();
+            }
+            return result;
+        }
     }
 }

@@ -58,5 +58,20 @@ namespace Repositories
                 _context.SpectacleFixturesSet.Remove(spectacleFixture);
             }
         }
+
+        public async Task<bool> UpdateConfigs(long fixtureId, IEnumerable<(long, int)> configs)
+        {
+            foreach (var config in configs)
+            {
+                var conf = await _context.SpectacleFixtureConfigurationsSet.FirstOrDefaultAsync(c => c.IdSpectacleFixture == fixtureId && c.IdChannel == config.Item1);
+                if (conf == null)
+                {
+                    return false;
+                }
+                conf.Value = config.Item2;
+            }
+
+            return true;
+        }
     }
 }

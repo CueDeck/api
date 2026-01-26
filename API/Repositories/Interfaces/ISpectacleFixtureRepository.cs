@@ -20,6 +20,7 @@ namespace Repositories.Interfaces
 
         Task AddFixtureToSpectacleAsync(long spectacleId, long modeId, int address);
         Task RemoveFixtureFromSpectacleAsync(long fixtureId);
+        Task<bool> UpdateConfigs(long fixtureId, IEnumerable<(long, int)> configs);
     }
 }
 
