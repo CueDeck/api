@@ -116,10 +116,14 @@ namespace RegieMaster.Services
                 var em = existing.Modes.SingleOrDefault(x => x.Id == nm.Id);
                 if (em == null)
                 {
+                    // New mode: attach to fixture and initialize channels (numChannel starts at 0)
                     nm.Fixture = existing;
-                    if (nm.Channels != null)
+                    nm.Channels ??= new List<ChannelEntity>();
+                    int idx = 0;
+                    foreach (var ch in nm.Channels)
                     {
-                        foreach (var ch in nm.Channels) ch.Mode = nm;
+                        ch.Mode = nm;
+                        ch.NumChannel = idx++;
                     }
                     existing.Modes.Add(nm);
                 }
@@ -138,6 +142,8 @@ namespace RegieMaster.Services
                         if (ec == null)
                         {
                             nc.Mode = em;
+                            int next = em.Channels.Any() ? em.Channels.Max(c => c.NumChannel) + 1 : 0;
+                            nc.NumChannel = next;
                             em.Channels.Add(nc);
                         }
                         else
