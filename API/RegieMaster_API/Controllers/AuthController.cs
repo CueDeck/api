@@ -35,6 +35,11 @@ namespace RegieMaster_API.Controllers
         private readonly SignInManager<UserEntity> _signInManager = signInManager;
         private readonly ILogger<AuthController> _logger = logger;
 
+        /// <summary>
+        /// Registers a new user with the provided registration details.
+        /// </summary>
+        /// <param name="dto">The registration data for the new user.</param>
+        /// <returns>An IActionResult indicating the result of the registration attempt.</returns>
         [HttpPost("register")]
         public async Task<IActionResult> Register([FromBody]RegisterDto dto)
         {
@@ -57,6 +62,13 @@ namespace RegieMaster_API.Controllers
             return Ok();
         }
 
+        /// <summary>
+        /// Authenticates a user with the provided credentials and returns access and refresh tokens if successful.
+        /// </summary>
+        /// <param name="dto">The login credentials submitted by the user.</param>
+        /// <param name="jwt">Service for generating JWT access tokens.</param>
+        /// <param name="refreshTokens">Service for generating refresh tokens.</param>
+        /// <returns>An Ok result with token information if authentication succeeds; otherwise, Unauthorized.</returns>
         [HttpPost("login")]
         public async Task<IActionResult> Login(
             LoginDto dto,
@@ -86,7 +98,13 @@ namespace RegieMaster_API.Controllers
             });
         }
 
-
+        /// <summary>
+        /// Generates a new access token and refresh token using a valid refresh token.
+        /// </summary>
+        /// <param name="dto">The DTO containing the refresh token.</param>
+        /// <param name="jwt">Service for generating JWT access tokens.</param>
+        /// <param name="refreshTokens">Service for validating and rotating refresh tokens.</param>
+        /// <returns>An IActionResult containing the new tokens if successful; otherwise, Unauthorized.</returns>
         [HttpPost("refresh")]
         public async Task<IActionResult> Refresh(
             RefreshTokenDto dto,
@@ -105,7 +123,11 @@ namespace RegieMaster_API.Controllers
             });
         }
 
-
+        /// <summary>
+        /// Confirms a user's email address using the provided confirmation token.
+        /// </summary>
+        /// <param name="dto">The data transfer object containing the user ID and confirmation token.</param>
+        /// <returns>An IActionResult indicating the result of the email confirmation operation.</returns>
         [HttpGet("confirmEmail")]
         public async Task<IActionResult> ConfirmEmail([FromQuery] ConfirmEmailDto dto)
         {
@@ -120,6 +142,11 @@ namespace RegieMaster_API.Controllers
             return Ok();
         }
 
+        /// <summary>
+        /// Resends the email confirmation token to the user associated with the provided email address.
+        /// </summary>
+        /// <param name="dto">The data transfer object containing the user's email address.</param>
+        /// <returns>An HTTP 200 OK response.</returns>
         [HttpPost("resendConfirmationEmail")]
         public async Task<IActionResult> ResendConfirmationEmail(ForgotPasswordDto dto)
         {
@@ -132,6 +159,11 @@ namespace RegieMaster_API.Controllers
             return Ok();
         }
 
+        /// <summary>
+        /// Initiates the password reset process for a user identified by email.
+        /// </summary>
+        /// <param name="dto">The data transfer object containing the user's email address.</param>
+        /// <returns>An HTTP 200 response regardless of whether the user exists, to prevent user enumeration.</returns>
         [HttpPost("forgotPassword")]
         public async Task<IActionResult> ForgotPassword(ForgotPasswordDto dto)
         {
@@ -144,6 +176,12 @@ namespace RegieMaster_API.Controllers
             return Ok();
         }
 
+        /// <summary>
+        /// Resets a user's password using the provided reset token and new password.
+        /// </summary>
+        /// <param name="dto">The data transfer object containing the user's email, reset token, and new password.</param>
+        /// <returns>An Ok result if the password was reset or the user does not exist; otherwise, a BadRequest with error
+        /// descriptions.</returns>
         [HttpPost("resetPassword")]
         public async Task<IActionResult> ResetPassword(ResetPasswordDto dto)
         {
@@ -162,6 +200,11 @@ namespace RegieMaster_API.Controllers
             return Ok();
         }
 
+        /// <summary>
+        /// Manages two-factor authentication settings for the authenticated user.
+        /// </summary>
+        /// <param name="dto">Data transfer object containing two-factor authentication information.</param>
+        /// <returns>An IActionResult indicating the result of the operation.</returns>
         [HttpPost("manage/2fa")]
         [Authorize]
         public async Task<IActionResult> Manage2Fa(TwoFactorDto dto)
@@ -173,6 +216,10 @@ namespace RegieMaster_API.Controllers
             return Ok();
         }
 
+        /// <summary>
+        /// Retrieves information about the currently authenticated user.
+        /// </summary>
+        /// <returns>An Ok result containing the user's information if authenticated; otherwise, an Unauthorized result.</returns>
         [HttpGet("manage/info")]
         [Authorize]
         public async Task<IActionResult> GetManageInfo()
@@ -184,6 +231,11 @@ namespace RegieMaster_API.Controllers
             return Ok(UserMapper.ToDto(user));
         }
 
+        /// <summary>
+        /// Updates the authenticated user's username and email information.
+        /// </summary>
+        /// <param name="dto">The user data transfer object containing updated username and email.</param>
+        /// <returns>An IActionResult indicating the result of the update operation.</returns>
         [HttpPost("manage/info")]
         [Authorize]
         public async Task<IActionResult> UpdateManageInfo(UserDto dto)
@@ -202,6 +254,10 @@ namespace RegieMaster_API.Controllers
             return Ok(UserMapper.ToDto(user));
         }
 
+        /// <summary>
+        /// Retrieves the authenticated user's identifier.
+        /// </summary>
+        /// <returns>An HTTP 200 response containing the user's ID.</returns>
         [HttpGet("me")]
         [Authorize]
         public async Task<IActionResult> Me()

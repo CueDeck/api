@@ -6,9 +6,17 @@ using RegieMaster.Services.Interfaces;
 
 namespace RegieMaster_API.Controllers
 {
+    /// <summary>
+    /// API controller for managing sequences, providing endpoints for retrieval, creation, update, deletion, and scene
+    /// management within sequences.
+    /// </summary>
+    /// <param name="service">The service used to manage <see cref="SequenceDto"/> objects. This service provides the core business logic
+    /// for sequence-related operations.</param>
+    /// <param name="logger">The logger instance used to log diagnostic and operational information for the controller.</param>
     [ApiController]
     [ApiVersion("2.0")]
     [Route("api/v{version:apiVersion}/sequence")]
+    // [Authorize(Roles = "USER")]
     public class SequenceController(ISequenceService service, ILogger<SequenceController> logger) : ControllerBase
     {
         private readonly ISequenceService _service = service;
@@ -46,11 +54,10 @@ namespace RegieMaster_API.Controllers
         }
 
         /// <summary>
-        /// Retrieves a specific sequence based on his identifier
+        /// Retrieves a sequence by its unique identifier.
         /// </summary>
-        /// <remarks>This endpoint requires the user to be authorized with the "USER" role. </remarks>
-        /// <param name="id">Identifier of the fixture</param>
-        /// <returns>An <see cref="IActionResult"/> containing the sequence if the operation is successful.</returns>
+        /// <param name="id">The unique identifier of the sequence to retrieve.</param>
+        /// <returns>An IActionResult containing the sequence if found; otherwise, a 404 Not Found response.</returns>
         [HttpGet("{id}")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -183,7 +190,6 @@ namespace RegieMaster_API.Controllers
         /// Removes a specific scene from a sequence.
         /// </summary>
         /// <remarks>This endpoint requires the user to be authorized with the "USER" role. </remarks>
-        /// <param name="idSequence">Identifier of the sequence</param>
         /// <param name="idScene">Identifier of the scene</param>
         /// <returns>n <see cref="IActionResult"/> of wether the deletion worked or not</returns>
         [HttpDelete("scene/{idScene}")]
@@ -197,6 +203,12 @@ namespace RegieMaster_API.Controllers
             return Ok();
         }
 
+        /// <summary>
+        /// Updates the order of items within a sequence based on the provided list of IDs.
+        /// </summary>
+        /// <param name="idSequence">The identifier of the sequence to update.</param>
+        /// <param name="orderedIds">A list of item IDs representing the new order.</param>
+        /// <returns>An IActionResult indicating the result of the operation.</returns>
         [HttpPost("{idSequence}/reorder")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
