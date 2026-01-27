@@ -243,8 +243,10 @@ namespace RegieMaster_API.Controllers
 
 
         /// <summary>
-        /// Retrieves configurations for a SpectacleFixture.
-        /// </summary
+        /// Retrieves the configurations associated with the specified fixture.
+        /// </summary>
+        /// <param name="fixtureId">The unique identifier of the fixture.</param>
+        /// <returns>An IActionResult containing the fixture configurations if found; otherwise, a 404 Not Found response.</returns>
         [HttpGet("{fixtureId}/configurations")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]

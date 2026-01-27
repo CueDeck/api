@@ -37,6 +37,7 @@ namespace RegieMaster_API.Controllers
         public async Task<IActionResult> GetAll(int index = 0, int count = 10)
         {
             var result = await _service.GetAll(0, index, count);
+            _logger.LogTrace("Retrieved {Count} users starting from index {Index}.", result.Items.Count(), index);
             return Ok(result);
         }
 
@@ -49,7 +50,12 @@ namespace RegieMaster_API.Controllers
         public async Task<IActionResult> GetById(long id)
         {
             var user = await _service.GetById(id);
-            if (user == null) return NotFound();
+            if (user == null)
+            {
+                _logger.LogError("User with ID {UserId} not found.", id);
+                return NotFound();
+            }
+            _logger.LogTrace("User with ID {UserId} retrieved successfully.", id);
             return Ok(user);
         }
 
@@ -64,8 +70,10 @@ namespace RegieMaster_API.Controllers
             var user = await _service.Insert(null, dto);
             if (user == null)
             {
-                return BadRequest("Unable to create user.Verify that the email address is unique and that the password complies with the rules.");
+                _logger.LogError("Unable to create user. Verify that the email address is unique and that the password complies with the rules.");
+                return BadRequest("Unable to create user. Verify that the email address is unique and that the password complies with the rules.");
             }
+            _logger.LogTrace("User created with ID {UserId}", user.Id);
             return CreatedAtAction(nameof(GetById), new { id = user.Id }, user);
         }
 
@@ -79,7 +87,12 @@ namespace RegieMaster_API.Controllers
         public async Task<IActionResult> Update(long id, [FromBody] UserDto dto)
         {
             var user = await _service.Update(id, dto);
-            if (user == null) return NotFound();
+            if (user == null)
+            {
+                _logger.LogError("Unable to update user with ID {UserId}. User not found.", id);
+                return NotFound();
+            }
+            _logger.LogTrace("User with ID {UserId} updated successfully.", id);
             return Ok(user);
         }
 
@@ -92,7 +105,12 @@ namespace RegieMaster_API.Controllers
         public async Task<IActionResult> Delete(long id)
         {
             var success = await _service.Delete(id);
-            if (!success) return NotFound();
+            if (!success)
+            {
+                _logger.LogError("Unable to delete user with ID {UserId}. User not found.", id);
+                return NotFound();
+            }
+            _logger.LogTrace("User with ID {UserId} deleted successfully.", id);
             return NoContent();
         }
     }

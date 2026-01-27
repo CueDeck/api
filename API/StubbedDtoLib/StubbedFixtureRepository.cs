@@ -261,8 +261,6 @@ namespace StubbedLib
                 }
             ];
 
-        private int _lastId = 4;
-
         public Task<PagingResult<FixtureEntity>> GetAll(Expression<Func<FixtureEntity, bool>> predicate, int index = 0, int count = 10)
         {
             return Find(predicate, index, count);
