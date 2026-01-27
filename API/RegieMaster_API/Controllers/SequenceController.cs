@@ -216,7 +216,7 @@ namespace RegieMaster_API.Controllers
         /// <param name="idSequence">The identifier of the sequence to update.</param>
         /// <param name="orderedIds">A list of item IDs representing the new order.</param>
         /// <returns>An IActionResult indicating the result of the operation.</returns>
-        [HttpPost("{idSequence}/reorder")]
+        [HttpPut("{idSequence}/reorder")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         public async Task<IActionResult> UpdateSequenceOrder(long idSequence, [FromBody] List<long> orderedIds)

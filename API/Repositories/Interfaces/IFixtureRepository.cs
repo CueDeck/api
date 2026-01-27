@@ -38,14 +38,13 @@ namespace Repositories.Interfaces
         /// <param name="spectacleId">Optional spectacle ID.</param>
         /// <param name="sceneId">Optional scene ID.</param>
         /// <returns>List of unused fixtures.</returns>
-        Task<List<FixtureEntity>> GetUnusedFixtures(long? spectacleId = null, long? sceneId = null);
-
         Task<IEnumerable<FixtureEntity>> GetAllAsync();
         Task<FixtureEntity?> GetByIdAsync(long id);
         Task<FixtureEntity> AddAsync(string name, string manufacturer, string reference);
         Task UpdateAsync(long id, string name, string manufacturer, string reference);
         Task DeleteAsync(long id);
-
         Task<(SpectacleFixtureEntity Fixture, List<SpectacleFixtureConfigurationEntity> Configurations)> GetByIdWithConfigurationsAsync(long id);
+        
+
     }
 }

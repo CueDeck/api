@@ -30,6 +30,8 @@ namespace ContextLib
 
         public DbSet<ConfigurationEntity> ConfigurationsSet { get; set; }
 
+        public DbSet<SpectacleFixtureConfigurationEntity> SpectacleFixtureConfigurationsSet { get; set; }
+
         public DbSet<RefreshToken> RefreshTokens { get; set; }
 
         public DbSet<SequenceSpectacleEntity> SequenceSpectaclesSet { get; set; }

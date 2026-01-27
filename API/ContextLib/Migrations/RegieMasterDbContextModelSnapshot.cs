@@ -297,7 +297,7 @@ namespace ContextLib.Migrations
 
                     b.HasIndex("IdChannel");
 
-                    b.ToTable("SpectacleFixtureConfigurationEntity");
+                    b.ToTable("SpectacleFixtureConfigurationsSet");
                 });
 
             modelBuilder.Entity("Entities.SpectacleFixtureEntity", b =>

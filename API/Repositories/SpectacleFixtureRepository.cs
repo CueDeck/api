@@ -58,5 +58,32 @@ namespace Repositories
                 _context.SpectacleFixturesSet.Remove(spectacleFixture);
             }
         }
+
+        public async Task<bool> UpdateConfigs(long fixtureId, IEnumerable<(long, int)> configs)
+        {
+            // Vérifie que la fixture existe
+            var fixtureExists = await _context.SpectacleFixturesSet.AnyAsync(sf => sf.Id == fixtureId);
+            if (!fixtureExists) return false;
+
+            var channelIds = configs.Select(c => c.Item1).ToList();
+
+            // Charger les configurations existantes en une seule requête
+            var existingConfs = await _context.SpectacleFixtureConfigurationsSet
+                .Where(c => c.IdSpectacleFixture == fixtureId && channelIds.Contains(c.IdChannel))
+                .ToListAsync();
+
+            foreach (var (channelId, value) in configs)
+            {
+                var conf = existingConfs.SingleOrDefault(c => c.IdChannel == channelId);
+                if (conf != null)
+                {
+                    conf.Value = value;
+                    // Forcer EF Core à considérer la propriété comme modifiée
+                    _context.Entry(conf).Property(nameof(conf.Value)).IsModified = true;
+                }
+            }
+
+            return true;
+        }
     }
 }
