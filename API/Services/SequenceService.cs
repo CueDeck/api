@@ -186,22 +186,69 @@ namespace RegieMaster.Services
 
         public async Task UpdateSequenceOrder(long idSequence, List<long> orderedIds)
         {
-            var sequence = await _unitOfWork.Sequences.GetById(idSequence);
+            var sequence = await _unitOfWork.Sequences.GetByIdAsync(idSequence);
             if (sequence == null)
             {
                 throw new InvalidDataException("Séquence introuvable.");
             }
-            sequence.SequenceScenes ??= new List<SequenceSceneEntity>();
-            if (orderedIds.Count != sequence.SequenceScenes.Count ||
-                !orderedIds.All(id => sequence.SequenceScenes.Any(ss => ss.Id == id)))
+
+            // Charger explicitement les links SequenceScene pour cette séquence
+            var seqScenesPage = await _unitOfWork.SequenceScenes.Find(ss => ss.IdSequence == idSequence, 0, int.MaxValue);
+            var seqScenes = seqScenesPage.Items.ToList();
+
+            // Assurer la propriété pour le reste de la méthode
+            sequence.SequenceScenes = seqScenes;
+
+            // Préparer les listes existantes pour diagnostic si besoin
+            var existingLinkIds = sequence.SequenceScenes.Select(ss => ss.Id).ToList();
+            var existingSceneIds = sequence.SequenceScenes.Select(ss => ss.IdScene).ToList();
+
+            if (orderedIds.Count != sequence.SequenceScenes.Count)
             {
-                throw new InvalidDataException("Liste d'ids invalide pour le réordonnancement.");
+                var msg = $"Liste d'ids invalide pour le réordonnancement : counts mismatch. " +
+                          $"orderedIds.Count={orderedIds.Count}, sequence.SceneLinks.Count={sequence.SequenceScenes.Count}. " +
+                          $"orderedIds=[{string.Join(',', orderedIds)}], existingLinkIds=[{string.Join(',', existingLinkIds)}], existingSceneIds=[{string.Join(',', existingSceneIds)}].";
+                throw new InvalidDataException(msg);
             }
-            for (int i = 0; i < orderedIds.Count; i++)
+
+            // Cas 1 : orderedIds contient les IDs de liaison SequenceScene.Id
+            bool allAreLinkIds = orderedIds.All(id => existingLinkIds.Contains(id));
+            if (allAreLinkIds)
             {
-                var seqScene = sequence.SequenceScenes.First(ss => ss.Id == orderedIds[i]);
-                seqScene.Classify = i;
+                for (int i = 0; i < orderedIds.Count; i++)
+                {
+                    var seqScene = sequence.SequenceScenes.First(ss => ss.Id == orderedIds[i]);
+                    seqScene.Classify = i;
+                }
             }
+            else
+            {
+                // Cas 2 : orderedIds contient les Id de Scene (IdScene), possible répétition.
+                var missingSceneIds = orderedIds.Where(id => !existingSceneIds.Contains(id)).Distinct().ToList();
+                if (missingSceneIds.Any())
+                {
+                    var msg = $"Liste d'ids invalide pour le réordonnancement : certains sceneIds n'existent pas pour la séquence. " +
+                              $"missingSceneIds=[{string.Join(',', missingSceneIds)}], orderedIds=[{string.Join(',', orderedIds)}], existingSceneIds=[{string.Join(',', existingSceneIds)}], existingLinkIds=[{string.Join(',', existingLinkIds)}].";
+                    throw new InvalidDataException(msg);
+                }
+
+                var remaining = new List<SequenceSceneEntity>(sequence.SequenceScenes);
+
+                for (int i = 0; i < orderedIds.Count; i++)
+                {
+                    var sceneId = orderedIds[i];
+                    var match = remaining.FirstOrDefault(ss => ss.IdScene == sceneId);
+                    if (match == null)
+                    {
+                        var msg = $"Liste d'ids invalide pour le réordonnancement : pas assez d'occurrences pour sceneId={sceneId}. " +
+                                  $"orderedIds=[{string.Join(',', orderedIds)}], remainingSceneIds=[{string.Join(',', remaining.Select(r => r.IdScene))}].";
+                        throw new InvalidDataException(msg);
+                    }
+                    match.Classify = i;
+                    remaining.Remove(match);
+                }
+            }
+
             var saved = await _unitOfWork.SaveChangesAsync();
             if (saved <= 0)
             {
