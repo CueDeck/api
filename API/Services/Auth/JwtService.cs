@@ -17,21 +17,19 @@ namespace RegieMaster.Services.Auth
         public string GenerateAccessToken(UserEntity user)
         {
             var claims = new List<Claim>
-    {
-        new(ClaimTypes.NameIdentifier, user.Id.ToString()),
-        new(ClaimTypes.Email, user.Email!)
-    };
+            {
+                new(ClaimTypes.NameIdentifier, user.Id.ToString()),
+                new(ClaimTypes.Email, user.Email!),
+                new(ClaimTypes.Role, "USER")
+            };
 
             if (user.IsAdmin)
+            {
                 claims.Add(new Claim(ClaimTypes.Role, "ADMIN"));
+            }
 
-            var keyString = _config["Jwt:Key"]
-                ?? throw new InvalidOperationException("Jwt:Key is missing");
-
-            var key = new SymmetricSecurityKey(
-                Encoding.UTF8.GetBytes(keyString)
-            );
-
+            var keyString = _config["Jwt:Key"] ?? throw new InvalidOperationException("Jwt:Key is missing");
+            var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(keyString));
             var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
 
             var token = new JwtSecurityToken(
