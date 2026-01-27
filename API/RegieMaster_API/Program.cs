@@ -1,22 +1,23 @@
 using Asp.Versioning;
 using ContextLib;
 using Entities;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 using NSwag;
 using NSwag.Generation.Processors.Security;
 using RegieMaster.Services;
 using RegieMaster.Services.Auth;
+using RegieMaster.Services.EmailSender;
 using RegieMaster.Services.Interfaces;
+using Repositories;
+using Repositories.Interfaces;
 using Services;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.IdentityModel.Tokens;
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
 using System.Text;
 using UnitOfWork;
-using Repositories.Interfaces;
-using Repositories;
-using System.Security.Claims;
-using RegieMaster.Services.EmailSender;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -31,6 +32,8 @@ Console.WriteLine($"Chaîne de connexion utilisée : {connectionString}");
 
 builder.Services.AddDbContext<RegieMasterDbContext>(options =>
     options.UseNpgsql(connectionString, b => b.MigrationsAssembly("ContextLib")));
+
+JwtSecurityTokenHandler.DefaultInboundClaimTypeMap.Clear();
 
 builder.Services.AddControllers()
     .AddJsonOptions(options =>
@@ -75,38 +78,22 @@ builder.Services.AddAuthentication(options =>
 {
     options.TokenValidationParameters = new TokenValidationParameters
     {
-        ValidateIssuer = false,
-        ValidateAudience = false,
+        ValidateIssuer = true,
+        ValidIssuer = builder.Configuration["Jwt:Issuer"],
+        ValidateAudience = true,
+        ValidAudience = builder.Configuration["Jwt:Audience"],
         ValidateLifetime = true,
         ValidateIssuerSigningKey = true,
-        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"]!))
-    };
-
-    options.Events = new JwtBearerEvents
-    {
-        OnChallenge = context =>
-        {
-            context.HandleResponse();
-            context.Response.StatusCode = 401;
-            context.Response.ContentType = "application/json";
-            return context.Response.WriteAsync("{\"error\": \"Non autorisé. Token absent ou invalide.\"}");
-        }
+        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"]!)),
+        NameClaimType = ClaimTypes.NameIdentifier,
+        RoleClaimType = ClaimTypes.Role
     };
 });
 
-
-// builder.Services.AddDbContext<ApplicationDbContext>(
-//     options => options.UseInMemoryDatabase("AppDb"));
-
-
-// Stubbed service
-// builder.Services.AddSingleton<IFixtureRepository, StubbedFixtureRepository>();
-// builder.Services.AddSingleton<IFixtureService, FixtureService>();
-
-//builder.Services.AddScoped<ISceneRepository, StubbedSceneRepository>();
-// builder.Services.AddScoped<IUserRepository, StubbedUserRepository>();
-// builder.Services.AddScoped<IUserService, UserService>();
+builder.Services.AddScoped<IJwtService, JwtService>();
+builder.Services.AddScoped<IRefreshTokenService, RefreshTokenService>();
 builder.Services.AddSingleton<IEmailSender<UserEntity>, NoOpEmailSender>();
+
 
 // EF implementation
 builder.Services.AddScoped<IRegieMasterUnitOfWork, RegieMasterUnitOfWork>();
@@ -115,12 +102,6 @@ builder.Services.AddScoped<ISceneService, SceneService>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<ISpectacleService, SpectacleService>();
 builder.Services.AddScoped<ISequenceService, SequenceService>();
-
-
-builder.Services.AddScoped<IJwtService, JwtService>();
-builder.Services.AddScoped<IRefreshTokenService, RefreshTokenService>();
-builder.Services.AddControllers();
-
 
 builder.Services.AddApiVersioning(options =>
 {
@@ -168,7 +149,7 @@ builder.Services.AddOpenApiDocument(options => {
         Type = OpenApiSecuritySchemeType.ApiKey,
         Name = "Authorization",
         In = OpenApiSecurityApiKeyLocation.Header,
-        Description = "IDK."
+        Description = "Bearer {token}."
     });
     options.OperationProcessors.Add(
         new AspNetCoreOperationSecurityScopeProcessor("JWT"));
@@ -177,30 +158,7 @@ builder.Services.AddOpenApiDocument(options => {
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
-builder.Services.AddAuthorizationBuilder()
-    .AddPolicy("RequireAdministratorRole", policy => policy.RequireRole("ADMIN"));
-
 var app = builder.Build();
-
-
-app.MapGroup("auth")
-    .MapIdentityApi<UserEntity>()
-    .WithTags("Auth");
-
-
-//route pour recuperer l'id user, necessaire pour le php
-var authGroup = app.MapGroup("auth").WithTags("Auth");
-
-authGroup.MapGet("/me", async (ClaimsPrincipal user, UserManager<UserEntity> userManager) =>
-{
-    var userId = user.FindFirstValue(ClaimTypes.NameIdentifier);
-
-    if (userId == null) return Results.Unauthorized();
-
-    return Results.Ok(new { id = userId });
-})
-.RequireAuthorization();
-
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
