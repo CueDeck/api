@@ -146,7 +146,7 @@ namespace RegieMaster.Services
             }
             else
             {
-                throw new Exception("error suppr non detecter");
+                throw new ArgumentNullException("error suppr non detecter");
             }
             return result;
         }

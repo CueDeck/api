@@ -77,11 +77,6 @@ namespace Services
 
             var result = await _userManager.UpdateAsync(user);
 
-            //if (!result.Succeeded)
-            //{
-                
-            //}
-
             return UserMapper.ToDto(user);
         }
 

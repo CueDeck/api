@@ -201,11 +201,6 @@ namespace RegieMaster_API.Controllers
                 bool success = await _service.DeleteSpectacleFixture(idSpectacleFixture);
                 if (!success) return NotFound("SpectacleFixture not found.");
                 return Ok();
-            
-            //catch
-            //{
-            //    return BadRequest("Bad content.");
-            //}
         }
 
         /// <summary>

@@ -23,9 +23,9 @@ namespace StubbedContextLib
         {
         }
 
-        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        protected override void OnModelCreating(ModelBuilder builder)
         {
-            base.OnModelCreating(modelBuilder);
+            base.OnModelCreating(builder);
 
             // Seed a minimal coherent graph to validate migrations and database creation
             var admin = new UserEntity
@@ -48,35 +48,35 @@ namespace StubbedContextLib
 
             user.PasswordHash = hasher.HashPassword(user, "tech123");
 
-            modelBuilder.Entity<UserEntity>().HasData(admin, user);
+            builder.Entity<UserEntity>().HasData(admin, user);
 
-            modelBuilder.Entity<FixtureEntity>().HasData(
+            builder.Entity<FixtureEntity>().HasData(
                 new FixtureEntity { Id = 1, Name = "Wash 200", Manufacturer = "BeamCo", Reference = "BW-200" },
                 new FixtureEntity { Id = 2, Name = "Spot 150", Manufacturer = "LightWorks", Reference = "SP-150" }
             );
 
-            modelBuilder.Entity<ModeEntity>().HasData(
+            builder.Entity<ModeEntity>().HasData(
                 new ModeEntity { Id = 1, Name = "RGB 12ch", IdFixture = 1 },
                 new ModeEntity { Id = 2, Name = "Basic 8ch", IdFixture = 2 }
             );
 
-            modelBuilder.Entity<SpectacleEntity>().HasData(
+            builder.Entity<SpectacleEntity>().HasData(
                 new SpectacleEntity { Id = 1, Name = "Demo Show" }
             );
 
-            modelBuilder.Entity<SpectacleFixtureEntity>().HasData(
+            builder.Entity<SpectacleFixtureEntity>().HasData(
                 new SpectacleFixtureEntity { Id = 1, Address = 1, IdSpectacle = 1, IdMode = 1 },
                 new SpectacleFixtureEntity { Id = 2, Address = 17, IdSpectacle = 1, IdMode = 2 }
             );
 
-            modelBuilder.Entity<ChannelEntity>().HasData(
+            builder.Entity<ChannelEntity>().HasData(
                 new ChannelEntity { Id = 1, Type = ChannelType.RED, IsTechnical = false, NumChannel = 1, IdMode = 1 },
                 new ChannelEntity { Id = 2, Type = ChannelType.GREEN, IsTechnical = false, NumChannel = 2, IdMode = 1 },
                 new ChannelEntity { Id = 3, Type = ChannelType.BLUE, IsTechnical = false, NumChannel = 3, IdMode = 1 },
                 new ChannelEntity { Id = 4, Type = ChannelType.RED, IsTechnical = true, NumChannel = 1, IdMode = 2 }
             );
 
-            modelBuilder.Entity<SequenceEntity>().HasData(
+            builder.Entity<SequenceEntity>().HasData(
                 new SequenceEntity
                 {
                     Id = 1,
@@ -86,7 +86,7 @@ namespace StubbedContextLib
                 }
             );
 
-            modelBuilder.Entity<SceneEntity>().HasData(
+            builder.Entity<SceneEntity>().HasData(
                 new SceneEntity
                 {
                     Id = 1,
@@ -111,27 +111,27 @@ namespace StubbedContextLib
                 }
             );
 
-            modelBuilder.Entity<UserFixtureEntity>().HasData(
+            builder.Entity<UserFixtureEntity>().HasData(
                 new UserFixtureEntity { IdUser = 1, IdFixture = 1 },
                 new UserFixtureEntity { IdUser = 2, IdFixture = 2 }
             );
 
-            modelBuilder.Entity<UserSpectacleEntity>().HasData(
+            builder.Entity<UserSpectacleEntity>().HasData(
                 new UserSpectacleEntity { IdUser = 1, IdSpectacle = 1 },
                 new UserSpectacleEntity { IdUser = 2, IdSpectacle = 1 }
             );
 
-            modelBuilder.Entity<SequenceSceneEntity>().HasData(
+            builder.Entity<SequenceSceneEntity>().HasData(
                 new SequenceSceneEntity { IdSequence = 1, IdScene = 1, Classify = 1 },
                 new SequenceSceneEntity { IdSequence = 1, IdScene = 2, Classify = 2 }
             );
 
-            modelBuilder.Entity<SceneSpectacleFixtureEntity>().HasData(
+            builder.Entity<SceneSpectacleFixtureEntity>().HasData(
                 new SceneSpectacleFixtureEntity { IdScene = 1, IdSpectacleFixture = 1 },
                 new SceneSpectacleFixtureEntity { IdScene = 2, IdSpectacleFixture = 2 }
             );
 
-            modelBuilder.Entity<ConfigurationEntity>().HasData(
+            builder.Entity<ConfigurationEntity>().HasData(
                 new ConfigurationEntity { IdScene = 1, IdChannel = 1, Value = 255 },
                 new ConfigurationEntity { IdScene = 1, IdChannel = 2, Value = 200 },
                 new ConfigurationEntity { IdScene = 1, IdChannel = 3, Value = 180 },

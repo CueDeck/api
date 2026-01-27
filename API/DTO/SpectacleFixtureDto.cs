@@ -12,9 +12,9 @@ namespace DTO
 
         public int Address { get; set; }
 
-        public string Name { get; set; }
+        public string? Name { get; set; }
 
-        public ModeDto Mode { get; set; }
+        public ModeDto? Mode { get; set; }
 
     }
 }
