@@ -15,6 +15,7 @@ using System.Text;
 using UnitOfWork;
 using Repositories.Interfaces;
 using Repositories;
+using System.Security.Claims;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -180,7 +181,7 @@ builder.Services.AddAuthorizationBuilder()
 var app = builder.Build();
 
 
-/*app.MapGroup("auth")
+app.MapGroup("auth")
     .MapIdentityApi<UserEntity>()
     .WithTags("Auth");
 
@@ -196,7 +197,7 @@ authGroup.MapGet("/me", async (ClaimsPrincipal user, UserManager<UserEntity> use
 
     return Results.Ok(new { id = userId });
 })
-.RequireAuthorization();*/
+.RequireAuthorization();
 
 
 // Configure the HTTP request pipeline.
