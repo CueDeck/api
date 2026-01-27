@@ -16,6 +16,7 @@ using UnitOfWork;
 using Repositories.Interfaces;
 using Repositories;
 using System.Security.Claims;
+using RegieMaster.Services.EmailSender;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -105,6 +106,7 @@ builder.Services.AddAuthentication(options =>
 //builder.Services.AddScoped<ISceneRepository, StubbedSceneRepository>();
 // builder.Services.AddScoped<IUserRepository, StubbedUserRepository>();
 // builder.Services.AddScoped<IUserService, UserService>();
+builder.Services.AddSingleton<IEmailSender<UserEntity>, NoOpEmailSender>();
 
 // EF implementation
 builder.Services.AddScoped<IRegieMasterUnitOfWork, RegieMasterUnitOfWork>();
