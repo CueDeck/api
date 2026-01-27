@@ -55,7 +55,7 @@ namespace Shared
             if (existing == null) return null;
 
             var entityType = context.Model.FindEntityType(typeof(TEntity));
-            var keyNames = entityType.FindPrimaryKey().Properties.Select(p => p.Name).ToHashSet();
+            var keyNames = entityType!.FindPrimaryKey()!.Properties.Select(p => p.Name).ToHashSet();
 
             var props = typeof(TEntity).GetProperties(BindingFlags.Public | BindingFlags.Instance)
                 .Where(pi => pi.CanRead && pi.CanWrite && !keyNames.Contains(pi.Name));

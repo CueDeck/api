@@ -168,6 +168,13 @@ namespace RegieMaster_API.Controllers
             return Ok(count);
         }
 
+        /// <summary>
+        /// Adds an existing scene to a specified sequence.
+        /// </summary>
+        /// <param name="idSequence">The identifier of the sequence to which the scene will be added.</param>
+        /// <param name="idScene">The identifier of the scene to add to the sequence.</param>
+        /// <returns>A 201 Created response with the new scene ID if successful; otherwise, a 400 Bad Request response if the
+        /// input is invalid.</returns>
         [HttpPost("{idSequence}/scene")]
         [ProducesResponseType(StatusCodes.Status201Created)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]

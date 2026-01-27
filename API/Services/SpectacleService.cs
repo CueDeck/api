@@ -124,7 +124,7 @@ namespace RegieMaster.Services
                 {
                     entity.Channels.Add(ch);
 
-                    ch.SpectacleFixtures ??= new List<SpectacleFixtureEntity>();
+                    ch.SpectacleFixtures ??= [];
                     if (!ch.SpectacleFixtures.Contains(entity))
                     {
                         ch.SpectacleFixtures.Add(entity);
@@ -134,7 +134,7 @@ namespace RegieMaster.Services
 
             var result = await _unitOfWork.SpectacleFixtures.Insert(entity);
             await _unitOfWork.SaveChangesAsync();
-            return result;
+            return result!;
         }
 
         public async Task<bool> DeleteSpectacleFixture(long idSpectacleFixture)

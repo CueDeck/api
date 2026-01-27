@@ -73,20 +73,11 @@ namespace RegieMaster_API.Controllers
         }
 
         /// <summary>
-        /// Inserts a new scene into the system.
+        /// Creates a new scene and associates it with the specified spectacle.
         /// </summary>
-        /// <remarks>This method requires the caller to be authorized with the "USER" role. The scene
-        /// data is provided in the request body as a <see cref="SceneDto"/> object.</remarks>
-        /// <param name="idSpectcale"></param>
-        /// <param name="scene">The scene data to be inserted. The <paramref name="scene"/> object must have an ID of 0 to indicate a
-        /// new scene.</param>
-        /// <returns>An <see cref="IActionResult"/> representing the result of the operation: <list type="bullet">
-        /// <item><description><see cref="StatusCodes.Status201Created"/> if the scene is successfully
-        /// created.</description></item> <item><description><see cref="StatusCodes.Status400BadRequest"/> if the
-        /// scene ID is not 0.</description></item> <item><description><see cref="StatusCodes.Status401Unauthorized"/>
-        /// if the user is not authorized to perform this action.</description></item> <item><description><see
-        /// cref="StatusCodes.Status500InternalServerError"/> if an unexpected error occurs.</description></item>
-        /// </list></returns>
+        /// <param name="idSpectacle">Optional spectacle ID to associate with the new scene.</param>
+        /// <param name="scene">The scene data to create.</param>
+        /// <returns>A 201 Created response with the created scene, or an error response if the request is invalid.</returns>
         [HttpPost]
         [ProducesResponseType(StatusCodes.Status201Created)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -192,9 +183,11 @@ namespace RegieMaster_API.Controllers
         }
 
         /// <summary>
-        /// Update all channel given with their new value
+        /// Updates the channel configurations for the specified scene.
         /// </summary>
-        /// <param name="configs"> An <see cref="IEnumerable{T}"/> contain the id of the channel and his new value</param>
+        /// <param name="sceneId">The unique identifier of the scene to update.</param>
+        /// <param name="configs">A collection of channel configuration updates to apply.</param>
+        /// <returns>Returns 200 OK if the update is successful; returns 404 Not Found if the scene does not exist.</returns>
         [HttpPut("{sceneId:long}/channels")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]

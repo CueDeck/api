@@ -18,10 +18,10 @@ using Repositories;
 
 var builder = WebApplication.CreateBuilder(args);
 
-var connectionString = builder.Configuration["CONNECTION_STRING"]
-                       ?? builder.Configuration.GetConnectionString("DefaultConnection");
+//var connectionString = builder.Configuration["CONNECTION_STRING"]
+//                       ?? builder.Configuration.GetConnectionString("DefaultConnection");
 
-//var connectionString = "Host=localhost;Port=5432;Database=regiemaster_db;Username=admin;Password=2707;Ssl Mode=Disable";
+var connectionString = "Host=localhost;Port=5432;Database=regiemaster_db;Username=admin;Password=root";
 
 
 
@@ -77,7 +77,7 @@ builder.Services.AddAuthentication(options =>
         ValidateAudience = false,
         ValidateLifetime = true,
         ValidateIssuerSigningKey = true,
-        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"]))
+        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"]!))
     };
 
     options.Events = new JwtBearerEvents
