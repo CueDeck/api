@@ -21,7 +21,7 @@ namespace RegieMaster_API.Controllers
     [ApiController]
     [ApiVersion("2.0")]
     [Route("api/v{version:apiVersion}/fixture")]
-    //[Authorize(Roles = "USER")]
+    [Authorize(Roles = "USER")]
     public class FixtureController(IFixtureService service, ILogger<FixtureController> logger) : ControllerBase
     {
         private readonly IFixtureService _service = service;

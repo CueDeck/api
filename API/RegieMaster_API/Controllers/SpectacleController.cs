@@ -1,5 +1,6 @@
 ﻿using Asp.Versioning;
 using DTO;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using RegieMaster.Services.Interfaces;
 using System.Text.Json;
@@ -18,6 +19,7 @@ namespace RegieMaster_API.Controllers
     [ApiController]
     [ApiVersion("2.0")]
     [Route("api/v{version:apiVersion}/spectacle")]
+    [Authorize(Roles = "USER")]
     public class SpectacleController(ISpectacleService service, ILogger<SpectacleController> logger) : ControllerBase
     {
         private readonly ISpectacleService _service = service;

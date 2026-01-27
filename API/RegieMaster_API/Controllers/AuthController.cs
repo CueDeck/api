@@ -26,7 +26,6 @@ namespace RegieMaster_API.Controllers
     [ApiController]
     [ApiVersion("2.0")]
     [Route("api/v{version:apiVersion}/auth")]
-    //[Authorize(Roles = "ADMIN")]
     public class AuthController(UserManager<UserEntity> userManager, SignInManager<UserEntity> signInManager, ILogger<AuthController> logger
             //IEmailSender emailSender
             ) : ControllerBase

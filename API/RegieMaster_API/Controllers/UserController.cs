@@ -21,7 +21,7 @@ namespace RegieMaster_API.Controllers
     [ApiController]
     [ApiVersion("2.0")]
     [Route("api/v{version:apiVersion}/user")]
-    // [Authorize(Roles = "ADMIN")]
+    [Authorize(Roles = "ADMIN")]
     public class UserController(IUserService service, ILogger<UserController> logger) : ControllerBase
     {
         private readonly IUserService _service = service;
