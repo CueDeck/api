@@ -1,5 +1,6 @@
 ﻿using Asp.Versioning;
 using DTO;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using RegieMaster.Services.Interfaces;
@@ -18,7 +19,7 @@ namespace RegieMaster_API.Controllers
     [ApiController]
     [ApiVersion("2.0")]
     [Route("api/v{version:apiVersion}/scene")]
-    // [Authorize(Roles = "USER")]
+    [Authorize(Roles = "USER")]
     public class SceneController(ISceneService service, ILogger<SceneController> logger) : ControllerBase
     {
         private readonly ISceneService _service = service;

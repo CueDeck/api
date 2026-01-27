@@ -1,5 +1,6 @@
 ﻿using Asp.Versioning;
 using DTO;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using RegieMaster.Services.Interfaces;
@@ -16,7 +17,7 @@ namespace RegieMaster_API.Controllers
     [ApiController]
     [ApiVersion("2.0")]
     [Route("api/v{version:apiVersion}/sequence")]
-    // [Authorize(Roles = "USER")]
+    [Authorize(Roles = "USER")]
     public class SequenceController(ISequenceService service, ILogger<SequenceController> logger) : ControllerBase
     {
         private readonly ISequenceService _service = service;
