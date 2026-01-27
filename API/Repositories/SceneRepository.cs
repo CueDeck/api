@@ -65,7 +65,7 @@ namespace Repositories
 
             var mode = await _context.ModesSet.Include(s => s.Channels).FirstOrDefaultAsync(c => c.Id == spectacleFixture.IdMode);
 
-            foreach (var ch in mode.Channels)
+            foreach (var ch in mode!.Channels)
             {
                 var exists = await _context.Set<ConfigurationEntity>()
                     .AnyAsync(c => c.IdScene == sceneId && c.IdChannel == ch.Id);
@@ -233,7 +233,7 @@ namespace Repositories
             return new PagingResult<(long IdSequenceScene, SceneEntity Scene)>(tuples, total, index, count);
         }
 
-        public async Task<SceneEntity?> Update(long id, SceneEntity t)
+        public new async Task<SceneEntity?> Update(long id, SceneEntity t)
         {
             var existing = await _context.ScenesSet.FindAsync(id);
             if (existing == null) return null;
@@ -245,7 +245,7 @@ namespace Repositories
             var mappedPropertyNames = entityType.GetProperties().Select(p => p.Name).ToHashSet();
 
             // récupérer la clé primaire pour l'exclure
-            var keyNames = entityType.FindPrimaryKey().Properties.Select(p => p.Name).ToHashSet();
+            var keyNames = entityType!.FindPrimaryKey()!.Properties.Select(p => p.Name).ToHashSet();
 
             var props = typeof(SceneEntity).GetProperties(BindingFlags.Public | BindingFlags.Instance)
                 .Where(pi => pi.CanRead && pi.CanWrite && !keyNames.Contains(pi.Name) && mappedPropertyNames.Contains(pi.Name));

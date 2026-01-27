@@ -97,7 +97,7 @@ namespace RegieMaster.Services
         public async Task<FixtureDto?> Update(long id, FixtureDto input)
         {
             var existing = await _unitOfWork.Fixtures.GetById(id);
-            existing.Modes = await _unitOfWork.Fixtures.GetAllModes(id);
+            existing!.Modes = await _unitOfWork.Fixtures.GetAllModes(id);
             if (existing == null) return null;
 
             var incoming = FixtureMapper.ToEntity(input);

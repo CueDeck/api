@@ -120,7 +120,7 @@ namespace Repositories
                 .ToListAsync();
         }
 
-        public async Task<SpectacleEntity?> Update(long id, SpectacleEntity updated)
+        public new async Task<SpectacleEntity?> Update(long id, SpectacleEntity updated)
         {
             var existing = await _context.SpectaclesSet
                 .Include(s => s.Users)
