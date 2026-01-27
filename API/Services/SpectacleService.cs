@@ -153,20 +153,68 @@ namespace RegieMaster.Services
 
         public async Task UpdateSpectacleOrder(long idSpectacle, List<long> orderedIds)
         {
-            var spectacle = await _unitOfWork.Spectacles.GetById(idSpectacle);
+            var spectacle = await _unitOfWork.Spectacles.GetByIdWithRelations(idSpectacle)
+                           ?? await _unitOfWork.Spectacles.GetById(idSpectacle);
+
             if (spectacle == null)
+                throw new InvalidDataException("Spectacle introuvable.");
+
+            // Récupérer d'abord les sequences liées (IDs)
+            var seqPage = await _unitOfWork.Sequences.Find(
+                s => s.SequenceSpectacles!.Any(ss => ss.IdSpectacle == idSpectacle),
+                0,
+                int.MaxValue
+            );
+            var sequenceEntities = seqPage.Items.ToList();
+
+            // Forcer le chargement des liens SequenceSpectacle pour chaque sequence (via GetByIdAsync)
+            var sequencesLinks = new List<SequenceSpectacleEntity>();
+            foreach (var seq in sequenceEntities)
             {
-                throw new InvalidDataException();
+                var fullSeq = await _unitOfWork.Sequences.GetByIdAsync(seq.Id);
+                if (fullSeq?.SequenceSpectacles != null)
+                {
+                    sequencesLinks.AddRange(fullSeq.SequenceSpectacles.Where(ss => ss.IdSpectacle == idSpectacle));
+                }
             }
-            var sequences = spectacle.SequenceSpectacles;
-            if (sequences.Count != orderedIds.Count || !orderedIds.All(id => sequences.Any(s => s.Id == id)))
+
+            if (sequencesLinks.Count != orderedIds.Count)
             {
-                throw new InvalidDataException();
+                throw new InvalidDataException($"Liste d'ids invalide pour le réordonnancement : attendu {sequencesLinks.Count} ids, reçu {orderedIds.Count}.");
             }
-            for (int i = 0; i < orderedIds.Count; i++)
+
+            var existingLinkIds = sequencesLinks.Select(s => s.Id).ToList();
+            var existingSequenceIds = sequencesLinks.Select(s => s.IdSequence).ToList();
+
+            bool allAreLinkIds = orderedIds.All(id => existingLinkIds.Contains(id));
+            bool allAreSequenceIds = orderedIds.All(id => existingSequenceIds.Contains(id));
+
+            if (!allAreLinkIds && !allAreSequenceIds)
             {
-                await _unitOfWork.Sequences.UpdateOrder(orderedIds[i], i);
+                throw new InvalidDataException("Liste d'ids invalide : envoyez soit les ids de liaison (SequenceSpectacle.Id) soit les ids de sequence (Sequence.Id).");
             }
+
+            var linkIds = new List<long>();
+            if (allAreLinkIds)
+            {
+                linkIds = orderedIds.ToList();
+            }
+            else
+            {
+                foreach (var seqId in orderedIds)
+                {
+                    var link = sequencesLinks.FirstOrDefault(s => s.IdSequence == seqId);
+                    if (link == null)
+                        throw new InvalidDataException($"Sequence id {seqId} non liée au spectacle.");
+                    linkIds.Add(link.Id);
+                }
+            }
+
+            for (int i = 0; i < linkIds.Count; i++)
+            {
+                await _unitOfWork.Sequences.UpdateOrder(linkIds[i], i);
+            }
+
             await _unitOfWork.SaveChangesAsync();
         }
 

@@ -226,6 +226,7 @@ namespace RegieMaster_API.Controllers
                     foreach (var el in body.EnumerateArray())
                     {
                         if (el.ValueKind == JsonValueKind.Number && el.TryGetInt64(out var v)) orderedIds.Add(v);
+                        else return BadRequest("Array must contain only numbers.");
                     }
                 }
                 else if (body.ValueKind == JsonValueKind.Object && body.TryGetProperty("orderedIds", out var prop) && prop.ValueKind == JsonValueKind.Array)
@@ -233,6 +234,7 @@ namespace RegieMaster_API.Controllers
                     foreach (var el in prop.EnumerateArray())
                     {
                         if (el.ValueKind == JsonValueKind.Number && el.TryGetInt64(out var v)) orderedIds.Add(v);
+                        else return BadRequest("orderedIds array must contain only numbers.");
                     }
                 }
                 else
@@ -243,8 +245,14 @@ namespace RegieMaster_API.Controllers
                 await _service.UpdateSpectacleOrder(idSpectacle, orderedIds);
                 return Ok();
             }
-            catch
+            catch (InvalidDataException ex)
             {
+                _logger.LogWarning(ex, "Invalid data when updating spectacle order for {IdSpectacle}", idSpectacle);
+                return BadRequest(ex.Message);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Unexpected error when updating spectacle order for {IdSpectacle}", idSpectacle);
                 return BadRequest("Bad content.");
             }
         }
