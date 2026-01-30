@@ -20,7 +20,7 @@ namespace RegieMaster.Services
         public async Task<PagingResult<SequenceDto>> GetAll(long id, int index = 0, int count = 10)
         {
             var entities = await _unitOfWork.Sequences.GetAll(
-                s => s.SequenceSpectacles!.OrderBy(ss => ss.Place).Any(ss => ss.IdSpectacle == id),
+                s => s.SequenceSpectacles!.OrderBy(ss => ss.Place).Any(ss => ss.IdSpectacle == id), //TODO : check that sequenceSpectacles is not null
                 index,
                 count
             );
@@ -34,7 +34,7 @@ namespace RegieMaster.Services
             };
         }
 
-        public async Task<SequenceDto?> GetById(long id)
+        public async Task<SequenceDto?> GetById(long id) // TODO: verify if i cannot do it better
         {
             var entity = await _unitOfWork.Sequences.GetByIdAsync(id);
             if (entity == null)
