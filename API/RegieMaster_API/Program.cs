@@ -4,6 +4,7 @@ using Entities;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
 using NSwag;
 using NSwag.Generation.Processors.Security;
@@ -11,6 +12,7 @@ using RegieMaster.Services;
 using RegieMaster.Services.Auth;
 using RegieMaster.Services.EmailSender;
 using RegieMaster.Services.Interfaces;
+using RegieMaster_API.IdentityCustomExtensions;
 using Repositories;
 using Repositories.Interfaces;
 using Services;
@@ -58,9 +60,7 @@ builder.Services.AddSwaggerGen(c =>
 builder.Services
     .AddIdentityApiEndpoints<UserEntity>(options =>
     {
-        /*options.SignIn.RequireConfirmedEmail = true;
         options.User.RequireUniqueEmail = true;
-        options.Password.RequiredLength = 8;*/
         options.Password.RequireDigit = true;
         options.Password.RequireUppercase = true;
         options.Password.RequireLowercase = true;
@@ -69,8 +69,8 @@ builder.Services
         options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
     })
     .AddRoles<IdentityRole<long>>()
-    .AddEntityFrameworkStores<RegieMasterDbContext>()
-    .AddDefaultTokenProviders();
+    .AddEntityFrameworkStores<RegieMasterDbContext>();
+
 
 
 
@@ -137,6 +137,13 @@ builder.Services.AddOpenApiDocument(options => {
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("UserOrAdmin",
+        policy => policy.RequireRole("USER", "ADMIN"));
+});
+
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -152,50 +159,9 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapGroup("auth")
-    .MapIdentityApi<UserEntity>()
+    .MapCustomIdentityApi<UserEntity>()
     .WithTags("Auth");
 
 app.MapControllers();
-
-using (var scope = app.Services.CreateScope())
-{
-    var context = scope.ServiceProvider.GetRequiredService<RegieMasterDbContext>();
-    int retries = 10;
-    bool migrationSucceeded = false;
-
-    while (retries > 0 && !migrationSucceeded)
-    {
-        try
-        {
-            Console.WriteLine($">>> Tentative de connexion à la base ({retries} essais restants)... <<<");
-
-            if (context.Database.CanConnect())
-            {
-                Console.WriteLine("Connexion établie ! Lancement de la migration...");
-                context.Database.Migrate();
-                Console.WriteLine(">>> MIGRATION REUSSIE ! <<<");
-                migrationSucceeded = true;
-            }
-            else
-            {
-                throw new Exception("La base n'est pas encore prête.");
-            }
-        }
-        catch (Exception ex)
-        {
-            retries--;
-            if (retries == 0)
-            {
-                Console.WriteLine(">>> ERREUR DEFINITIVE : La base n'a pas répondu à temps. <<<");
-                Console.WriteLine(ex.Message);
-            }
-            else
-            {
-                Console.WriteLine("La base démarre... On attend 5 secondes avant de réessayer.");
-                System.Threading.Thread.Sleep(5000);
-            }
-        }
-    }
-}
 
 app.Run();

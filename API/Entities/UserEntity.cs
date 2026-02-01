@@ -15,6 +15,11 @@ namespace Entities
         /// </summary>
         public bool IsAdmin { get; set; }
 
+        /// <summary>
+        /// Gets or sets the nickname of the user.
+        /// </summary>
+        public string? NickName { get; set; } = string.Empty;
+
         // Navigation property
         public ICollection<FixtureEntity> Fixtures { get; set; } = [];
 

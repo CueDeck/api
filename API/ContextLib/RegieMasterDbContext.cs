@@ -45,21 +45,24 @@ namespace ContextLib
         public RegieMasterDbContext(DbContextOptions<RegieMasterDbContext> options)
             : base(options)
         {
+            Database.EnsureCreated();
         }
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
-        {
-            if (!optionsBuilder.IsConfigured)
-            {
-                optionsBuilder.
-                UseSqlServer(@"Server=(localdb)\mssqllocaldb;Database=RegieMasterDb;Trusted_Connection=True;")
-                .ConfigureWarnings(warnings => warnings.Ignore(RelationalEventId.PendingModelChangesWarning));            
-            }             
+        {         
         }
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
+
+            string ROLE_ADMIN_ID = Guid.NewGuid().ToString();
+            string ROLE_USER_ID = Guid.NewGuid().ToString();
+
+            builder.Entity<IdentityRole<long>>().HasData(
+                new IdentityRole<long> { Id = 1, Name = "ADMIN", NormalizedName = "ADMIN"  },
+                new IdentityRole<long> { Id = 2, Name = "USER", NormalizedName = "USER" }
+            );
 
             builder.ApplyConfigurationsFromAssembly(typeof(RegieMasterDbContext).Assembly);
         }
