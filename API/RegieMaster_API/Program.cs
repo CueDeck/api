@@ -21,10 +21,10 @@ using UnitOfWork;
 
 var builder = WebApplication.CreateBuilder(args);
 
-var connectionString = builder.Configuration["CONNECTION_STRING"]
-                       ?? builder.Configuration.GetConnectionString("DefaultConnection");
+//var connectionString = builder.Configuration["CONNECTION_STRING"]
+//?? builder.Configuration.GetConnectionString("DefaultConnection");
 
-// var connectionString = "Host=localhost;Port=5432;Database=regiemaster_db;Username=admin;Password=root";
+var connectionString = "Host=localhost;Port=5432;Database=regiemaster_db;Username=admin;Password=root";
 
 
 
@@ -33,7 +33,7 @@ Console.WriteLine($"Chaîne de connexion utilisée : {connectionString}");
 builder.Services.AddDbContext<RegieMasterDbContext>(options =>
     options.UseNpgsql(connectionString, b => b.MigrationsAssembly("ContextLib")));
 
-JwtSecurityTokenHandler.DefaultInboundClaimTypeMap.Clear();
+//JwtSecurityTokenHandler.DefaultInboundClaimTypeMap.Clear();
 
 builder.Services.AddControllers()
     .AddJsonOptions(options =>
@@ -56,9 +56,11 @@ builder.Services.AddSwaggerGen(c =>
 // Add services to the container.
 // Activate Identity APIs
 builder.Services
-    .AddIdentity<UserEntity, IdentityRole<long>>(options =>
+    .AddIdentityApiEndpoints<UserEntity>(options =>
     {
+        /*options.SignIn.RequireConfirmedEmail = true;
         options.User.RequireUniqueEmail = true;
+        options.Password.RequiredLength = 8;*/
         options.Password.RequireDigit = true;
         options.Password.RequireUppercase = true;
         options.Password.RequireLowercase = true;
@@ -66,33 +68,10 @@ builder.Services
         options.Lockout.MaxFailedAccessAttempts = 5;
         options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
     })
+    .AddRoles<IdentityRole<long>>()
     .AddEntityFrameworkStores<RegieMasterDbContext>()
     .AddDefaultTokenProviders();
 
-builder.Services.AddAuthentication(options =>
-{
-    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
-    options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
-})
-.AddJwtBearer(options =>
-{
-    options.TokenValidationParameters = new TokenValidationParameters
-    {
-        ValidateIssuer = false,
-        ValidIssuer = builder.Configuration["Jwt:Issuer"],
-        ValidateAudience = false,
-        ValidAudience = builder.Configuration["Jwt:Audience"],
-        ValidateLifetime = true,
-        ValidateIssuerSigningKey = true,
-        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes("T7KIlf/avflvCuhouGUd9hhNfXDCNrG3XQKEIBhIgG2WNtlNNkxLhE5IpaV5+Uz5FCUorO5zEfmbcmxYeJSuNw==")),
-        NameClaimType = ClaimTypes.NameIdentifier,
-        RoleClaimType = ClaimTypes.Role
-    };
-});
-
-builder.Services.AddScoped<IJwtService, JwtService>();
-builder.Services.AddScoped<IRefreshTokenService, RefreshTokenService>();
-builder.Services.AddSingleton<IEmailSender<UserEntity>, NoOpEmailSender>();
 
 
 // EF implementation
@@ -171,6 +150,10 @@ app.UseHttpsRedirection();
 
 app.UseAuthentication();
 app.UseAuthorization();
+
+app.MapGroup("auth")
+    .MapIdentityApi<UserEntity>()
+    .WithTags("Auth");
 
 app.MapControllers();
 
