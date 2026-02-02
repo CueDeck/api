@@ -19,22 +19,19 @@ namespace RegieMaster.Services
 
         public async Task<PagingResult<SequenceDto>> GetAll(long id, int index = 0, int count = 10)
         {
-            var entities = await _unitOfWork.Sequences.GetAll(
-                s => s.SequenceSpectacles!.OrderBy(ss => ss.Place).Any(ss => ss.IdSpectacle == id),
-                index,
-                count
-            );
+            var sequenceEntities = await _unitOfWork.Sequences.GetAllAsync(id, index, count);
+            var total = await GetCount(id);
 
             return new PagingResult<SequenceDto>
             {
-                TotalCount = entities.TotalCount,
-                PageIndex = entities.PageIndex,
-                CountPerPage = entities.CountPerPage,
-                Items = entities.Items.Select(SequenceMapper.ToDto)
+                TotalCount = total,
+                PageIndex = index,
+                CountPerPage = count,
+                Items = sequenceEntities.Select(SequenceMapper.ToDto)
             };
         }
 
-        public async Task<SequenceDto?> GetById(long id)
+        public async Task<SequenceDto?> GetById(long id) // TODO: verify if i cannot do it better
         {
             var entity = await _unitOfWork.Sequences.GetByIdAsync(id);
             if (entity == null)

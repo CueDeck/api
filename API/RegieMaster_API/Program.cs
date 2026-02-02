@@ -21,11 +21,10 @@ using UnitOfWork;
 
 var builder = WebApplication.CreateBuilder(args);
 
-var connectionString = builder.Configuration["CONNECTION_STRING"]
-                       ?? builder.Configuration.GetConnectionString("DefaultConnection");
+//var connectionString = builder.Configuration["CONNECTION_STRING"]
+//                       ?? builder.Configuration.GetConnectionString("DefaultConnection");
 
-// var connectionString = "Host=localhost;Port=5432;Database=regiemaster_db;Username=admin;Password=root";
-
+var connectionString = "Host=localhost;Port=5432;Database=regiemaster_db;Username=admin;Password=2707;Ssl Mode=Disable";
 
 
 Console.WriteLine($"Chaîne de connexion utilisée : {connectionString}");

@@ -210,7 +210,7 @@ namespace RegieMaster_API.Controllers
         /// </summary>
         /// <param name="idSpectacle">Spectacle id</param>
         /// <param name="body">Json array or object containing orderedIds</param>
-        [HttpPut("{idSpectacle}/fixture/order")]
+        [HttpPut("{idSpectacle}/order")]
         public async Task<IActionResult> UpdateSpectacleOrderByRoute(long idSpectacle, [FromBody] JsonElement body)
         {
             _logger.LogInformation("Updating spectacle order for spectacle with id: {idSpectacle} (alias route)", idSpectacle);
@@ -218,25 +218,41 @@ namespace RegieMaster_API.Controllers
             {
                 List<long> orderedIds = new();
 
+                JsonElement arrayElement;
+
                 if (body.ValueKind == JsonValueKind.Array)
                 {
-                    foreach (var el in body.EnumerateArray())
-                    {
-                        if (el.ValueKind == JsonValueKind.Number && el.TryGetInt64(out var v)) orderedIds.Add(v);
-                        else return BadRequest("Array must contain only numbers.");
-                    }
+                    arrayElement = body;
                 }
                 else if (body.ValueKind == JsonValueKind.Object && body.TryGetProperty("orderedIds", out var prop) && prop.ValueKind == JsonValueKind.Array)
                 {
-                    foreach (var el in prop.EnumerateArray())
-                    {
-                        if (el.ValueKind == JsonValueKind.Number && el.TryGetInt64(out var v)) orderedIds.Add(v);
-                        else return BadRequest("orderedIds array must contain only numbers.");
-                    }
+                    arrayElement = prop;
                 }
                 else
                 {
                     return BadRequest("Expected JSON array or object with 'orderedIds' array.");
+                }
+
+                foreach (var el in arrayElement.EnumerateArray())
+                {
+                    long v;
+                    if (el.ValueKind == JsonValueKind.Number && el.TryGetInt64(out v))
+                    {
+                        orderedIds.Add(v);
+                        continue;
+                    }
+
+                    if (el.ValueKind == JsonValueKind.String)
+                    {
+                        var s = el.GetString();
+                        if (!string.IsNullOrWhiteSpace(s) && long.TryParse(s.Trim(), out v))
+                        {
+                            orderedIds.Add(v);
+                            continue;
+                        }
+                    }
+
+                    return BadRequest("Array must contain only numbers or numeric strings.");
                 }
 
                 await _service.UpdateSpectacleOrder(idSpectacle, orderedIds);

@@ -19,15 +19,6 @@ namespace Repositories
             _context = context;
         }
 
-        public Task<PagingResult<SequenceEntity>> GetAllSequences(
-            Expression<Func<SequenceEntity, bool>> predicate,
-            SequenceOrderingCriteria criterium = SequenceOrderingCriteria.None,
-            int index = 0,
-            int count = 10)
-        {
-            return GetAll(predicate, index, count);
-        }
-
         public Task<PagingResult<SequenceEntity>> GetSequencesBySpectacle(
             long spectacleId,
             SequenceOrderingCriteria criterium = SequenceOrderingCriteria.None,
@@ -47,9 +38,27 @@ namespace Repositories
         }
 
 
-        public async Task<IEnumerable<SequenceEntity>> GetAllAsync()
+        public async Task<IEnumerable<SequenceEntity>> GetAllAsync(long idSpectacle, int index = 0, int count = 10)
         {
-            return await _context.SequencesSet.ToListAsync();
+
+            var query = _context.SequencesSet
+                .Where(s => s.SequenceSpectacles!.Any(ss => ss.IdSpectacle == idSpectacle))
+                .Include(s => s.SequenceSpectacles)
+                .Include(s => s.SequenceScenes)
+                .AsQueryable();
+
+            query = query.OrderBy(s =>
+                s.SequenceSpectacles
+                    .Where(ss => ss.IdSpectacle == idSpectacle)
+                    .Select(ss => (int?)ss.Place)
+                    .FirstOrDefault() ?? int.MaxValue);
+
+            if (index >= 0 && count > 0)
+            {
+                query = query.Skip(index * count).Take(count);
+            }
+
+            return await query.ToListAsync();
         }
 
         public async Task<SequenceEntity?> GetByIdAsync(long id)
