@@ -21,13 +21,13 @@ using UnitOfWork;
 
 var builder = WebApplication.CreateBuilder(args);
 
-//var connectionString = builder.Configuration["CONNECTION_STRING"]
-//                       ?? builder.Configuration.GetConnectionString("DefaultConnection");
+var connectionString = builder.Configuration["CONNECTION_STRING"]
+                       ?? builder.Configuration.GetConnectionString("DefaultConnection");
 
-var connectionString = "Host=localhost;Port=5432;Database=regiemaster_db;Username=admin;Password=2707;Ssl Mode=Disable";
+//var connectionString = "Host=localhost;Port=5432;Database=regiemaster_db;Username=admin;Password=2707;Ssl Mode=Disable";
 
 
-Console.WriteLine($"Chaîne de connexion utilisée : {connectionString}");
+Console.WriteLine($"Chaï¿½ne de connexion utilisï¿½e : {connectionString}");
 
 builder.Services.AddDbContext<RegieMasterDbContext>(options =>
     options.UseNpgsql(connectionString, b => b.MigrationsAssembly("ContextLib")));
@@ -44,7 +44,7 @@ builder.Services.AddControllers()
 // Configuration de Swagger pour accepter le polymorphisme
 builder.Services.AddSwaggerGen(c =>
 {
-    // Utilise le nom complet pour éviter les conflits de génération de schéma
+    // Utilise le nom complet pour ï¿½viter les conflits de gï¿½nï¿½ration de schï¿½ma
     c.CustomSchemaIds(type => type.FullName);
 
     // Support indispensable pour le polymorphisme System.Text.Json
@@ -183,18 +183,18 @@ using (var scope = app.Services.CreateScope())
     {
         try
         {
-            Console.WriteLine($">>> Tentative de connexion à la base ({retries} essais restants)... <<<");
+            Console.WriteLine($">>> Tentative de connexion ï¿½ la base ({retries} essais restants)... <<<");
 
             if (context.Database.CanConnect())
             {
-                Console.WriteLine("Connexion établie ! Lancement de la migration...");
+                Console.WriteLine("Connexion ï¿½tablie ! Lancement de la migration...");
                 context.Database.Migrate();
                 Console.WriteLine(">>> MIGRATION REUSSIE ! <<<");
                 migrationSucceeded = true;
             }
             else
             {
-                throw new Exception("La base n'est pas encore prête.");
+                throw new Exception("La base n'est pas encore prï¿½te.");
             }
         }
         catch (Exception ex)
@@ -202,12 +202,12 @@ using (var scope = app.Services.CreateScope())
             retries--;
             if (retries == 0)
             {
-                Console.WriteLine(">>> ERREUR DEFINITIVE : La base n'a pas répondu à temps. <<<");
+                Console.WriteLine(">>> ERREUR DEFINITIVE : La base n'a pas rï¿½pondu ï¿½ temps. <<<");
                 Console.WriteLine(ex.Message);
             }
             else
             {
-                Console.WriteLine("La base démarre... On attend 5 secondes avant de réessayer.");
+                Console.WriteLine("La base dï¿½marre... On attend 5 secondes avant de rï¿½essayer.");
                 System.Threading.Thread.Sleep(5000);
             }
         }
