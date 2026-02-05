@@ -25,6 +25,11 @@ namespace Model
 
         public ChannelModel(long id, ChannelType type, bool isTechnical, int numChannel, long idMode)
         {
+            if (numChannel < 0 || numChannel > 511)
+            {
+                throw new ArgumentException("numChannel value out of range");
+            }
+
             Id = id;
             Type = type;
             IsTechnical = isTechnical;

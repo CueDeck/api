@@ -52,8 +52,16 @@ namespace RegieMaster_API.Controllers
         public async Task<IActionResult> GetScene([FromQuery] long id, [FromQuery] int index = 0, [FromQuery] int count = 10, [FromQuery] string crtiteria = "ById")
         {
             _logger.LogInformation("Fetching scenes with index: {Index}, count: {Count}, criteria: {Criteria}", index, count, crtiteria);
-            var result = await _service.GetAll(id, index, count);
-            return Ok(result);
+            try
+            {
+                var result = await _service.GetAll(id, index, count);
+                return Ok(result);
+            }
+            catch (ArgumentException ex)
+            {
+                _logger.LogError(ex, "Invalid request parameters for fetching scenes.");
+                return BadRequest();
+            }
         }
 
         /// <summary>
@@ -68,9 +76,17 @@ namespace RegieMaster_API.Controllers
         public async Task<IActionResult> GetSceneById(long id)
         {
             _logger.LogInformation("Fetching scene with id: {Id}", id);
-            var result = await _service.GetById(id);
-            if (result == null) return NotFound("Scene not found.");
-            return Ok(result);
+            try
+            {
+                var result = await _service.GetById(id);
+                if (result == null) return NotFound("Scene not found.");
+                return Ok(result);
+            }
+            catch (ArgumentException ex)
+            {
+                _logger.LogError(ex, "Invalid request parameters for fetching scene by ID.");
+                return BadRequest();
+            }
         }
 
         /// <summary>
@@ -87,12 +103,20 @@ namespace RegieMaster_API.Controllers
         public async Task<IActionResult> PostScene([FromQuery] long? idSpectacle, [FromBody] SceneDto scene)
         {
             _logger.LogInformation("Inserting new scene: {@Scene}", scene);
-            var result = await _service.Insert(idSpectacle, scene);
-            if (result == null)
+            try
             {
-                return BadRequest("Scene ID must be 0 for new scenes.");
+                var result = await _service.Insert(idSpectacle, scene);
+                if (result == null)
+                {
+                    return BadRequest("Scene ID must be 0 for new scenes.");
+                }
+                return CreatedAtAction(nameof(GetSceneById), new { id = result.Id }, result);
             }
-            return CreatedAtAction(nameof(GetSceneById), new { id = result.Id }, result);
+            catch (ArgumentException ex)
+            {
+                _logger.LogError(ex, "Invalid request parameters for creating a new scene.");
+                return BadRequest();
+            }
         }
 
         /// <summary>
@@ -109,12 +133,21 @@ namespace RegieMaster_API.Controllers
         public async Task<IActionResult> PutScene(long id, [FromBody] SceneDto scene)
         {
             _logger.LogInformation("Updating scene with ID: {Id}, New Data: {@Scene}", id, scene);
-            var result = await _service.Update(id, scene);
-            if (result == null)
+            try
             {
-                return NotFound("Scene not found.");
+
+                var result = await _service.Update(id, scene);
+                if (result == null)
+                {
+                    return NotFound("Scene not found.");
+                }
+                return Ok(result);
             }
-            return Ok(result);
+            catch (ArgumentException ex)
+            {
+                _logger.LogError(ex, "Invalid request parameters for updating scene with ID: {Id}", id);
+                return BadRequest();
+            }
         }
 
         /// <summary>
@@ -132,12 +165,20 @@ namespace RegieMaster_API.Controllers
         public async Task<IActionResult> DeleteScene(long id)
         {
             _logger.LogInformation("Deleting scene with ID: {Id}", id);
-            bool success = await _service.Delete(id);
-            if (!success)
+            try
             {
-                return NotFound("Scene not found.");
+                bool success = await _service.Delete(id);
+                if (!success)
+                {
+                    return NotFound("Scene not found.");
+                }
+                return Ok();
             }
-            return Ok();
+            catch (ArgumentException ex)
+            {
+                _logger.LogError(ex, "Invalid request parameters for deleting scene with ID: {Id}", id);
+                return BadRequest();
+            }
         }
 
         /// <summary>
@@ -156,11 +197,18 @@ namespace RegieMaster_API.Controllers
             [FromQuery] long modeId)
         {
             _logger.LogInformation("Adding fixture {FixtureId} (mode {ModeId}) to scene {SceneId}", fixtureId, modeId, sceneId);
+            try
+            {
+                var success = await _service.AddFixtureToScene(sceneId, fixtureId, modeId);
+                if (!success) return NotFound("Scene or fixture not found, or already linked.");
 
-            var success = await _service.AddFixtureToScene(sceneId, fixtureId, modeId);
-            if (!success) return NotFound("Scene or fixture not found, or already linked.");
-
-            return Ok();
+                return Ok();
+            }
+            catch (ArgumentException ex)
+            {
+                _logger.LogError(ex, "Invalid request parameters for adding fixture {FixtureId} to scene {SceneId}", fixtureId, sceneId);
+                return BadRequest();
+            }
         }
 
         /// <summary>
@@ -176,11 +224,18 @@ namespace RegieMaster_API.Controllers
         public async Task<IActionResult> RemoveFixtureFromScene(long sceneId, long fixtureId)
         {
             _logger.LogInformation("Removing fixture {FixtureId} from scene {SceneId}", fixtureId, sceneId);
+            try
+            {
+                var success = await _service.RemoveFixtureFromScene(sceneId, fixtureId);
+                if (!success) return NotFound("Scene or fixture not found, or not linked.");
 
-            var success = await _service.RemoveFixtureFromScene(sceneId, fixtureId);
-            if (!success) return NotFound("Scene or fixture not found, or not linked.");
-
-            return Ok();
+                return Ok();
+            }
+            catch (ArgumentException ex)
+            {
+                _logger.LogError(ex, "Invalid request parameters for removing fixture {FixtureId} from scene {SceneId}", fixtureId, sceneId);
+                return BadRequest();
+            }
         }
 
         /// <summary>
@@ -195,11 +250,18 @@ namespace RegieMaster_API.Controllers
         public async Task<IActionResult> UpdateChannels(long sceneId, [FromBody] IEnumerable<ChannelUpdateConfigDto> configs)
         {
             _logger.LogInformation("Updating channels for scene {SceneId}", sceneId);
+            try
+            {
+                var success = await _service.UpdateChannels(sceneId, configs);
+                if (!success) return NotFound("Scene not found.");
 
-            var success = await _service.UpdateChannels(sceneId, configs);
-            if (!success) return NotFound("Scene not found.");
-
-            return Ok();
+                return Ok();
+            }
+            catch (ArgumentException ex)
+            {
+                _logger.LogError(ex, "Invalid request parameters for updating channels of scene {SceneId}", sceneId);
+                return BadRequest();
+            }
         }
 
         /// <summary>
@@ -211,8 +273,16 @@ namespace RegieMaster_API.Controllers
         [ProducesResponseType(StatusCodes.Status200OK)]
         public async Task<IActionResult> GetCountBySpectacle([FromQuery] long spectacleId)
         {
-            var count = await _service.GetCountBySpectacle(spectacleId);
-            return Ok(count);
+            try
+            {
+                var count = await _service.GetCountBySpectacle(spectacleId);
+                return Ok(count);
+            }
+            catch (ArgumentException ex)
+            {
+                _logger.LogError(ex, "Invalid request parameters for getting scene count for spectacle {SpectacleId}", spectacleId);
+                return BadRequest();
+            }
         }
 
         /// <summary>
@@ -226,8 +296,17 @@ namespace RegieMaster_API.Controllers
         [ProducesResponseType(StatusCodes.Status200OK)]
         public async Task<IActionResult> GetScenesBySequence(long sequenceId, [FromQuery] int index = 0, [FromQuery] int count = 10)
         {
-            var result = await _service.GetBySequence(sequenceId, index, count);
-            return Ok(result);
+            try
+            {
+
+                var result = await _service.GetBySequence(sequenceId, index, count);
+                return Ok(result);
+            }
+            catch (ArgumentException ex)
+            {
+                _logger.LogError(ex, "Invalid request parameters for getting scenes by sequence {SequenceId}", sequenceId);
+                return BadRequest();
+            }
         }
 
         /// <summary>
@@ -240,9 +319,17 @@ namespace RegieMaster_API.Controllers
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         public async Task<IActionResult> GetSceneDetail(long id)
         {
-            var result = await _service.GetDetail(id);
-            if (result == null) return NotFound("Scene not found.");
-            return Ok(result);
+            try
+            {
+                var result = await _service.GetDetail(id);
+                if (result == null) return NotFound("Scene not found.");
+                return Ok(result);
+            }
+            catch (ArgumentException ex)
+            {
+                _logger.LogError(ex, "Invalid request parameters for getting scene detail for scene {SceneId}", id);
+                return BadRequest();
+            }
         }
 
     }

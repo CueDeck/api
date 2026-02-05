@@ -23,6 +23,11 @@ namespace Model
 
         public FixtureModel(long id, string name, string manufacturer, string reference)
         {
+            if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(manufacturer) || string.IsNullOrWhiteSpace(reference))
+            {
+                throw new ArgumentException("values cannot be null or whitespace");
+            }
+
             Id = id;
             Name = name;
             Manufacturer = manufacturer;

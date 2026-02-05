@@ -25,6 +25,11 @@ namespace Model
 
         public UserModel(long id, string email, string username, string password, bool isAdmin)
         {
+            if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(username) || string.IsNullOrWhiteSpace(password))
+            {
+                throw new ArgumentException("values cannot be null or whitespace");
+            }
+
             Id = id;
             Email = email;
             Username = username;
