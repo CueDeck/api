@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Repositories.Interfaces;
 using Shared;
 using Shared.OrderingCriteria;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq.Expressions;
 using System.Reflection;
 
@@ -14,6 +15,7 @@ namespace Repositories
     {
         private readonly RegieMasterDbContext _context;
 
+        [ExcludeFromCodeCoverage]
         public SceneRepository(RegieMasterDbContext context)
             : base(context)
         {

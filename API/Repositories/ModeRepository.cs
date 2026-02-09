@@ -1,4 +1,4 @@
-﻿using ContextLib;
+using ContextLib;
 using Entities;
 using Microsoft.EntityFrameworkCore;
 using Repositories.Interfaces;
@@ -6,6 +6,7 @@ using Shared;
 using Shared.OrderingCriteria;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Text;

@@ -10,6 +10,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System;
 using System.Linq.Expressions;
+using Microsoft.AspNetCore.Identity;
 using UnitOfWork;
 
 namespace UnitTest
@@ -19,13 +20,19 @@ namespace UnitTest
         private readonly Mock<IUserRepository> _mockRepository;
         private readonly Mock<IRegieMasterUnitOfWork> _mockUow;
         private readonly UserService _service;
+        private readonly Mock<UserManager<UserEntity>> _mockUserManager;
 
         public UserServiceTest()
         {
             _mockRepository = new Mock<IUserRepository>();
             _mockUow = new Mock<IRegieMasterUnitOfWork>();
+            
+            var userStoreMock = new Mock<IUserStore<UserEntity>>();
+            _mockUserManager = new Mock<UserManager<UserEntity>>(
+                userStoreMock.Object, null, null, null, null, null, null, null, null);
+
             _mockUow.Setup(uow => uow.Users).Returns(_mockRepository.Object);
-            _service = new UserService(_mockUow.Object, null!);
+            _service = new UserService(_mockUow.Object, _mockUserManager.Object);
         }
 
         [Fact]
@@ -96,10 +103,11 @@ namespace UnitTest
         //    var result = await _service.Insert(null, dto);
 
         //    Assert.NotNull(result);
-        //    Assert.Equal(1, result.Id);
+            
         //    Assert.Equal("new@test.com", result.Email);
         //}
 
+        
         //[Fact]
         //public async Task Update_ReturnsUserDto_WhenUpdateIsSuccessful()
         //{

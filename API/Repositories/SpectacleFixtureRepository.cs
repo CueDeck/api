@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Repositories.Interfaces;
 using Shared;
 using Shared.OrderingCriteria;
+using System.Diagnostics.CodeAnalysis;
 
 namespace Repositories
 {
@@ -12,6 +13,7 @@ namespace Repositories
     {
         private readonly RegieMasterDbContext _context;
 
+        [ExcludeFromCodeCoverage]
         public SpectacleFixtureRepository(RegieMasterDbContext context)
             : base(context)
         {

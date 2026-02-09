@@ -1,5 +1,6 @@
 using DTO;
 using Entities;
+using Microsoft.AspNetCore.Identity;
 using Moq;
 using RegieMaster.Services;
 using Repositories.Interfaces;
@@ -117,7 +118,6 @@ namespace UnitTest
         [Fact]
         public async Task GetModesForFixture_ReturnsModes()
         {
-            // Arrange
             var modes = new List<ModeEntity>
             {
                 new ModeEntity { Id = 1, Name = "Mode1" },
@@ -127,10 +127,8 @@ namespace UnitTest
             _mockRepository.Setup(repo => repo.GetAllModes(1))
                 .ReturnsAsync(modes);
 
-            // Act
             var result = await _service.GetModesForFixture(1);
 
-            // Assert
             Assert.NotNull(result);
             Assert.Equal(2, result.Count());
         }
