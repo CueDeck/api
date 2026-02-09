@@ -25,6 +25,11 @@ namespace Model
 
         public SequenceModel(long id, string name, DateOnly dateCreation, DateOnly dateLastModification, long idSpectacle)
         {
+            if (dateLastModification < dateCreation || string.IsNullOrWhiteSpace(name))
+            {
+                throw new ArgumentException("invalid values");
+            }
+
             Id = id;
             Name = name;
             DateCreation = dateCreation;

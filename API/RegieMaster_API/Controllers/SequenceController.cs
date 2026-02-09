@@ -50,8 +50,16 @@ namespace RegieMaster_API.Controllers
         public async Task<IActionResult> GetSequence([FromQuery] long id, [FromQuery] int index = 0, [FromQuery] int count = 10, [FromQuery] string crtiteria = "ById")
         {
             _logger.LogInformation("Fetching sequences with index: {Index}, count: {Count}, criteria: {Criteria}", index, count, crtiteria);
-            var result = await _service.GetAll(id, index, count);
-            return Ok(result);
+            try
+            {
+                var result = await _service.GetAll(id, index, count);
+                return Ok(result);
+            }
+            catch (ArgumentException ex)
+            {
+                _logger.LogError(ex, "Invalid parameters for fetching sequences");
+                return BadRequest();
+            }
         }
 
         /// <summary>
@@ -65,9 +73,17 @@ namespace RegieMaster_API.Controllers
         public async Task<IActionResult> GetSequenceById(long id)
         {
             _logger.LogInformation("Fetching sequence with id: {id}", id);
-            var result = await _service.GetById(id);
-            if (result == null) return NotFound("Sequence not found.");
-            return Ok(result);
+            try
+            {
+                var result = await _service.GetById(id);
+                if (result == null) return NotFound("Sequence not found.");
+                return Ok(result);
+            }
+            catch (ArgumentException ex)
+            {
+                _logger.LogError(ex, "Invalid ID parameter for fetching sequence");
+                return BadRequest();
+            }
         }
 
         /// <summary>
@@ -93,12 +109,20 @@ namespace RegieMaster_API.Controllers
         public async Task<IActionResult> PostSequence([FromQuery] long? idSpectacle, [FromBody] SequenceDto sequence)
         {
             _logger.LogInformation("Inserting new sequence: {@Sequence}", sequence);
-            var result = await _service.Insert(idSpectacle, sequence);
-            if (result == null)
+            try
             {
-                return BadRequest("Sequence ID must be 0 for new sequences.");
+                var result = await _service.Insert(idSpectacle, sequence);
+                if (result == null)
+                {
+                    return BadRequest("Sequence ID must be 0 for new sequences.");
+                }
+                return CreatedAtAction(nameof(GetSequence), new { id = result.Id }, result);
             }
-            return CreatedAtAction(nameof(GetSequence), new { id = result.Id }, result);
+            catch (ArgumentException ex)
+            {
+                _logger.LogError(ex, "Invalid sequence data for insertion");
+                return BadRequest(ex.Message);
+            }
         }
 
         /// <summary>
@@ -123,12 +147,20 @@ namespace RegieMaster_API.Controllers
         public async Task<IActionResult> PutSequence(long idSequence, [FromBody] SequenceDto sequence)
         {
             _logger.LogInformation("Updating sequence with ID: {Id}, New Data: {@Sequence}", idSequence, sequence);
-            var result = await _service.Update(idSequence, sequence);
-            if (result == null)
+            try
             {
-                return NotFound("Sequence not found.");
+                var result = await _service.Update(idSequence, sequence);
+                if (result == null)
+                {
+                    return NotFound("Sequence not found.");
+                }
+                return Ok(result);
             }
-            return Ok(result);
+            catch (ArgumentException ex)
+            {
+                _logger.LogError(ex, "Invalid sequence data for update");
+                return BadRequest();
+            }
         }
 
         /// <summary>
@@ -146,12 +178,20 @@ namespace RegieMaster_API.Controllers
         public async Task<IActionResult> DeleteSequence(long id)
         {
             _logger.LogInformation("Deleting sequence with ID: {id}", id);
-            bool success = await _service.Delete(id);
-            if (!success)
+            try
             {
-                return NotFound("Sequence not found.");
+                bool success = await _service.Delete(id);
+                if (!success)
+                {
+                    return NotFound("Sequence not found.");
+                }
+                return Ok();
             }
-            return Ok();
+            catch (ArgumentException ex)
+            {
+                _logger.LogError(ex, "Invalid ID parameter for deleting sequence");
+                return BadRequest();
+            }
         }
 
         /// <summary>
@@ -165,8 +205,16 @@ namespace RegieMaster_API.Controllers
         public async Task<IActionResult> GetSequenceCount(long idSpectacle)
         {
             _logger.LogInformation("Fetching the number of spectcle registered");
-            var count = await _service.GetCount(idSpectacle);
-            return Ok(count);
+            try
+            {
+                var count = await _service.GetCount(idSpectacle);
+                return Ok(count);
+            }
+            catch (ArgumentException ex)
+            {
+                _logger.LogError(ex, "Invalid spectacle ID for fetching sequence count");
+                return BadRequest();
+            }
         }
 
         /// <summary>
@@ -189,7 +237,7 @@ namespace RegieMaster_API.Controllers
             }
             catch (InvalidDataException ex)
             {
-                _logger.LogWarning(ex, "Invalid data when adding scene to sequence");
+                _logger.LogError(ex, "Invalid data when adding scene to sequence");
                 return BadRequest(ex.Message);
             }
         }
@@ -206,9 +254,17 @@ namespace RegieMaster_API.Controllers
         public async Task<IActionResult> DeleteSceneFromSequences(long idScene)
         {
             _logger.LogInformation("Removing scene {IdScene} from sequences", idScene);
-            bool success = await _service.RemoveSceneFromSequence(idScene);
-            if (!success) return NotFound("Scene not linked to any sequence.");
-            return Ok();
+            try
+            {
+                bool success = await _service.RemoveSceneFromSequence(idScene);
+                if (!success) return NotFound("Scene not linked to any sequence.");
+                return Ok();
+            }
+            catch (ArgumentException ex)
+            {
+                _logger.LogError(ex, "Invalid scene ID for removing from sequence");
+                return BadRequest();
+            }
         }
 
         /// <summary>
@@ -230,7 +286,7 @@ namespace RegieMaster_API.Controllers
             }
             catch (InvalidDataException ex)
             {
-                _logger.LogWarning(ex, "Invalid data when reordering sequence");
+                _logger.LogError(ex, "Invalid data when reordering sequence");
                 return BadRequest(ex.Message);
             }
         }

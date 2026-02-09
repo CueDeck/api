@@ -23,6 +23,10 @@ namespace Model
 
         public SpectacleModel(long id, string name)
         {
+            if (string.IsNullOrWhiteSpace(name))
+            {
+                throw new ArgumentException("name cannot be null or whitespace");
+            }
             Id = id;
             Name = name;
         }

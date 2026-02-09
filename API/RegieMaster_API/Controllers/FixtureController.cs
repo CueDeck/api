@@ -54,8 +54,18 @@ namespace RegieMaster_API.Controllers
         public async Task<IActionResult> GetFixtures([FromQuery] long id, [FromQuery] int index = 0, [FromQuery] int count = 10, [FromQuery] string crtiteria = "ById")
         {
             _logger.LogInformation("Fetching fixtures with index: {Index}, count: {Count}, criteria: {Criteria}", index, count, crtiteria);
-            var result = await _service.GetAll(id, index, count);
-            return Ok(result);
+            try
+            {
+                var result = await _service.GetAll(id, index, count);
+                if (result == null || !result.Items.Any())
+                {
+                    return NotFound("No fixtures found matching the specified criteria.");
+                }
+                return Ok(result);
+            } catch (ArgumentException)
+            {
+                return BadRequest();
+            }
         }
 
         /// <summary>
@@ -70,9 +80,15 @@ namespace RegieMaster_API.Controllers
         public async Task<IActionResult> GetFixtureById(long id)
         {
             _logger.LogInformation("Fetching fixture with id: {id}", id);
-            var result = await _service.GetById(id);
-            if (result == null) return NotFound("Fixture not found.");
-            return Ok(result);
+            try
+            {
+                var result = await _service.GetById(id);
+                if (result == null) return NotFound("Fixture not found.");
+                return Ok(result);
+            } catch (ArgumentException)
+            {
+                return BadRequest();
+            }            
         }
 
         /// <summary>
@@ -98,12 +114,18 @@ namespace RegieMaster_API.Controllers
         public async Task<IActionResult> PostFixture([FromQuery] long? userId, [FromBody] FixtureDto fixture)
         {
             _logger.LogInformation("Inserting new fixture: {@Fixture}", fixture);
-            var result = await _service.Insert(userId, fixture);
-            if (result == null)
+            try
             {
-                return BadRequest("Fixture ID must be 0 for new fixtures.");
-            }
-            return CreatedAtAction(nameof(GetFixtures), new { id = result.Id }, result);
+                var result = await _service.Insert(userId, fixture);
+                if (result == null)
+                {
+                    return BadRequest("Fixture ID must be 0 for new fixtures.");
+                }
+                return CreatedAtAction(nameof(GetFixtures), new { id = result.Id }, result);
+            } catch (ArgumentException)
+            {
+                return BadRequest();
+            }            
         }
 
 
@@ -129,12 +151,19 @@ namespace RegieMaster_API.Controllers
         public async Task<IActionResult> PutFixture(long id, [FromBody] FixtureDto fixture)
         {
             _logger.LogInformation("Updating fixture with ID: {Id}, New Data: {@Fixture}", id, fixture);
-            var result = await _service.Update(id, fixture);
-            if (result == null)
+            try
             {
-                return NotFound("Fixture not found.");
+                var result = await _service.Update(id, fixture);
+                if (result == null)
+                {
+                    return NotFound("Fixture not found.");
+                }
+                return Ok(result);
             }
-            return Ok(result);
+            catch (ArgumentException)
+            {
+                return BadRequest();
+            }
         }
 
         /// <summary>
@@ -152,12 +181,19 @@ namespace RegieMaster_API.Controllers
         public async Task<IActionResult> DeleteFixture(long id)
         {
             _logger.LogInformation("Deleting fixture with ID: {id}", id);
-            bool success = await _service.Delete(id);
-            if (!success)
+            try
             {
-                return NotFound("Fixture not found.");
+                bool success = await _service.Delete(id);
+                if (!success)
+                {
+                    return NotFound("Fixture not found.");
+                }
+                return Ok();
             }
-            return Ok();
+            catch (ArgumentException)
+            {
+                return BadRequest();
+            }
         }
 
         /// <summary>
@@ -174,9 +210,16 @@ namespace RegieMaster_API.Controllers
         public async Task<IActionResult> GetModesForFixture(long fixtureId)
         {
             _logger.LogInformation("Fetching modes from fixtures with id : {fixtureId}", fixtureId);
-            var fixture = await _service.GetById(fixtureId);
-            if (fixture == null) return NotFound("Fixture not found.");
-            return Ok(fixture.Elements);
+            try
+            {
+                var fixture = await _service.GetById(fixtureId);
+                if (fixture == null) return NotFound("Fixture not found.");
+                return Ok(fixture.Elements);
+            }
+            catch (ArgumentException)
+            {
+                return BadRequest();
+            }
         }
 
         /// <summary>
@@ -190,8 +233,15 @@ namespace RegieMaster_API.Controllers
         public async Task<IActionResult> GetFixtureCount()
         {
             _logger.LogInformation("Fetching the number of fixtures registered");
-            var count = await (_service as dynamic).GetCount();
-            return Ok(count);
+            try
+            {
+                var count = await (_service as dynamic).GetCount();
+                return Ok(count);
+            }
+            catch (ArgumentException)
+            {
+                return BadRequest();
+            }
         }
 
         /// <summary>
@@ -206,8 +256,15 @@ namespace RegieMaster_API.Controllers
         public async Task<IActionResult> GetFixturesBySpectacle(long spectacleId)
         {
             _logger.LogInformation("Fetching fixtures featured inside the spectacle with id : {id}", spectacleId);
-            var fixtures = await (_service as dynamic).GetFixturesBySpectacle(spectacleId);
-            return Ok(fixtures);
+            try
+            {
+                var fixtures = await (_service as dynamic).GetFixturesBySpectacle(spectacleId);
+                return Ok(fixtures);
+            }
+            catch (ArgumentException)
+            {
+                return BadRequest();
+            }
         }
 
         /// <summary>
@@ -222,8 +279,15 @@ namespace RegieMaster_API.Controllers
         public async Task<IActionResult> GetFixturesByScene(long sceneId)
         {
             _logger.LogInformation("Fetching fixtures featured inside the scene with id : {id}", sceneId);
-            var fixtures = await (_service as dynamic).GetFixturesByScene(sceneId);
-            return Ok(fixtures);
+            try
+            {
+                var fixtures = await (_service as dynamic).GetFixturesByScene(sceneId);
+                return Ok(fixtures);
+            }
+            catch (ArgumentException)
+            {
+                return BadRequest();
+            }
         }
 
         /// <summary>
@@ -237,8 +301,15 @@ namespace RegieMaster_API.Controllers
         public async Task<IActionResult> GetUnusedFixtures(long spectacleId, long sceneId)
         {
             _logger.LogInformation("Fetching fixtures unused inside a scene or a spectacle");
-            var fixtures = await (_service as dynamic).GetUnusedFixtures(spectacleId, sceneId);
-            return Ok(fixtures);
+            try
+            {
+                var fixtures = await (_service as dynamic).GetUnusedFixtures(spectacleId, sceneId);
+                return Ok(fixtures);
+            }
+            catch (ArgumentException)
+            {
+                return BadRequest();
+            }
         }
 
 
@@ -257,10 +328,10 @@ namespace RegieMaster_API.Controllers
             {
                 var result = await _service.GetConfig(fixtureId);
                 return Ok(result);
-            } catch (Exception ex)
+            } catch (ArgumentException ex)
             {
                 _logger.LogError(ex, "Error fetching configurations for fixture with id : {fixtureId}", fixtureId);
-                return NotFound("Fixture not found.");
+                return NotFound();
             }
         }
 

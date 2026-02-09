@@ -36,9 +36,17 @@ namespace RegieMaster_API.Controllers
         [HttpGet]
         public async Task<IActionResult> GetAll(int index = 0, int count = 10)
         {
-            var result = await _service.GetAll(0, index, count);
-            _logger.LogTrace("Retrieved {Count} users starting from index {Index}.", result.Items.Count(), index);
-            return Ok(result);
+            try
+            {
+                var result = await _service.GetAll(0, index, count);
+                _logger.LogTrace("Retrieved {Count} users starting from index {Index}.", result.Items.Count(), index);
+                return Ok(result);
+            }
+            catch (ArgumentException ex)
+            {
+                _logger.LogError(ex, "Invalid pagination parameters: index={Index}, count={Count}.", index, count);
+                return BadRequest();
+            }
         }
 
         /// <summary>
@@ -49,14 +57,23 @@ namespace RegieMaster_API.Controllers
         [HttpGet("{id}")]
         public async Task<IActionResult> GetById(long id)
         {
-            var user = await _service.GetById(id);
-            if (user == null)
+            try
             {
-                _logger.LogError("User with ID {UserId} not found.", id);
-                return NotFound();
+
+                var user = await _service.GetById(id);
+                if (user == null)
+                {
+                    _logger.LogError("User with ID {UserId} not found.", id);
+                    return NotFound();
+                }
+                _logger.LogTrace("User with ID {UserId} retrieved successfully.", id);
+                return Ok(user);
             }
-            _logger.LogTrace("User with ID {UserId} retrieved successfully.", id);
-            return Ok(user);
+            catch (ArgumentException ex)
+            {
+                _logger.LogError(ex, "Invalid user ID: {UserId}.", id);
+                return BadRequest();
+            }
         }
 
         /// <summary>
@@ -67,14 +84,22 @@ namespace RegieMaster_API.Controllers
         [HttpPost]
         public async Task<IActionResult> Create([FromBody] UserDto dto)
         {
-            var user = await _service.Insert(null, dto);
-            if (user == null)
+            try
             {
-                _logger.LogError("Unable to create user. Verify that the email address is unique and that the password complies with the rules.");
-                return BadRequest("Unable to create user. Verify that the email address is unique and that the password complies with the rules.");
+                var user = await _service.Insert(null, dto);
+                if (user == null)
+                {
+                    _logger.LogError("Unable to create user. Verify that the email address is unique and that the password complies with the rules.");
+                    return BadRequest();
+                }
+                _logger.LogTrace("User created with ID {UserId}", user.Id);
+                return CreatedAtAction(nameof(GetById), new { id = user.Id }, user);
             }
-            _logger.LogTrace("User created with ID {UserId}", user.Id);
-            return CreatedAtAction(nameof(GetById), new { id = user.Id }, user);
+            catch (ArgumentException ex)
+            {
+                _logger.LogError(ex, "Invalid user data provided for creation.");
+                return BadRequest();
+            }
         }
 
         /// <summary>
@@ -86,14 +111,23 @@ namespace RegieMaster_API.Controllers
         [HttpPut("{id}")]
         public async Task<IActionResult> Update(long id, [FromBody] UserDto dto)
         {
-            var user = await _service.Update(id, dto);
-            if (user == null)
+            try
             {
-                _logger.LogError("Unable to update user with ID {UserId}. User not found.", id);
-                return NotFound();
+
+                var user = await _service.Update(id, dto);
+                if (user == null)
+                {
+                    _logger.LogError("Unable to update user with ID {UserId}. User not found.", id);
+                    return NotFound();
+                }
+                _logger.LogTrace("User with ID {UserId} updated successfully.", id);
+                return Ok(user);
             }
-            _logger.LogTrace("User with ID {UserId} updated successfully.", id);
-            return Ok(user);
+            catch (ArgumentException ex)
+            {
+                _logger.LogError(ex, "Invalid user data provided for update of user with ID {UserId}.", id);
+                return BadRequest();
+            }
         }
 
         /// <summary>
@@ -104,14 +138,22 @@ namespace RegieMaster_API.Controllers
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(long id)
         {
-            var success = await _service.Delete(id);
-            if (!success)
+            try
             {
-                _logger.LogError("Unable to delete user with ID {UserId}. User not found.", id);
-                return NotFound();
+                var success = await _service.Delete(id);
+                if (!success)
+                {
+                    _logger.LogError("Unable to delete user with ID {UserId}. User not found.", id);
+                    return NotFound();
+                }
+                _logger.LogTrace("User with ID {UserId} deleted successfully.", id);
+                return NoContent();
             }
-            _logger.LogTrace("User with ID {UserId} deleted successfully.", id);
-            return NoContent();
+            catch (ArgumentException ex)
+            {
+                _logger.LogError(ex, "Invalid user ID provided for deletion: {UserId}.", id);
+                return BadRequest();
+            }
         }
     }
 }

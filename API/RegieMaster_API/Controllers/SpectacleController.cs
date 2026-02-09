@@ -52,8 +52,15 @@ namespace RegieMaster_API.Controllers
         public async Task<IActionResult> GetSpectacle([FromQuery] long id, [FromQuery] int index = 0, [FromQuery] int count = 10, [FromQuery] string crtiteria = "ById")
         {
             _logger.LogInformation("Fetching spectacles with index: {Index}, count: {Count}, criteria: {Criteria}", index, count, crtiteria);
-            var result = await _service.GetAll(id, index, count);
-            return Ok(result);
+            try
+            {
+                var result = await _service.GetAll(id, index, count);
+                return Ok(result);
+            } catch (ArgumentException ex)
+            {
+                _logger.LogWarning(ex, "Invalid parameters for GetSpectacle: index={Index}, count={Count}", index, count);
+                return BadRequest();
+            }
         }
 
         /// <summary>
@@ -67,8 +74,16 @@ namespace RegieMaster_API.Controllers
         public async Task<IActionResult> GetSpectacleCount([FromQuery] long? idUser)
         {
             _logger.LogInformation("Fetching spectacle count (alias route).");
-            var count = await _service.GetCount(idUser ?? 0);
-            return Ok(count);
+            try
+            {
+                var count = await _service.GetCount(idUser ?? 0);
+                return Ok(count);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error fetching spectacle count.");
+                return StatusCode(StatusCodes.Status500InternalServerError, "An error occurred while fetching the spectacle count.");
+            }
         }
 
         /// <summary>
@@ -83,9 +98,16 @@ namespace RegieMaster_API.Controllers
         public async Task<IActionResult> GetSpectacleById(long id)
         {
             _logger.LogInformation("Fetching spectacle with id: {id}", id);
-            var result = await _service.GetById(id);
-            if (result == null) return NotFound("Spectacle not found.");
-            return Ok(result);
+            try
+            {
+                var result = await _service.GetById(id);
+                if (result == null) return NotFound("Spectacle not found.");
+                return Ok(result);
+            } catch (ArgumentException ex)
+            {
+                _logger.LogWarning(ex, "Invalid id parameter for GetSpectacleById: {Id}", id);
+                return BadRequest();
+            }
         }
 
         /// <summary>
@@ -111,9 +133,17 @@ namespace RegieMaster_API.Controllers
         public async Task<IActionResult> PostSpectacle([FromQuery] long? idUser, [FromBody] SpectacleDto spectacle)
         {
             _logger.LogInformation("Inserting new spectacle: {@Spectacle}", spectacle);
-            var result = await _service.Insert(idUser, spectacle);
-            if (result == null) return BadRequest("Spectacle ID must be 0 for new spectacles.");
-            return CreatedAtAction(nameof(GetSpectacleById), new { id = result.Id }, result);
+            try
+            {
+                var result = await _service.Insert(idUser, spectacle);
+                if (result == null) return BadRequest("Spectacle ID must be 0 for new spectacles.");
+                return CreatedAtAction(nameof(GetSpectacleById), new { id = result.Id }, result);
+            }
+            catch (ArgumentException ex)
+            {
+                _logger.LogWarning(ex, "Invalid spectacle data for PostSpectacle: {@Spectacle}", spectacle);
+                return BadRequest();
+            }
         }
 
         /// <summary>
@@ -125,12 +155,20 @@ namespace RegieMaster_API.Controllers
         public async Task<IActionResult> PutSpectacle(long id, [FromBody] SpectacleDto spectacle)
         {
             _logger.LogInformation("Updating spectacle with ID: {Id}, New Data: {@Spectacle}", id, spectacle);
-            var result = await _service.Update(id, spectacle);
-            if (result == null)
+            try
             {
-                return NotFound("Spectacle not found.");
+                var result = await _service.Update(id, spectacle);
+                if (result == null)
+                {
+                    return NotFound("Spectacle not found.");
+                }
+                return Ok(result);
             }
-            return Ok(result);
+            catch (ArgumentException ex)
+            {
+                _logger.LogWarning(ex, "Invalid spectacle data for PutSpectacle: ID={Id}, Data={@Spectacle}", id, spectacle);
+                return BadRequest();
+            }
         }
 
         /// <summary>
@@ -148,12 +186,20 @@ namespace RegieMaster_API.Controllers
         public async Task<IActionResult> DeleteSpectacle(long id)
         {
             _logger.LogInformation("Deleting spectacle with ID: {id}", id);
-            bool success = await _service.Delete(id);
-            if (!success)
+            try
             {
-                return NotFound("Spectacle not found.");
+                bool success = await _service.Delete(id);
+                if (!success)
+                {
+                    return NotFound("Spectacle not found.");
+                }
+                return Ok();
             }
-            return Ok();
+            catch (ArgumentException ex)
+            {
+                _logger.LogWarning(ex, "Invalid id parameter for DeleteSpectacle: {Id}", id);
+                return BadRequest();
+            }
         }
 
         /// <summary>
@@ -199,10 +245,17 @@ namespace RegieMaster_API.Controllers
         public async Task<IActionResult> DeleteFixtureFromSpectacleById(long idSpectacleFixture)
         {
             _logger.LogInformation("Deleting SpectacleFixture with id: {idSpectacleFixture} (alias route)", idSpectacleFixture);
-            
+            try
+            {
                 bool success = await _service.DeleteSpectacleFixture(idSpectacleFixture);
                 if (!success) return NotFound("SpectacleFixture not found.");
                 return Ok();
+            }
+            catch (ArgumentException ex)
+            {
+                _logger.LogWarning(ex, "Invalid id parameter for DeleteFixtureFromSpectacleById: {IdSpectacleFixture}", idSpectacleFixture);
+                return BadRequest();
+            }
         }
 
         /// <summary>
