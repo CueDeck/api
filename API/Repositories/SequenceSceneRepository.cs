@@ -1,8 +1,9 @@
-﻿using ContextLib;
+using ContextLib;
 using Entities;
 using Microsoft.EntityFrameworkCore;
 using Repositories.Interfaces;
 using Shared;
+using System.Diagnostics.CodeAnalysis;
 
 namespace Repositories
 {
@@ -11,6 +12,7 @@ namespace Repositories
     {
         private readonly RegieMasterDbContext _context;
 
+        [ExcludeFromCodeCoverage]
         public SequenceSceneRepository(RegieMasterDbContext context)
             : base(context)
         {

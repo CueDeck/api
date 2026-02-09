@@ -1,11 +1,13 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Entities;
+using System.Diagnostics.CodeAnalysis;
 
 namespace ContextLib.Configuration
 {
     public static class IdentitySeeder
     {
+        [ExcludeFromCodeCoverage]
         public static void SeedDefaultUsersAndRoles(this ModelBuilder modelBuilder)
         {
             // Roles
@@ -36,6 +38,7 @@ namespace ContextLib.Configuration
             );
         }
 
+        [ExcludeFromCodeCoverage]
         private static UserEntity CreateUser(long id, string email, string nickname, string passwordHash)
         {
             return new UserEntity

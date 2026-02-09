@@ -3,6 +3,7 @@ using Entities;
 using Repositories.Interfaces;
 using Shared;
 using Shared.OrderingCriteria;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq.Expressions;
 
 namespace Repositories
@@ -10,6 +11,7 @@ namespace Repositories
     public class UserRepository
     : GenericRepository<UserEntity>, IUserRepository
     {
+        [ExcludeFromCodeCoverage]
         public UserRepository(RegieMasterDbContext context)
             : base(context)
         {
