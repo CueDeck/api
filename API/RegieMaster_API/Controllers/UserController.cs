@@ -54,6 +54,7 @@ namespace RegieMaster_API.Controllers
         /// </summary>
         /// <param name="id">The unique identifier of the user to retrieve.</param>
         /// <returns>An IActionResult containing the user if found; otherwise, a NotFound result.</returns>
+        [Authorize(Roles = "ADMIN, USER")]
         [HttpGet("{id}")]
         public async Task<IActionResult> GetById(long id)
         {
@@ -108,6 +109,7 @@ namespace RegieMaster_API.Controllers
         /// <param name="id">The ID of the user to update.</param>
         /// <param name="dto">The data to update the user with.</param>
         /// <returns>An IActionResult containing the updated user or a NotFound result if the user does not exist.</returns>
+        [Authorize(Roles = "ADMIN, USER")]
         [HttpPut("{id}")]
         public async Task<IActionResult> Update(long id, [FromBody] UserDto dto)
         {
