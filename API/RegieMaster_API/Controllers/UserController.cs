@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 using RegieMaster.Services.Interfaces;
 using System.Net;
 using System.Numerics;
+using System.Security.Claims;
 
 namespace RegieMaster_API.Controllers
 {
@@ -154,6 +155,34 @@ namespace RegieMaster_API.Controllers
             catch (ArgumentException ex)
             {
                 _logger.LogError(ex, "Invalid user ID provided for deletion: {UserId}.", id);
+                return BadRequest();
+            }
+        }
+
+        /// <summary>
+        /// Retrieves the authenticated user's identifier.
+        /// </summary>
+        /// <returns>An HTTP 200 response containing the user's ID.</return
+        [HttpGet("me")]
+        [Authorize(Roles = "USER")]
+        public async Task<IActionResult> Me()
+        {
+            string? id = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            try
+            {
+                long.TryParse(id, out var userId);
+                var user = await _service.GetById(userId);
+                if (user == null)
+                {
+                    _logger.LogError("User with ID {UserId} not found.", id);
+                    return NotFound();
+                }
+                _logger.LogTrace("User with ID {UserId} retrieved successfully.", id);
+                return Ok(user);
+            }
+            catch (ArgumentException ex)
+            {
+                _logger.LogError(ex, "Invalid user ID: {UserId}.", id);
                 return BadRequest();
             }
         }
