@@ -161,6 +161,7 @@ namespace RegieMaster_API.Controllers
             }
         }
 
+        [HttpPost("url")]
         public async Task<IActionResult> addServer(string email, string url)
         {
             try
