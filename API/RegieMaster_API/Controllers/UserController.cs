@@ -1,6 +1,7 @@
 ﻿using Asp.Versioning;
 using DTO;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization.Infrastructure;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using RegieMaster.Services.Interfaces;
@@ -21,7 +22,6 @@ namespace RegieMaster_API.Controllers
     [ApiController]
     [ApiVersion("2.0")]
     [Route("api/v{version:apiVersion}/user")]
-    [Authorize(Roles = "ADMIN")]
     public class UserController(IUserService service, ILogger<UserController> logger) : ControllerBase
     {
         private readonly IUserService _service = service;
@@ -34,6 +34,7 @@ namespace RegieMaster_API.Controllers
         /// <param name="count">The maximum number of items to retrieve.</param>
         /// <returns>An IActionResult containing the paginated list of items.</returns>
         [HttpGet]
+        [Authorize(Roles = "ADMIN")]
         public async Task<IActionResult> GetAll(int index = 0, int count = 10)
         {
             try
@@ -55,6 +56,7 @@ namespace RegieMaster_API.Controllers
         /// <param name="id">The unique identifier of the user to retrieve.</param>
         /// <returns>An IActionResult containing the user if found; otherwise, a NotFound result.</returns>
         [HttpGet("{id}")]
+        [Authorize(Roles = "ADMIN")]
         public async Task<IActionResult> GetById(long id)
         {
             try
@@ -82,6 +84,7 @@ namespace RegieMaster_API.Controllers
         /// <param name="dto">The user data transfer object containing information for the new user.</param>
         /// <returns>A 201 Created response with the created user if successful; otherwise, a 400 Bad Request response.</returns>
         [HttpPost]
+        [Authorize(Roles = "ADMIN")]
         public async Task<IActionResult> Create([FromBody] UserDto dto)
         {
             try
@@ -109,6 +112,7 @@ namespace RegieMaster_API.Controllers
         /// <param name="dto">The data to update the user with.</param>
         /// <returns>An IActionResult containing the updated user or a NotFound result if the user does not exist.</returns>
         [HttpPut("{id}")]
+        [Authorize(Roles = "ADMIN")]
         public async Task<IActionResult> Update(long id, [FromBody] UserDto dto)
         {
             try
@@ -136,6 +140,7 @@ namespace RegieMaster_API.Controllers
         /// <param name="id">The identifier of the resource to delete.</param>
         /// <returns>No content if the resource was deleted; NotFound if the resource does not exist.</returns>
         [HttpDelete("{id}")]
+        [Authorize(Roles = "ADMIN")]
         public async Task<IActionResult> Delete(long id)
         {
             try
@@ -152,6 +157,20 @@ namespace RegieMaster_API.Controllers
             catch (ArgumentException ex)
             {
                 _logger.LogError(ex, "Invalid user ID provided for deletion: {UserId}.", id);
+                return BadRequest();
+            }
+        }
+
+        public async Task<IActionResult> addServer(string email, string url)
+        {
+            try
+            {
+                await _service.AddServer(email, url);
+                return NoContent();
+            }
+            catch (ArgumentException ex)
+            {
+                _logger.LogError(ex, "An error append");
                 return BadRequest();
             }
         }

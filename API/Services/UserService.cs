@@ -98,5 +98,16 @@ namespace Services
             var firstUser = result.Items.FirstOrDefault();
             return firstUser != null ? UserMapper.ToDto(firstUser) : null;
         }
+
+        public async Task AddServer(string email, string url)
+        {
+            var result = await _unitOfWork.Users.Find(u => u.Email == email, 0, 1);
+            var user = result.Items.FirstOrDefault();
+            if ( user != null )
+            {
+                user.UrlServer = url;
+                await _unitOfWork.Users.Update(user.Id, user);
+            }
+        }
     }
 }

@@ -15,6 +15,8 @@ namespace Entities
         /// </summary>
         public bool IsAdmin { get; set; }
 
+        public string? UrlServer { get; set; }
+
         // Navigation property
         public ICollection<FixtureEntity> Fixtures { get; set; } = [];
 
