@@ -22,7 +22,6 @@ namespace RegieMaster_API.Controllers
     [ApiController]
     [ApiVersion("2.0")]
     [Route("api/v{version:apiVersion}/user")]
-    [Authorize(Roles = "ADMIN")]
     public class UserController(IUserService service, ILogger<UserController> logger) : ControllerBase
     {
         private readonly IUserService _service = service;
@@ -35,6 +34,7 @@ namespace RegieMaster_API.Controllers
         /// <param name="count">The maximum number of items to retrieve.</param>
         /// <returns>An IActionResult containing the paginated list of items.</returns>
         [HttpGet]
+        [Authorize(Roles = "ADMIN")]
         public async Task<IActionResult> GetAll(int index = 0, int count = 10)
         {
             try
@@ -55,7 +55,7 @@ namespace RegieMaster_API.Controllers
         /// </summary>
         /// <param name="id">The unique identifier of the user to retrieve.</param>
         /// <returns>An IActionResult containing the user if found; otherwise, a NotFound result.</returns>
-        [Authorize(Roles = "ADMIN, USER")]
+        [Authorize(Roles = "ADMIN")]
         [HttpGet("{id}")]
         public async Task<IActionResult> GetById(long id)
         {
@@ -84,6 +84,7 @@ namespace RegieMaster_API.Controllers
         /// <param name="dto">The user data transfer object containing information for the new user.</param>
         /// <returns>A 201 Created response with the created user if successful; otherwise, a 400 Bad Request response.</returns>
         [HttpPost]
+        [Authorize(Roles = "ADMIN")]
         public async Task<IActionResult> Create([FromBody] UserDto dto)
         {
             try
@@ -110,7 +111,7 @@ namespace RegieMaster_API.Controllers
         /// <param name="id">The ID of the user to update.</param>
         /// <param name="dto">The data to update the user with.</param>
         /// <returns>An IActionResult containing the updated user or a NotFound result if the user does not exist.</returns>
-        [Authorize(Roles = "ADMIN, USER")]
+        [Authorize(Roles = "ADMIN")]
         [HttpPut("{id}")]
         public async Task<IActionResult> Update(long id, [FromBody] UserDto dto)
         {
@@ -139,6 +140,7 @@ namespace RegieMaster_API.Controllers
         /// <param name="id">The identifier of the resource to delete.</param>
         /// <returns>No content if the resource was deleted; NotFound if the resource does not exist.</returns>
         [HttpDelete("{id}")]
+        [Authorize(Roles = "ADMIN")]
         public async Task<IActionResult> Delete(long id)
         {
             try
