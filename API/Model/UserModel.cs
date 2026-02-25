@@ -17,13 +17,14 @@ namespace Model
         public string Password { get; set; }
 
         public bool IsAdmin { get; set; }
+        public string? Url { get; set; }
 
         // HashSet
         public HashSet<FixtureModel> FixtureModels { get; set; } = new HashSet<FixtureModel>();
 
         public HashSet<SpectacleModel> SpectacleModels { get; set; } = new HashSet<SpectacleModel>();
 
-        public UserModel(long id, string email, string username, string password, bool isAdmin)
+        public UserModel(long id, string email, string username, string password, bool isAdmin, string? url)
         {
             if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(username) || string.IsNullOrWhiteSpace(password))
             {
@@ -35,6 +36,7 @@ namespace Model
             Username = username;
             Password = password;
             IsAdmin = isAdmin;
+            Url = url;
         }
     }
 }
