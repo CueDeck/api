@@ -169,7 +169,7 @@ namespace RegieMaster_API.Controllers
                 await _service.AddServer(email, url);
                 return Ok();
             }
-            catch (ArgumentException ex)
+            catch (Exception ex)
             {
                 _logger.LogError(ex, "An error append");
                 return BadRequest(ex);
