@@ -101,13 +101,14 @@ namespace Services
 
         public async Task AddServer(string email, string url)
         {
-            var result = await _unitOfWork.Users.Find(u => u.Email == email, 0, 1);
-            var user = result.Items.FirstOrDefault();
-            if ( user != null )
+            var user = await _userManager.FindByEmailAsync(email);
+            if ( user == null )
             {
-                user.UrlServer = url;
-                await _unitOfWork.Users.Update(user.Id, user);
+                Console.WriteLine($"[DEBUG] Utilisateur avec l'email {email} non trouvé.");
+                throw new KeyNotFoundException($"Utilisateur avec l'email {email} non trouvé.");
             }
+            user.UrlServer = url;
+            await _userManager.UpdateAsync(user);
         }
     }
 }
