@@ -1,6 +1,7 @@
 ﻿using Asp.Versioning;
 using DTO;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization.Infrastructure;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using RegieMaster.Services.Interfaces;
@@ -57,6 +58,7 @@ namespace RegieMaster_API.Controllers
         /// <returns>An IActionResult containing the user if found; otherwise, a NotFound result.</returns>
         [Authorize(Roles = "ADMIN")]
         [HttpGet("{id}")]
+        [Authorize(Roles = "ADMIN")]
         public async Task<IActionResult> GetById(long id)
         {
             try
@@ -113,6 +115,7 @@ namespace RegieMaster_API.Controllers
         /// <returns>An IActionResult containing the updated user or a NotFound result if the user does not exist.</returns>
         [Authorize(Roles = "ADMIN")]
         [HttpPut("{id}")]
+        [Authorize(Roles = "ADMIN")]
         public async Task<IActionResult> Update(long id, [FromBody] UserDto dto)
         {
             try
@@ -186,6 +189,21 @@ namespace RegieMaster_API.Controllers
             {
                 _logger.LogError(ex, "Invalid user ID: {UserId}.", id);
                 return BadRequest();
+            }
+        }
+
+        [HttpPost("url")]
+        public async Task<IActionResult> addServer(string email, string url)
+        {
+            try
+            {
+                await _service.AddServer(email, url);
+                return Ok();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "An error append");
+                return BadRequest(ex);
             }
         }
     }

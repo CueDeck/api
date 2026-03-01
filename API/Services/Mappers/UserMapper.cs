@@ -26,7 +26,8 @@ namespace RegieMaster.Services.Mappers
                 Id = model.Id,
                 Email = model.Email,
                 UserName = model.Username,
-                IsAdmin = model.IsAdmin
+                IsAdmin = model.IsAdmin,
+                Url = model.Url
             };
 
             if (model.FixtureModels?.Count > 0)
@@ -50,7 +51,8 @@ namespace RegieMaster.Services.Mappers
                 NormalizedEmail = model.Email?.ToUpperInvariant(),
                 UserName = model.Username,
                 NormalizedUserName = model.Username?.ToUpperInvariant(),
-                IsAdmin = model.IsAdmin
+                IsAdmin = model.IsAdmin,
+                UrlServer = model.Url,
             };
         }
 
@@ -62,7 +64,8 @@ namespace RegieMaster.Services.Mappers
                 entity.Email!,
                 entity.UserName!,
                 entity.PasswordHash!,
-                entity.IsAdmin)
+                entity.IsAdmin,
+                entity.UrlServer)
             {
                 FixtureModels = entity.Fixtures?.Select(FixtureMapper.ToModel).ToHashSet()
                     ?? new HashSet<FixtureModel>()
@@ -77,7 +80,8 @@ namespace RegieMaster.Services.Mappers
                 dto.Email,
                 dto.UserName ?? string.Empty,
                 string.Empty,
-                dto.IsAdmin)
+                dto.IsAdmin,
+                dto.Url)
             {
                 FixtureModels = dto.ElementDtos?.OfType<FixtureDto>().Select(FixtureMapper.ToModel).ToHashSet()
                     ?? new HashSet<FixtureModel>()

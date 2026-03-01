@@ -9,6 +9,7 @@ namespace DTO
         public string Email { get; set; } = default!;
         public string? UserName { get; set; }
         public bool IsAdmin { get; set; }
+        public string? Url { get; set; }
 
         public Collection<ElementDto> ElementDtos { get; set; } = [];
     }
