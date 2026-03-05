@@ -1,4 +1,5 @@
-﻿using DTO;
+﻿using AutoMapper;
+using DTO;
 using Entities;
 using Microsoft.EntityFrameworkCore.Storage;
 using RegieMaster.Services.Interfaces;
@@ -12,6 +13,7 @@ namespace RegieMaster.Services
     public class SceneService : ISceneService
     {
         private readonly IRegieMasterUnitOfWork _unitOfWork;
+        private readonly IMapper _mapper;
 
         public SceneService(IRegieMasterUnitOfWork unitOfWork)
         {
@@ -68,22 +70,19 @@ namespace RegieMaster.Services
 
         public async Task<SceneDto?> Update(long id, SceneDto input)
         {
-            
             var existing = await _unitOfWork.Scenes.GetById(id);
             if (existing == null) return null;
 
-            input.Id = id;
+            // Apply changes from DTO directly to the existing tracked entity
+            _mapper.Map(input, existing);
 
-            var model = SceneMapper.ToModel(input, existing.IdSpectacle);
-            var entity = SceneMapper.ToEntity(model);
+            if (existing.Date.Kind == DateTimeKind.Unspecified)
+                existing.Date = DateTime.SpecifyKind(existing.Date, DateTimeKind.Utc);
 
-            if (entity.Date.Kind == DateTimeKind.Unspecified)
-                entity.Date = DateTime.SpecifyKind(entity.Date, DateTimeKind.Utc);
-
-            await _unitOfWork.Scenes.Update(id, entity);
+            await _unitOfWork.Scenes.Update(id, existing);
             await _unitOfWork.SaveChangesAsync();
 
-            return SceneMapper.ToDto(entity);
+            return _mapper.Map<SceneDto>(existing);
         }
 
         public async Task<bool> Delete(long id)

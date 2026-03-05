@@ -1,4 +1,5 @@
-﻿using DTO;
+﻿using AutoMapper;
+using DTO;
 using Entities;
 using RegieMaster.Services.Interfaces;
 using RegieMaster.Services.Mappers;
@@ -11,6 +12,7 @@ namespace RegieMaster.Services
     {
 
         private readonly IRegieMasterUnitOfWork _unitOfWork;
+        private readonly IMapper _mapper;
 
         public SequenceService(IRegieMasterUnitOfWork unitOfWork)
         {

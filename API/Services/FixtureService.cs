@@ -1,9 +1,11 @@
-﻿using DTO;
+﻿using AutoMapper;
+using DTO;
 using Entities;
 using Microsoft.IdentityModel.Tokens;
 using RegieMaster.Services.Interfaces;
 using RegieMaster.Services.Mappers;
 using Shared;
+using System.Collections;
 using UnitOfWork;
 
 namespace RegieMaster.Services
@@ -14,6 +16,7 @@ namespace RegieMaster.Services
     public class FixtureService : IFixtureService
     {
         private readonly IRegieMasterUnitOfWork _unitOfWork;
+        private readonly IMapper _mapper;
 
         /// <summary>
         /// Initializes a new instance of the FixtureService class with the specified Unit of Work.
@@ -39,7 +42,7 @@ namespace RegieMaster.Services
                 TotalCount = entities.TotalCount,
                 PageIndex = entities.PageIndex,
                 CountPerPage = entities.CountPerPage,
-                Items = entities.Items.Select(FixtureMapper.ToDto)
+                Items = _mapper.Map<IEnumerable<FixtureDto>>(entities.Items)
             };
         }
 
@@ -51,7 +54,7 @@ namespace RegieMaster.Services
             var modes = await _unitOfWork.Fixtures.GetAllModes(id);
             entity.Modes = modes;
 
-            return FixtureMapper.ToDto(entity);
+            return _mapper.Map<FixtureDto>(entity);
         }
 
         public async Task<FixtureDto?> Insert(long? id, FixtureDto input)
@@ -91,7 +94,7 @@ namespace RegieMaster.Services
             await _unitOfWork.Fixtures.Insert(entity);
             await _unitOfWork.SaveChangesAsync();
 
-            return FixtureMapper.ToDto(entity);
+            return _mapper.Map<FixtureDto>(entity);
         }
 
         public async Task<FixtureDto?> Update(long id, FixtureDto input)
@@ -183,7 +186,7 @@ namespace RegieMaster.Services
 
             await _unitOfWork.SaveChangesAsync();
             existing.Modes = await _unitOfWork.Fixtures.GetAllModes(id);
-            return FixtureMapper.ToDto(existing);
+            return _mapper.Map<FixtureDto>(existing);
         }
 
         public async Task<bool> Delete(long id)
