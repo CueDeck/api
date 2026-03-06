@@ -11,23 +11,25 @@ using RegieMaster.Services;
 using RegieMaster.Services.Auth;
 using RegieMaster.Services.EmailSender;
 using RegieMaster.Services.Interfaces;
-using Repositories;
-using Repositories.Interfaces;
 using Services;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
-using System.Text;
 using UnitOfWork;
 
 var builder = WebApplication.CreateBuilder(args);
+string? connectionString;
 
-var connectionString = builder.Configuration["CONNECTION_STRING"]
+if (builder.Environment.IsDevelopment())
+{
+    connectionString = "Host=localhost;Port=5432;Database=regiemaster_db;Username=admin;Password=root;Ssl Mode=Disable";
+}
+else
+{
+    connectionString = builder.Configuration["CONNECTION_STRING"]
                        ?? builder.Configuration.GetConnectionString("DefaultConnection");
+}
 
-//var connectionString = "Host=localhost;Port=5432;Database=regiemaster_db;Username=admin;Password=2707;Ssl Mode=Disable";
-
-
-Console.WriteLine($"Cha�ne de connexion utilis�e : {connectionString}");
+Console.WriteLine($"Chaine de connexion utilisé : {connectionString}");
 
 builder.Services.AddDbContext<RegieMasterDbContext>(options =>
     options.UseNpgsql(connectionString, b => b.MigrationsAssembly("ContextLib")));
@@ -37,14 +39,14 @@ JwtSecurityTokenHandler.DefaultInboundClaimTypeMap.Clear();
 builder.Services.AddControllers()
     .AddJsonOptions(options =>
     {
-        options.JsonSerializerOptions.ReferenceHandler = System.Text.Json.Serialization.ReferenceHandler.IgnoreCycles;
-
+        options.JsonSerializerOptions.ReferenceHandler =
+            System.Text.Json.Serialization.ReferenceHandler.IgnoreCycles;
     });
 
 // Configuration de Swagger pour accepter le polymorphisme
 builder.Services.AddSwaggerGen(c =>
 {
-    // Utilise le nom complet pour �viter les conflits de g�n�ration de sch�ma
+    // Utilise le nom complet pour éviter les conflits de génération de schéma
     c.CustomSchemaIds(type => type.FullName);
 
     // Support indispensable pour le polymorphisme System.Text.Json
@@ -69,25 +71,25 @@ builder.Services
     .AddDefaultTokenProviders();
 
 builder.Services.AddAuthentication(options =>
-{
-    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
-    options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
-})
-.AddJwtBearer(options =>
-{
-    options.TokenValidationParameters = new TokenValidationParameters
     {
-        ValidateIssuer = false,
-        ValidIssuer = builder.Configuration["Jwt:Issuer"],
-        ValidateAudience = false,
-        ValidAudience = builder.Configuration["Jwt:Audience"],
-        ValidateLifetime = true,
-        ValidateIssuerSigningKey = true,
-        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes("T7KIlf/avflvCuhouGUd9hhNfXDCNrG3XQKEIBhIgG2WNtlNNkxLhE5IpaV5+Uz5FCUorO5zEfmbcmxYeJSuNw==")),
-        NameClaimType = ClaimTypes.NameIdentifier,
-        RoleClaimType = ClaimTypes.Role
-    };
-});
+        options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+        options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+    })
+    .AddJwtBearer(options =>
+    {
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = false,
+            ValidIssuer = builder.Configuration["Jwt:Issuer"],
+            ValidateAudience = false,
+            ValidAudience = builder.Configuration["Jwt:Audience"],
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey("T7KIlf/avflvCuhouGUd9hhNfXDCNrG3XQKEIBhIgG2WNtlNNkxLhE5IpaV5+Uz5FCUorO5zEfmbcmxYeJSuNw=="u8.ToArray()),
+            NameClaimType = ClaimTypes.NameIdentifier,
+            RoleClaimType = ClaimTypes.Role
+        };
+    });
 
 builder.Services.AddScoped<IJwtService, JwtService>();
 builder.Services.AddScoped<IRefreshTokenService, RefreshTokenService>();
@@ -103,47 +105,52 @@ builder.Services.AddScoped<ISpectacleService, SpectacleService>();
 builder.Services.AddScoped<ISequenceService, SequenceService>();
 
 builder.Services.AddApiVersioning(options =>
-{
-    options.AssumeDefaultVersionWhenUnspecified = true;
-    options.DefaultApiVersion = new ApiVersion(2, 0); //same as ApiVersion.Default
-    options.ReportApiVersions = true;
-})
-.AddMvc(options => { })
-.AddApiExplorer(options =>
-{
-    options.GroupNameFormat = "'v'VVV";
-    options.SubstituteApiVersionInUrl = true;
-    options.AddApiVersionParametersWhenVersionNeutral = true;
-});
+    {
+        options.AssumeDefaultVersionWhenUnspecified = true;
+        options.DefaultApiVersion = new ApiVersion(2, 0); //same as ApiVersion.Default
+        options.ReportApiVersions = true;
+    })
+    .AddMvc(_ => { })
+    .AddApiExplorer(options =>
+    {
+        options.GroupNameFormat = "'v'VVV";
+        options.SubstituteApiVersionInUrl = true;
+        options.AddApiVersionParametersWhenVersionNeutral = true;
+    });
 
 
-builder.Services.AddOpenApiDocument(options => {
+builder.Services.AddOpenApiDocument(options =>
+{
     options.PostProcess = document =>
     {
-        document.Info = new NSwag.OpenApiInfo
+        document.Info = new OpenApiInfo
         {
             Version = "v2",
             Title = "Regie Master API",
             Description = "Allows technical staff and regie assistants to " +
-            "programmatically access and manage all resources related to stage productions." +
-            " Through this API, you can retrieve and update fixtures, shows, configurations, " +
-            "and other production-related data, streamlining setup, reducing " +
-            "errors, and improving operational efficiency.",
+                          "programmatically access and manage all resources related to stage productions." +
+                          " Through this API, you can retrieve and update fixtures, shows, configurations, " +
+                          "and other production-related data, streamlining setup, reducing " +
+                          "errors, and improving operational efficiency.",
             TermsOfService = "https://terms.of.service.fr/",
-            Contact = new NSwag.OpenApiContact
+            Contact = new OpenApiContact
             {
                 Name = "Code Lord",
                 Url = "https://code.lord.fr"
             },
-            License = new NSwag.OpenApiLicense
+            License = new OpenApiLicense
             {
                 Name = "Code Lord",
                 Url = "https://license.fr"
             }
         };
-        document.Servers.Add(new OpenApiServer() { Url = $"https://codefirst.iut.uca.fr/kubernetes/iut-inf63-projets-etudiants-sae-assistant-regie/regie-master/" });
+        document.Servers.Add(new OpenApiServer()
+        {
+            Url =
+                $"https://codefirst.iut.uca.fr/kubernetes/iut-inf63-projets-etudiants-sae-assistant-regie/regie-master/"
+        });
     };
-    options.AddSecurity("JWT", [], new NSwag.OpenApiSecurityScheme
+    options.AddSecurity("JWT", [], new OpenApiSecurityScheme
     {
         Type = OpenApiSecuritySchemeType.ApiKey,
         Name = "Authorization",
@@ -173,42 +180,45 @@ app.UseAuthorization();
 
 app.MapControllers();
 
-using (var scope = app.Services.CreateScope())
+if (!app.Environment.IsDevelopment())
 {
-    var context = scope.ServiceProvider.GetRequiredService<RegieMasterDbContext>();
-    int retries = 10;
-    bool migrationSucceeded = false;
-
-    while (retries > 0 && !migrationSucceeded)
+    using (var scope = app.Services.CreateScope())
     {
-        try
-        {
-            Console.WriteLine($">>> Tentative de connexion � la base ({retries} essais restants)... <<<");
+        var context = scope.ServiceProvider.GetRequiredService<RegieMasterDbContext>();
+        int retries = 10;
+        bool migrationSucceeded = false;
 
-            if (context.Database.CanConnect())
-            {
-                Console.WriteLine("Connexion �tablie ! Lancement de la migration...");
-                context.Database.Migrate();
-                Console.WriteLine(">>> MIGRATION REUSSIE ! <<<");
-                migrationSucceeded = true;
-            }
-            else
-            {
-                throw new Exception("La base n'est pas encore pr�te.");
-            }
-        }
-        catch (Exception ex)
+        while (retries > 0 && !migrationSucceeded)
         {
-            retries--;
-            if (retries == 0)
+            try
             {
-                Console.WriteLine(">>> ERREUR DEFINITIVE : La base n'a pas r�pondu � temps. <<<");
-                Console.WriteLine(ex.Message);
+                Console.WriteLine($">>> Tentative de connexion à la base ({retries} essais restants)... <<<");
+
+                if (context.Database.CanConnect())
+                {
+                    Console.WriteLine("Connexion établie ! Lancement de la migration...");
+                    context.Database.Migrate();
+                    Console.WriteLine(">>> MIGRATION REUSSIE ! <<<");
+                    migrationSucceeded = true;
+                }
+                else
+                {
+                    throw new Exception("La base n'est pas encore prête.");
+                }
             }
-            else
+            catch (Exception ex)
             {
-                Console.WriteLine("La base d�marre... On attend 5 secondes avant de r�essayer.");
-                System.Threading.Thread.Sleep(5000);
+                retries--;
+                if (retries == 0)
+                {
+                    Console.WriteLine(">>> ERREUR DEFINITIVE : La base n'a pas répondu à temps. <<<");
+                    Console.WriteLine(ex.Message);
+                }
+                else
+                {
+                    Console.WriteLine("La base démarre... On attend 5 secondes avant de réessayer.");
+                    Thread.Sleep(5000);
+                }
             }
         }
     }
