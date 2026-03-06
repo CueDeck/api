@@ -8,20 +8,11 @@ using UnitOfWork;
 
 namespace RegieMaster.Services
 {
-    public class SequenceService : ISequenceService
+    public class SequenceService(IRegieMasterUnitOfWork unitOfWork, IMapper mapper) : ISequenceService
     {
-
-        private readonly IRegieMasterUnitOfWork _unitOfWork;
-        private readonly IMapper _mapper;
-
-        public SequenceService(IRegieMasterUnitOfWork unitOfWork)
-        {
-            _unitOfWork = unitOfWork;
-        }
-
         public async Task<PagingResult<SequenceDto>> GetAll(long id, int index = 0, int count = 10)
         {
-            var sequenceEntities = await _unitOfWork.Sequences.GetAllAsync(id, index, count);
+            var sequenceEntities = await unitOfWork.Sequences.GetAllAsync(id, index, count);
             var total = await GetCount(id);
 
             return new PagingResult<SequenceDto>
@@ -29,42 +20,37 @@ namespace RegieMaster.Services
                 TotalCount = total,
                 PageIndex = index,
                 CountPerPage = count,
-                Items = sequenceEntities.Select(SequenceMapper.ToDto)
+                Items = mapper.Map<IEnumerable<SequenceDto>>(sequenceEntities)
             };
         }
 
         public async Task<SequenceDto?> GetById(long id) // TODO: verify if i cannot do it better
         {
-            var entity = await _unitOfWork.Sequences.GetByIdAsync(id);
+            var entity = await unitOfWork.Sequences.GetByIdAsync(id);
             if (entity == null)
                 return null;
             foreach (var sc in entity.SequenceScenes)
             {
-                sc.Scene = await _unitOfWork.Scenes.GetByIdAsync(sc.IdScene);
+                sc.Scene = await unitOfWork.Scenes.GetByIdAsync(sc.IdScene);
             }
 
-            return SequenceMapper.ToDto(entity);
+            return mapper.Map<SequenceDto>(entity);
         }
-
-
-
+        
         public async Task<SequenceDto?> Insert(long? id, SequenceDto dto)
         {
-            var entity = SequenceMapper.ToEntity(dto);
             if (!id.HasValue)
-            {
                 throw new InvalidDataException("L'id ne peut pas etre null");
-            }
 
-            var spectacle = await _unitOfWork.Spectacles.GetById(id.Value);
+            var spectacle = await unitOfWork.Spectacles.GetById(id.Value);
             if (spectacle == null)
-            {
                 throw new InvalidDataException("L'id ne correspond a aucun spectacle");
-            }
+
+            var entity = mapper.Map<SequenceEntity>(dto);
 
             var dateCreation = DateOnly.FromDateTime(dto.CreationDate);
             var dateLastModif = DateOnly.FromDateTime(dto.LastModifiedDate);
-            var sequence = await _unitOfWork.Sequences.AddAsync(id.Value, dto.Name, dateCreation, dateLastModif);
+            var sequence = await unitOfWork.Sequences.AddAsync(id.Value, dto.Name, dateCreation, dateLastModif);
 
             sequence.SequenceSpectacles ??= new List<SequenceSpectacleEntity>();
             spectacle.SequenceSpectacles ??= new List<SequenceSpectacleEntity>();
@@ -81,46 +67,42 @@ namespace RegieMaster.Services
             };
 
             sequence.SequenceSpectacles.Add(seqSpec);
-            spectacle.SequenceSpectacles!.Add(seqSpec);
+            spectacle.SequenceSpectacles.Add(seqSpec);
 
-            var saved = await _unitOfWork.SaveChangesAsync();
+            var saved = await unitOfWork.SaveChangesAsync();
             if (saved <= 0)
-            {
                 throw new InvalidOperationException("Échec de la sauvegarde lors de l'insertion de la séquence.");
-            }
 
-            return SequenceMapper.ToDto(sequence);
-
+            return mapper.Map<SequenceDto>(sequence);
         }
 
         public async Task<SequenceDto?> Update(long id, SequenceDto dto)
         {
             dto.Id = id;
-            var entity = SequenceMapper.ToEntity(dto);
-            var updated = await _unitOfWork.Sequences.UpdateAsync(id, entity.Name, entity.DateCreation, entity.DateLastModification);
 
-            if (updated == null)
-            {
-                return null;
-            }
-            var saved = await _unitOfWork.SaveChangesAsync();
+            var existing = await unitOfWork.Sequences.GetByIdAsync(id);
+            if (existing == null) return null;
+
+            mapper.Map(dto, existing);
+
+            var updated = await unitOfWork.Sequences.UpdateAsync(id, existing.Name, existing.DateCreation, existing.DateLastModification);
+
+            var saved = await unitOfWork.SaveChangesAsync();
             if (saved <= 0)
-            {
                 throw new InvalidOperationException("Échec de la sauvegarde lors de la mise à jour de la séquence.");
-            }
 
-            return SequenceMapper.ToDto(updated);
+            return mapper.Map<SequenceDto>(updated);
         }
 
         public async Task<bool> Delete(long id)
         {
-            var result = await _unitOfWork.Sequences.Delete(id);
+            var result = await unitOfWork.Sequences.Delete(id);
 
             if (!result)
             {
                 return false;
             }
-            var saved = await _unitOfWork.SaveChangesAsync();
+            var saved = await unitOfWork.SaveChangesAsync();
             if (saved <= 0)
             {
                 throw new InvalidOperationException("Échec de la sauvegarde lors de la suppression de la séquence.");
@@ -131,7 +113,7 @@ namespace RegieMaster.Services
 
         public async Task<long> GetCount(long idSpectacle)
         {
-            var result = await _unitOfWork.Sequences.Find(
+            var result = await unitOfWork.Sequences.Find(
                 s => s.SequenceSpectacles!.Any(ss => ss.IdSpectacle == idSpectacle),
                 0,
                 int.MaxValue
@@ -141,10 +123,10 @@ namespace RegieMaster.Services
 
         public async Task<long> AddSceneToSequence(long idSequence, long idScene)
         {
-            var scene = await _unitOfWork.Scenes.GetById(idScene)
+            var scene = await unitOfWork.Scenes.GetById(idScene)
                 ?? throw new InvalidDataException("Scene not found.");
 
-            var sequence = await _unitOfWork.Sequences.GetById(idSequence)
+            var sequence = await unitOfWork.Sequences.GetById(idSequence)
                 ?? throw new InvalidDataException("Sequence not found.");
 
             sequence.SequenceScenes ??= new List<SequenceSceneEntity>();
@@ -162,7 +144,7 @@ namespace RegieMaster.Services
 
             sequence.SequenceScenes.Add(sequenceScene);
 
-            var saved = await _unitOfWork.SaveChangesAsync();
+            var saved = await unitOfWork.SaveChangesAsync();
             if (saved <= 0)
                 throw new InvalidOperationException("Failed to save data.");
 
@@ -171,11 +153,11 @@ namespace RegieMaster.Services
 
         public async Task<bool> RemoveSceneFromSequence(long idScene)
         {
-            var result = await _unitOfWork.SequenceScenes.RemoveSceneFromSequenceAsync(idScene);
+            var result = await unitOfWork.SequenceScenes.RemoveSceneFromSequenceAsync(idScene);
             if (!result)
                 return false;
 
-            var saved = await _unitOfWork.SaveChangesAsync();
+            var saved = await unitOfWork.SaveChangesAsync();
             if (saved <= 0)
                 throw new InvalidOperationException("Backup failed when deleting the scene-sequence link.");
 
@@ -184,14 +166,14 @@ namespace RegieMaster.Services
 
         public async Task UpdateSequenceOrder(long idSequence, List<long> orderedIds)
         {
-            var sequence = await _unitOfWork.Sequences.GetByIdAsync(idSequence);
+            var sequence = await unitOfWork.Sequences.GetByIdAsync(idSequence);
             if (sequence == null)
             {
                 throw new InvalidDataException("Séquence introuvable.");
             }
 
             // Charger explicitement les links SequenceScene pour cette séquence
-            var seqScenesPage = await _unitOfWork.SequenceScenes.Find(ss => ss.IdSequence == idSequence, 0, int.MaxValue);
+            var seqScenesPage = await unitOfWork.SequenceScenes.Find(ss => ss.IdSequence == idSequence, 0, int.MaxValue);
             var seqScenes = seqScenesPage.Items.ToList();
 
             // Assurer la propriété pour le reste de la méthode
@@ -247,7 +229,7 @@ namespace RegieMaster.Services
                 }
             }
 
-            var saved = await _unitOfWork.SaveChangesAsync();
+            var saved = await unitOfWork.SaveChangesAsync();
             if (saved <= 0)
             {
                 throw new InvalidOperationException("Échec de la sauvegarde lors de la mise à jour de l'ordre des scènes.");

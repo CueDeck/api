@@ -1,34 +1,42 @@
-﻿using DTO;
+﻿using AutoMapper;
+using DTO;
 using DTO.Auth;
 using Entities;
 using Microsoft.AspNetCore.Identity;
+using Model;
 using RegieMaster.Services.Interfaces;
 using RegieMaster.Services.Mappers;
 using Shared;
 using UnitOfWork;
 
-namespace Services
+namespace RegieMaster.Services
 {
-    public class UserService(IRegieMasterUnitOfWork unitOfWork, UserManager<UserEntity> userManager)
+    public class UserService(IRegieMasterUnitOfWork unitOfWork, UserManager<UserEntity> userManager, IMapper mapper)
         : IUserService
     {
         public async Task<PagingResult<UserDto>> GetAll(long id, int index = 0, int count = 10)
         {
             var entities = await unitOfWork.Users.GetAll(null!, index, count);
-
+            
+            var models = mapper.Map<IEnumerable<UserModel>>(entities.Items);
+            var dtos   = mapper.Map<IEnumerable<UserDto>>(models);
+            
             return new PagingResult<UserDto>
             {
                 TotalCount = entities.TotalCount,
                 PageIndex = entities.PageIndex,
                 CountPerPage = entities.CountPerPage,
-                Items = entities.Items.Select(UserMapper.ToDto)
+                Items = dtos
             };
         }
 
         public async Task<UserDto?> GetById(long id)
         {
             var entity = await unitOfWork.Users.GetById(id);
-            return entity == null ? null : UserMapper.ToDto(entity);
+            if (entity == null) return null;
+
+            var model = mapper.Map<UserModel>(entity);
+            return mapper.Map<UserDto>(model);
         }
 
         public async Task<UserDto?> Insert(long? id, UserDto input)
@@ -44,7 +52,7 @@ namespace Services
 
             if (result.Succeeded)
             {
-                return UserMapper.ToDto(user);
+                return mapper.Map<UserDto>(user);
             }
             foreach (var error in result.Errors)
             {
@@ -62,25 +70,22 @@ namespace Services
                 Console.WriteLine($"[DEBUG] Utilisateur avec l'ID {id} non trouvé.");
                 return null;
             }
-
-            user.UserName = input.UserName;
-            user.Email = input.Email;
-            user.IsAdmin = input.IsAdmin;
+            
+            var model = mapper.Map<UserModel>(input);
+            mapper.Map(model, user);
 
             var result = await userManager.UpdateAsync(user);
+            if (!result.Succeeded) return null;
 
-            return UserMapper.ToDto(user);
+            var updatedModel = mapper.Map<UserModel>(user);
+            return mapper.Map<UserDto>(updatedModel);
         }
 
         public async Task<bool> Delete(long id)
         {
             var result = await unitOfWork.Users.Delete(id);
-
             if (result)
-            {
                 await unitOfWork.SaveChangesAsync();
-            }
-
             return result;
         }
 
@@ -88,7 +93,10 @@ namespace Services
         {
             var result = await unitOfWork.Users.Find(u => u.Email == email, 0, 1);
             var firstUser = result.Items.FirstOrDefault();
-            return firstUser != null ? UserMapper.ToDto(firstUser) : null;
+            if (firstUser == null) return null;
+
+            var model = mapper.Map<UserModel>(firstUser);
+            return mapper.Map<UserDto>(model);
         }
 
         public async Task AddServer(string email, string url)

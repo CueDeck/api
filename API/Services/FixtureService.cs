@@ -22,9 +22,10 @@ namespace RegieMaster.Services
         /// Initializes a new instance of the FixtureService class with the specified Unit of Work.
         /// </summary>
         /// <param name="unitOfWork">The Unit of Work used for data access operations.</param>
-        public FixtureService(IRegieMasterUnitOfWork unitOfWork)
+        public FixtureService(IRegieMasterUnitOfWork unitOfWork, IMapper mapper)
         {
             _unitOfWork = unitOfWork;
+            _mapper = mapper;
         }
 
         // Implémentation de IGenericService<FixtureDto, FixtureDto>

@@ -32,6 +32,12 @@ namespace RegieMaster.Services.Mappers
                 .ReverseMap()
                 .ConstructUsing(src => new ChannelModel(src.Id, Model.ChannelType.GENERIC, src.IsTechnical, src.Value, 0))
                 .ForMember(dest => dest.Type, opt => opt.MapFrom(src => Enum.Parse<Model.ChannelType>(src.ChannelType ?? "GENERIC", true)));
+
+            CreateMap<ChannelEntity, ChannelDto>()
+                .ConvertUsing((src, dest, context) => context.Mapper.Map<ChannelDto>(context.Mapper.Map<ChannelModel>(src)));
+
+            CreateMap<ChannelDto, ChannelEntity>()
+                .ConvertUsing((src, dest, context) => context.Mapper.Map<ChannelEntity>(context.Mapper.Map<ChannelModel>(src)));
         }
         #endregion
 
@@ -48,6 +54,12 @@ namespace RegieMaster.Services.Mappers
                 .ForMember(dest => dest.Elements, opt => opt.MapFrom(src => src.ChannelModels))
                 .ReverseMap()
                 .ForMember(dest => dest.ChannelModels, opt => opt.MapFrom(src => src.Elements.OfType<ChannelDto>()));
+
+            CreateMap<ModeEntity, ModeDto>()
+                .ConvertUsing((src, dest, context) => context.Mapper.Map<ModeDto>(context.Mapper.Map<ModeModel>(src)));
+
+            CreateMap<ModeDto, ModeEntity>()
+                .ConvertUsing((src, dest, context) => context.Mapper.Map<ModeEntity>(context.Mapper.Map<ModeModel>(src)));
         }
         #endregion
 
@@ -64,29 +76,39 @@ namespace RegieMaster.Services.Mappers
                 .ForMember(dest => dest.Address, opt => opt.Ignore())
                 .ReverseMap()
                 .ForMember(dest => dest.ModeModels, opt => opt.MapFrom(src => src.Elements.OfType<ModeDto>()));
+
+            CreateMap<FixtureEntity, FixtureDto>()
+                .ConvertUsing((src, dest, context) => context.Mapper.Map<FixtureDto>(context.Mapper.Map<FixtureModel>(src)));
+
+            CreateMap<FixtureDto, FixtureEntity>()
+                .ConvertUsing((src, dest, context) => context.Mapper.Map<FixtureEntity>(context.Mapper.Map<FixtureModel>(src)));
         }
         #endregion
 
         #region Spectacle Fixture Mapping
         private void ConfigureSpectacleFixtureMapping()
         {
-            CreateMap<SpectacleFixtureEntity, SpectacleFixtureModel>()
-                .ForMember(dest => dest.ModeModels, opt => opt.MapFrom(src => src.Mode != null ? new List<ModeEntity> { src.Mode } : null))
-                .ReverseMap();
+            CreateMap<UserEntity, UserModel>()
+                .ForMember(dest => dest.Url, opt => opt.MapFrom(src => src.UrlServer))
+                .ForMember(dest => dest.Username, opt => opt.MapFrom(src => src.UserName))
+                .ReverseMap()
+                .ForMember(dest => dest.UrlServer, opt => opt.MapFrom(src => src.Url))
+                .ForMember(dest => dest.UserName, opt => opt.MapFrom(src => src.Username));
 
-            CreateMap<SpectacleFixtureModel, FixtureDto>()
-                .ForMember(dest => dest.Address, opt => opt.MapFrom(src => src.Address))
-                .ForMember(dest => dest.Elements, opt => opt.MapFrom(src => src.ModeModels))
-                .AfterMap((src, dest) => {
-                    var mode = src.ModeModels?.FirstOrDefault();
-                    var fixture = mode?.FixtureModels?.FirstOrDefault();
-                    if (fixture != null)
-                    {
-                        dest.Name = fixture.Name;
-                        dest.Manufacturer = fixture.Manufacturer;
-                        dest.Reference = fixture.Reference;
-                    }
-                });
+            CreateMap<UserModel, UserDto>()
+                .ForMember(dest => dest.UserName, opt => opt.MapFrom(src => src.Username))
+                .ForMember(dest => dest.Url, opt => opt.MapFrom(src => src.Url))
+                .ForMember(dest => dest.ElementDtos, opt => opt.MapFrom(src => src.FixtureModels))
+                .ReverseMap()
+                .ForMember(dest => dest.Username, opt => opt.MapFrom(src => src.UserName))
+                .ForMember(dest => dest.Url, opt => opt.MapFrom(src => src.Url))
+                .ForMember(dest => dest.FixtureModels, opt => opt.MapFrom(src => src.ElementDtos));
+
+            CreateMap<UserEntity, UserDto>()
+                .ConvertUsing((src, dest, context) => context.Mapper.Map<UserDto>(context.Mapper.Map<UserModel>(src)));
+
+            CreateMap<UserDto, UserEntity>()
+                .ConvertUsing((src, dest, context) => context.Mapper.Map<UserEntity>(context.Mapper.Map<UserModel>(src)));
         }
         #endregion
 
@@ -108,6 +130,12 @@ namespace RegieMaster.Services.Mappers
                     if (src.SpectacleFixtureModels != null)
                         foreach (var f in src.SpectacleFixtureModels) dest.Elements.Add(context.Mapper.Map<FixtureDto>(f));
                 });
+
+            CreateMap<SceneEntity, SceneDto>()
+                .ConvertUsing((src, dest, context) => context.Mapper.Map<SceneDto>(context.Mapper.Map<SceneModel>(src)));
+
+            CreateMap<SceneDto, SceneEntity>()
+                .ConvertUsing((src, dest, context) => context.Mapper.Map<SceneEntity>(context.Mapper.Map<SceneModel>(src)));
         }
         #endregion
 
@@ -123,6 +151,12 @@ namespace RegieMaster.Services.Mappers
                 .ForMember(dest => dest.LastModifiedDate, opt => opt.MapFrom(src => src.DateLastModification.ToDateTime(TimeOnly.MinValue)))
                 .ForMember(dest => dest.Elements, opt => opt.MapFrom(src => src.SceneModels))
                 .ReverseMap();
+
+            CreateMap<SequenceEntity, SequenceDto>()
+                .ConvertUsing((src, dest, context) => context.Mapper.Map<SequenceDto>(context.Mapper.Map<SequenceModel>(src)));
+
+            CreateMap<SequenceDto, SequenceEntity>()
+                .ConvertUsing((src, dest, context) => context.Mapper.Map<SequenceEntity>(context.Mapper.Map<SequenceModel>(src)));
         }
         #endregion
 
@@ -144,6 +178,12 @@ namespace RegieMaster.Services.Mappers
                     if (src.SpectacleFixtureModels != null)
                         foreach (var f in src.SpectacleFixtureModels) dest.Elements.Add(context.Mapper.Map<FixtureDto>(f));
                 });
+
+            CreateMap<SpectacleEntity, SpectacleDto>()
+                .ConvertUsing((src, dest, context) => context.Mapper.Map<SpectacleDto>(context.Mapper.Map<SpectacleModel>(src)));
+
+            CreateMap<SpectacleDto, SpectacleEntity>()
+                .ConvertUsing((src, dest, context) => context.Mapper.Map<SpectacleEntity>(context.Mapper.Map<SpectacleModel>(src)));
         }
         #endregion
 
@@ -153,11 +193,24 @@ namespace RegieMaster.Services.Mappers
             CreateMap<UserEntity, UserModel>()
                 .ForMember(dest => dest.Url, opt => opt.MapFrom(src => src.UrlServer))
                 .ForMember(dest => dest.Username, opt => opt.MapFrom(src => src.UserName))
-                .ReverseMap();
+                .ReverseMap()
+                .ForMember(dest => dest.UrlServer, opt => opt.MapFrom(src => src.Url))
+                .ForMember(dest => dest.UserName, opt => opt.MapFrom(src => src.Username));
 
             CreateMap<UserModel, UserDto>()
+                .ForMember(dest => dest.UserName, opt => opt.MapFrom(src => src.Username))
+                .ForMember(dest => dest.Url, opt => opt.MapFrom(src => src.Url))
                 .ForMember(dest => dest.ElementDtos, opt => opt.MapFrom(src => src.FixtureModels))
-                .ReverseMap();
+                .ReverseMap()
+                .ForMember(dest => dest.Username, opt => opt.MapFrom(src => src.UserName))
+                .ForMember(dest => dest.Url, opt => opt.MapFrom(src => src.Url))
+                .ForMember(dest => dest.FixtureModels, opt => opt.MapFrom(src => src.ElementDtos));
+
+            CreateMap<UserEntity, UserDto>()
+                .ConvertUsing((src, dest, context) => context.Mapper.Map<UserDto>(context.Mapper.Map<UserModel>(src)));
+
+            CreateMap<UserDto, UserEntity>()
+                .ConvertUsing((src, dest, context) => context.Mapper.Map<UserEntity>(context.Mapper.Map<UserModel>(src)));
         }
         #endregion
     }

@@ -3,25 +3,15 @@ using Entities;
 using Repositories.Interfaces;
 using Shared;
 using Shared.OrderingCriteria;
-using System;
-using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
-using System.Linq;
 using System.Linq.Expressions;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Repositories
 {
-    public class ChannelRepository
-    : GenericRepository<ChannelEntity>, IChannelRepository
+    [method: ExcludeFromCodeCoverage]
+    public class ChannelRepository(RegieMasterDbContext context)
+        : GenericRepository<ChannelEntity>(context), IChannelRepository
     {
-        [ExcludeFromCodeCoverage]
-        public ChannelRepository(RegieMasterDbContext context)
-            : base(context)
-        {
-        }
-
         public Task<PagingResult<ChannelEntity>> GetAllChannels(
             Expression<Func<ChannelEntity, bool>> predicate,
             ChannelOrderingCriteria criterium = ChannelOrderingCriteria.None,

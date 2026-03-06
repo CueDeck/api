@@ -10,19 +10,11 @@ using UnitOfWork;
 
 namespace RegieMaster.Services
 {
-    public class SceneService : ISceneService
+    public class SceneService(IRegieMasterUnitOfWork unitOfWork, IMapper mapper) : ISceneService
     {
-        private readonly IRegieMasterUnitOfWork _unitOfWork;
-        private readonly IMapper _mapper;
-
-        public SceneService(IRegieMasterUnitOfWork unitOfWork)
-        {
-            _unitOfWork = unitOfWork;
-        }
-
         public async Task<PagingResult<SceneDto>> GetAll(long id, int index = 0, int count = 10)
         {
-            var result = await _unitOfWork.Scenes.GetAll(
+            var result = await unitOfWork.Scenes.GetAll(
                 s => s.Spectacle.Id == id,
                 index,
                 count);
@@ -32,19 +24,19 @@ namespace RegieMaster.Services
                 TotalCount = result.TotalCount,
                 PageIndex = result.PageIndex,
                 CountPerPage = result.CountPerPage,
-                Items = result.Items.Select(SceneMapper.ToDto)
+                Items = mapper.Map<IEnumerable<SceneDto>>(result.Items)
             };
         }
 
         public async Task<SceneDto?> GetById(long id)
         {
-            var entity = await _unitOfWork.Scenes.GetById(id);
-            return entity == null ? null : SceneMapper.ToDto(entity);
+            var entity = await unitOfWork.Scenes.GetById(id);
+            return entity == null ? null : mapper.Map<SceneDto>(entity);
         }
 
         public async Task<SceneDto?> Insert(long? id, SceneDto input)
         {
-            var entity = SceneMapper.ToEntity(input);
+            var entity = mapper.Map<SceneEntity>(input);
 
             // Forcer la date en UTC si non spécifiée
             if (entity.Date.Kind == DateTimeKind.Unspecified)
@@ -52,7 +44,7 @@ namespace RegieMaster.Services
 
             if (id.HasValue)
             {
-                var spectacle = await _unitOfWork.Spectacles.GetById(id.Value);
+                var spectacle = await unitOfWork.Spectacles.GetById(id.Value);
                 if (spectacle == null) return null;
 
                 entity.IdSpectacle = spectacle.Id;
@@ -61,56 +53,56 @@ namespace RegieMaster.Services
                 spectacle.Scenes.Add(entity);
             }
 
-            await _unitOfWork.Scenes.Insert(entity);
-            var saved = await _unitOfWork.SaveChangesAsync();
+            await unitOfWork.Scenes.Insert(entity);
+            var saved = await unitOfWork.SaveChangesAsync();
             if (saved <= 0) return null;
 
-            return SceneMapper.ToDto(entity);
+            return mapper.Map<SceneDto>(entity);
         }
 
         public async Task<SceneDto?> Update(long id, SceneDto input)
         {
-            var existing = await _unitOfWork.Scenes.GetById(id);
+            var existing = await unitOfWork.Scenes.GetById(id);
             if (existing == null) return null;
 
             // Apply changes from DTO directly to the existing tracked entity
-            _mapper.Map(input, existing);
+            mapper.Map(input, existing);
 
             if (existing.Date.Kind == DateTimeKind.Unspecified)
                 existing.Date = DateTime.SpecifyKind(existing.Date, DateTimeKind.Utc);
 
-            await _unitOfWork.Scenes.Update(id, existing);
-            await _unitOfWork.SaveChangesAsync();
+            await unitOfWork.Scenes.Update(id, existing);
+            await unitOfWork.SaveChangesAsync();
 
-            return _mapper.Map<SceneDto>(existing);
+            return mapper.Map<SceneDto>(existing);
         }
 
         public async Task<bool> Delete(long id)
         {
-            var result = await _unitOfWork.Scenes.Delete(id);
+            var result = await unitOfWork.Scenes.Delete(id);
             if (result)
             {
-                await _unitOfWork.SaveChangesAsync();
+                await unitOfWork.SaveChangesAsync();
             }
             return result;
         }
 
         public async Task<bool> AddFixtureToScene(long sceneId, long fixtureId, long modeId)
         {
-            var result = await _unitOfWork.Scenes.AddFixture(sceneId, fixtureId, modeId);
+            var result = await unitOfWork.Scenes.AddFixture(sceneId, fixtureId, modeId);
             if (result)
             {
-                await _unitOfWork.SaveChangesAsync();
+                await unitOfWork.SaveChangesAsync();
             }
             return result;
         }
 
         public async Task<bool> RemoveFixtureFromScene(long sceneId, long fixtureId)
         {
-            var result = await _unitOfWork.Scenes.RemoveFixture(sceneId, fixtureId);
+            var result = await unitOfWork.Scenes.RemoveFixture(sceneId, fixtureId);
             if (result)
             {
-                await _unitOfWork.SaveChangesAsync();
+                await unitOfWork.SaveChangesAsync();
             }
             return result;
         }
@@ -122,40 +114,39 @@ namespace RegieMaster.Services
             {
                 tupleConfig.Add((conf.ChannelId, conf.Value));
             }
-            var result = await _unitOfWork.Scenes.UpdateChannels(
+            var result = await unitOfWork.Scenes.UpdateChannels(
                 sceneId,
                 tupleConfig);
 
             if (result)
             {
-                await _unitOfWork.SaveChangesAsync();
+                await unitOfWork.SaveChangesAsync();
             }
             return result;
         }
 
         public async Task<int> GetCountBySpectacle(long spectacleId)
         {
-            return await _unitOfWork.Scenes.GetCountBySpectacle(spectacleId);
+            return await unitOfWork.Scenes.GetCountBySpectacle(spectacleId);
         }
 
         public async Task<PagingResult<SequenceSceneDto>> GetBySequence(long sequenceId, int index = 0, int count = 10)
         {
-            var result = await _unitOfWork.Scenes.GetScenesBySequence(sequenceId, index, count);
+            var result = await unitOfWork.Scenes.GetScenesBySequence(sequenceId, index, count);
 
             var items = result.Items
                 .Select(t => new SequenceSceneDto
                 {
                     IdSequenceScene = t.IdSequenceScene,
-                    Scene = SceneMapper.ToDto(t.Scene)
-                })
-                .ToList();
+                    Scene = mapper.Map<SceneDto>(t.Scene)
+                });
 
             return new PagingResult<SequenceSceneDto>(items, result.TotalCount, result.PageIndex, result.CountPerPage);
         }
 
         public async Task<SceneDetailDto?> GetDetail(long id)
         {
-            var result = await _unitOfWork.Scenes.GetByIdWithConfigurationsAsync(id);
+            var result = await unitOfWork.Scenes.GetByIdWithConfigurationsAsync(id);
             var scene = result.Scene;
             var configurations = result.Configurations;
             var channels = result.Channels;
