@@ -23,6 +23,8 @@ namespace Model
 
         public HashSet<SceneModel> SceneModels { get; set; } = new HashSet<SceneModel>();
 
+        public ChannelModel(){}
+        
         public ChannelModel(long id, ChannelType type, bool isTechnical, int numChannel, long idMode)
         {
             if (numChannel < 0 || numChannel > 511)

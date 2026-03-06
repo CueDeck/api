@@ -23,7 +23,9 @@ namespace Model
         public HashSet<FixtureModel> FixtureModels { get; set; } = new HashSet<FixtureModel>();
 
         public HashSet<SpectacleModel> SpectacleModels { get; set; } = new HashSet<SpectacleModel>();
-
+        
+        public UserModel() { }
+        
         public UserModel(long id, string email, string username, string password, bool isAdmin, string? url)
         {
             if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(username) || string.IsNullOrWhiteSpace(password))

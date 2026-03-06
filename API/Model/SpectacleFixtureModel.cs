@@ -23,6 +23,8 @@ namespace Model
 
         public HashSet<SceneModel> SceneModels { get; set; } = new HashSet<SceneModel>();
 
+        public SpectacleFixtureModel() {}
+        
         public SpectacleFixtureModel(long id, int address, long idSpectacle, long idMode)
         {
             if (address < 0 || address > 511)

@@ -21,6 +21,8 @@ namespace Model
 
         public HashSet<ModeModel> ModeModels { get; set; } = new HashSet<ModeModel>();
 
+        public FixtureModel(){}
+        
         public FixtureModel(long id, string name, string manufacturer, string reference)
         {
             if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(manufacturer) || string.IsNullOrWhiteSpace(reference))

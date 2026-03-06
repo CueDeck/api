@@ -11,9 +11,9 @@ using RegieMaster.Services;
 using RegieMaster.Services.Auth;
 using RegieMaster.Services.EmailSender;
 using RegieMaster.Services.Interfaces;
-using Services;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
+using RegieMaster.Services.Mappers;
 using UnitOfWork;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -90,6 +90,9 @@ builder.Services.AddAuthentication(options =>
             RoleClaimType = ClaimTypes.Role
         };
     });
+
+// AutoMapper Injection
+builder.Services.AddAutoMapper(_ => { }, typeof(MappingProfile));
 
 builder.Services.AddScoped<IJwtService, JwtService>();
 builder.Services.AddScoped<IRefreshTokenService, RefreshTokenService>();
