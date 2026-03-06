@@ -1,13 +1,10 @@
 ﻿using Asp.Versioning;
 using DTO;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Authorization.Infrastructure;
-using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using RegieMaster.Services.Interfaces;
-using System.Net;
-using System.Numerics;
 using System.Security.Claims;
+using DTO.Auth;
 
 namespace RegieMaster_API.Controllers
 {
@@ -25,9 +22,6 @@ namespace RegieMaster_API.Controllers
     [Route("api/v{version:apiVersion}/user")]
     public class UserController(IUserService service, ILogger<UserController> logger) : ControllerBase
     {
-        private readonly IUserService _service = service;
-        private readonly ILogger<UserController> _logger = logger;
-
         /// <summary>
         /// Retrieves a paginated list of users.
         /// </summary>
@@ -40,13 +34,13 @@ namespace RegieMaster_API.Controllers
         {
             try
             {
-                var result = await _service.GetAll(0, index, count);
-                _logger.LogTrace("Retrieved {Count} users starting from index {Index}.", result.Items.Count(), index);
+                var result = await service.GetAll(0, index, count);
+                logger.LogTrace("Retrieved {Count} users starting from index {Index}.", result.Items.Count(), index);
                 return Ok(result);
             }
             catch (ArgumentException ex)
             {
-                _logger.LogError(ex, "Invalid pagination parameters: index={Index}, count={Count}.", index, count);
+                logger.LogError(ex, "Invalid pagination parameters: index={Index}, count={Count}.", index, count);
                 return BadRequest();
             }
         }
@@ -64,18 +58,18 @@ namespace RegieMaster_API.Controllers
             try
             {
 
-                var user = await _service.GetById(id);
+                var user = await service.GetById(id);
                 if (user == null)
                 {
-                    _logger.LogError("User with ID {UserId} not found.", id);
+                    logger.LogError("User with ID {UserId} not found.", id);
                     return NotFound();
                 }
-                _logger.LogTrace("User with ID {UserId} retrieved successfully.", id);
+                logger.LogTrace("User with ID {UserId} retrieved successfully.", id);
                 return Ok(user);
             }
             catch (ArgumentException ex)
             {
-                _logger.LogError(ex, "Invalid user ID: {UserId}.", id);
+                logger.LogError(ex, "Invalid user ID: {UserId}.", id);
                 return BadRequest();
             }
         }
@@ -91,18 +85,18 @@ namespace RegieMaster_API.Controllers
         {
             try
             {
-                var user = await _service.Insert(null, dto);
+                var user = await service.Insert(null, dto);
                 if (user == null)
                 {
-                    _logger.LogError("Unable to create user. Verify that the email address is unique and that the password complies with the rules.");
+                    logger.LogError("Unable to create user. Verify that the email address is unique and that the password complies with the rules.");
                     return BadRequest();
                 }
-                _logger.LogTrace("User created with ID {UserId}", user.Id);
+                logger.LogTrace("User created with ID {UserId}", user.Id);
                 return CreatedAtAction(nameof(GetById), new { id = user.Id }, user);
             }
             catch (ArgumentException ex)
             {
-                _logger.LogError(ex, "Invalid user data provided for creation.");
+                logger.LogError(ex, "Invalid user data provided for creation.");
                 return BadRequest();
             }
         }
@@ -121,18 +115,18 @@ namespace RegieMaster_API.Controllers
             try
             {
 
-                var user = await _service.Update(id, dto);
+                var user = await service.Update(id, dto);
                 if (user == null)
                 {
-                    _logger.LogError("Unable to update user with ID {UserId}. User not found.", id);
+                    logger.LogError("Unable to update user with ID {UserId}. User not found.", id);
                     return NotFound();
                 }
-                _logger.LogTrace("User with ID {UserId} updated successfully.", id);
+                logger.LogTrace("User with ID {UserId} updated successfully.", id);
                 return Ok(user);
             }
             catch (ArgumentException ex)
             {
-                _logger.LogError(ex, "Invalid user data provided for update of user with ID {UserId}.", id);
+                logger.LogError(ex, "Invalid user data provided for update of user with ID {UserId}.", id);
                 return BadRequest();
             }
         }
@@ -148,18 +142,18 @@ namespace RegieMaster_API.Controllers
         {
             try
             {
-                var success = await _service.Delete(id);
+                var success = await service.Delete(id);
                 if (!success)
                 {
-                    _logger.LogError("Unable to delete user with ID {UserId}. User not found.", id);
+                    logger.LogError("Unable to delete user with ID {UserId}. User not found.", id);
                     return NotFound();
                 }
-                _logger.LogTrace("User with ID {UserId} deleted successfully.", id);
+                logger.LogTrace("User with ID {UserId} deleted successfully.", id);
                 return NoContent();
             }
             catch (ArgumentException ex)
             {
-                _logger.LogError(ex, "Invalid user ID provided for deletion: {UserId}.", id);
+                logger.LogError(ex, "Invalid user ID provided for deletion: {UserId}.", id);
                 return BadRequest();
             }
         }
@@ -167,7 +161,7 @@ namespace RegieMaster_API.Controllers
         /// <summary>
         /// Retrieves the authenticated user's identifier.
         /// </summary>
-        /// <returns>An HTTP 200 response containing the user's ID.</return
+        /// <returns>An HTTP 200 response containing the user's ID.</returns>
         [HttpGet("me")]
         [Authorize(Roles = "USER")]
         public async Task<IActionResult> Me()
@@ -176,35 +170,65 @@ namespace RegieMaster_API.Controllers
             try
             {
                 long.TryParse(id, out var userId);
-                var user = await _service.GetById(userId);
+                var user = await service.GetById(userId);
                 if (user == null)
                 {
-                    _logger.LogError("User with ID {UserId} not found.", id);
+                    logger.LogError("User with ID {UserId} not found.", id);
                     return NotFound();
                 }
-                _logger.LogTrace("User with ID {UserId} retrieved successfully.", id);
+                logger.LogTrace("User with ID {UserId} retrieved successfully.", id);
                 return Ok(user);
             }
             catch (ArgumentException ex)
             {
-                _logger.LogError(ex, "Invalid user ID: {UserId}.", id);
+                logger.LogError(ex, "Invalid user ID: {UserId}.", id);
                 return BadRequest();
             }
         }
 
+        /// <summary>
+        /// Adds the server url to a user.
+        /// </summary>
+        /// <param name="email">user email.</param>
+        /// <param name="url">server url.</param>
+        /// <returns></returns>
         [HttpPost("url")]
-        public async Task<IActionResult> addServer(string email, string url)
+        public async Task<IActionResult> AddServer(string email, string url)
         {
             try
             {
-                await _service.AddServer(email, url);
+                await service.AddServer(email, url);
                 return Ok();
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "An error append");
+                logger.LogError(ex, "An error append");
                 return BadRequest(ex);
             }
+        }
+
+        /// <summary>
+        /// Updates user information's.
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns></returns>
+        [HttpPut("userInfo")]
+        [Authorize(Roles = "USER")]
+        public async Task<IActionResult> PutUserInfo([FromBody] UpdateUserInfoDto dto)
+        {
+            var userClaim = User.FindFirst(ClaimTypes.NameIdentifier);
+            
+            if (userClaim == null)
+                return Unauthorized();
+            
+            var userId = long.Parse(userClaim.Value);
+            
+            var user = await service.UpdateUserInfo(userId, dto);
+            
+            if(!user.Success)
+                return BadRequest();
+            
+            return Ok(user);
         }
     }
 }
