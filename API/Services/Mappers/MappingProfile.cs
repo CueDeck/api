@@ -5,212 +5,256 @@ using Model;
 
 namespace RegieMaster.Services.Mappers
 {
+    // Centralized AutoMapper profile for Entity <-> Model <-> DTO conversions.
+    // Conventions used:
+    // - Prefer mapping via Model when possible to avoid duplicate logic.
+    // - Use ReverseMap() where the mapping is symmetrical.
+    // - Use explicit ForMember / Ignore for name differences or missing properties.
     public class MappingProfile : Profile
     {
         public MappingProfile()
         {
-            ConfigureChannelMapping();
-            ConfigureModeMapping();
-            ConfigureFixtureMapping();
-            ConfigureSpectacleFixtureMapping();
-            ConfigureSceneMapping();
-            ConfigureSequenceMapping();
-            ConfigureSpectacleMapping();
-            ConfigureUserMapping();
+            // Enum mappings between different enum types (Entities <-> Model)
+            CreateMap<Entities.ChannelType, Model.ChannelType>().ConvertUsing(src => (Model.ChannelType)src);
+            CreateMap<Model.ChannelType, Entities.ChannelType>().ConvertUsing(src => (Entities.ChannelType)src);
+
+            CreateMap<DateTime, DateOnly>()
+                .ConvertUsing(d => DateOnly.FromDateTime(d));
+
+            CreateMap<DateOnly, DateTime>()
+                .ConvertUsing(d => d.ToDateTime(TimeOnly.MinValue));
+
+            ConfigureFixtureMappings();
+            ConfigureModeMappings();
+            ConfigureChannelMappings();
+            ConfigureSceneMappings();
+            ConfigureSequenceMappings();
+            ConfigureSpectacleMappings();
+            ConfigureUserMappings();
+
+            // Lightweight mapping for join / relation DTOs
+            CreateMap<SequenceSceneEntity, SequenceSceneDto>()
+                // Entity.Id <-> DTO.IdSequenceScene
+                .ForMember(d => d.IdSequenceScene, opt => opt.MapFrom(s => s.Id))
+                .ForMember(d => d.Scene, opt => opt.MapFrom(s => s.Scene));
+            CreateMap<SequenceSceneDto, SequenceSceneEntity>()
+                .ForMember(d => d.Id, opt => opt.MapFrom(s => s.IdSequenceScene))
+                .ForMember(d => d.Scene, opt => opt.MapFrom(s => s.Scene));
+        }
+        
+        private static Model.ChannelType ParseChannelType(string? value)
+        {
+            return Enum.TryParse<Model.ChannelType>(value, true, out var ct)
+                ? ct
+                : Model.ChannelType.GENERIC;
         }
 
-        #region Channel Mapping
-        private void ConfigureChannelMapping()
+        #region Fixture
+        private void ConfigureFixtureMappings()
         {
-            CreateMap<ChannelEntity, ChannelModel>()
-                .ConstructUsing(src => new ChannelModel(src.Id, (Model.ChannelType)src.Type, src.IsTechnical, src.NumChannel, src.IdMode))
-                .ReverseMap();
-
-            CreateMap<ChannelModel, ChannelDto>()
-                .ForMember(dest => dest.Value, opt => opt.MapFrom(src => src.NumChannel))
-                .ForMember(dest => dest.ChannelType, opt => opt.MapFrom(src => src.Type.ToString()))
+            // Entity <-> Model
+            CreateMap<FixtureEntity, FixtureModel>()
+                .ForMember(d => d.ModeModels, opt => opt.MapFrom(s => s.Modes))
+                .ForMember(d => d.UserModels, opt => opt.MapFrom(s => s.Users))
                 .ReverseMap()
-                .ConstructUsing(src => new ChannelModel(src.Id, Model.ChannelType.GENERIC, src.IsTechnical, src.Value, 0))
-                .ForMember(dest => dest.Type, opt => opt.MapFrom(src => Enum.Parse<Model.ChannelType>(src.ChannelType ?? "GENERIC", true)));
+                .ForMember(d => d.Modes, opt => opt.MapFrom(s => s.ModeModels))
+                .ForMember(d => d.Users, opt => opt.MapFrom(s => s.UserModels));
 
-            CreateMap<ChannelEntity, ChannelDto>()
-                .ConvertUsing((src, dest, context) => context.Mapper.Map<ChannelDto>(context.Mapper.Map<ChannelModel>(src)));
+            // Model <-> DTO
+            CreateMap<FixtureModel, FixtureDto>()
+                // DTO.Address exists only on DTO: ignore when mapping from Model
+                .ForMember(d => d.Address, opt => opt.Ignore())
+                .ForMember(d => d.Elements, opt => opt.MapFrom(m => m.ModeModels))
+                .ReverseMap()
+                .ForMember(m => m.ModeModels, opt => opt.MapFrom(d => d.Elements.OfType<ModeDto>()));
 
-            CreateMap<ChannelDto, ChannelEntity>()
-                .ConvertUsing((src, dest, context) => context.Mapper.Map<ChannelEntity>(context.Mapper.Map<ChannelModel>(src)));
+            // Entity <-> DTO via Model to keep logic single-source
+            CreateMap<FixtureEntity, FixtureDto>()
+                .ConvertUsing((src, _, ctx) => ctx.Mapper.Map<FixtureDto>(ctx.Mapper.Map<FixtureModel>(src)));
+            CreateMap<FixtureDto, FixtureEntity>()
+                .ConvertUsing((src, _, ctx) => ctx.Mapper.Map<FixtureEntity>(ctx.Mapper.Map<FixtureModel>(src)));
         }
         #endregion
 
-        #region Mode Mapping
-        private void ConfigureModeMapping()
+        #region Mode
+        private void ConfigureModeMappings()
         {
             CreateMap<ModeEntity, ModeModel>()
-                .ForMember(dest => dest.ChannelModels, opt => opt.MapFrom(src => src.Channels))
-                .ForMember(dest => dest.FixtureModels, opt => opt.MapFrom(src => src.Fixture != null ? new List<FixtureEntity> { src.Fixture } : null))
+                .ForMember(d => d.ChannelModels, opt => opt.MapFrom(s => s.Channels))
+                .ForMember(d => d.SpectacleFixtureModels, opt => opt.MapFrom(s => s.SpectacleFixtures))
+                .ForMember(d => d.FixtureModels, opt => opt.MapFrom(s => new[] { s.Fixture }))
                 .ReverseMap()
-                .ForMember(dest => dest.Channels, opt => opt.MapFrom(src => src.ChannelModels));
+                .ForMember(d => d.Channels, opt => opt.MapFrom(m => m.ChannelModels))
+                .ForMember(d => d.SpectacleFixtures, opt => opt.MapFrom(m => m.SpectacleFixtureModels))
+                .ForMember(d => d.Fixture, opt => opt.MapFrom(m => m.FixtureModels.FirstOrDefault()));
 
             CreateMap<ModeModel, ModeDto>()
-                .ForMember(dest => dest.Elements, opt => opt.MapFrom(src => src.ChannelModels))
+                .ForMember(d => d.Elements, opt => opt.MapFrom(m => m.ChannelModels))
                 .ReverseMap()
-                .ForMember(dest => dest.ChannelModels, opt => opt.MapFrom(src => src.Elements.OfType<ChannelDto>()));
+                .ForMember(m => m.ChannelModels, opt => opt.MapFrom(d => d.Elements.OfType<ChannelDto>()));
 
+            // Entity <-> DTO via Model
             CreateMap<ModeEntity, ModeDto>()
-                .ConvertUsing((src, dest, context) => context.Mapper.Map<ModeDto>(context.Mapper.Map<ModeModel>(src)));
-
+                .ConvertUsing((src, _, ctx) => ctx.Mapper.Map<ModeDto>(ctx.Mapper.Map<ModeModel>(src)));
             CreateMap<ModeDto, ModeEntity>()
-                .ConvertUsing((src, dest, context) => context.Mapper.Map<ModeEntity>(context.Mapper.Map<ModeModel>(src)));
+                .ConvertUsing((src, _, ctx) => ctx.Mapper.Map<ModeEntity>(ctx.Mapper.Map<ModeModel>(src)));
         }
         #endregion
 
-        #region Fixture Mapping
-        private void ConfigureFixtureMapping()
+        #region Channel
+        private void ConfigureChannelMappings()
         {
-            CreateMap<FixtureEntity, FixtureModel>()
-                .ForMember(dest => dest.ModeModels, opt => opt.MapFrom(src => src.Modes))
+            // Entity <-> Model (use constructor-like mapping behavior by mapping fields)
+            CreateMap<ChannelEntity, ChannelModel>()
+                .ForMember(d => d.Type, opt => opt.MapFrom(s => (Model.ChannelType)s.Type))
+                .ForMember(d => d.NumChannel, opt => opt.MapFrom(s => s.NumChannel))
                 .ReverseMap()
-                .ForMember(dest => dest.Modes, opt => opt.MapFrom(src => src.ModeModels));
+                .ForMember(d => d.Type, opt => opt.MapFrom(m => (Entities.ChannelType)m.Type))
+                .ForMember(d => d.NumChannel, opt => opt.MapFrom(m => Math.Clamp(m.NumChannel, 0, 511)));
 
-            CreateMap<FixtureModel, FixtureDto>()
-                .ForMember(dest => dest.Elements, opt => opt.MapFrom(src => src.ModeModels))
-                .ForMember(dest => dest.Address, opt => opt.Ignore())
+            // Model <-> DTO (string enum representation + value <-> NumChannel)
+            CreateMap<ChannelModel, ChannelDto>()
+                .ForMember(d => d.Value, opt => opt.MapFrom(m => m.NumChannel))
+                .ForMember(d => d.ChannelType, opt => opt.MapFrom(m => m.Type.ToString()))
+                .ForMember(d => d.IsTechnical, opt => opt.MapFrom(m => m.IsTechnical))
                 .ReverseMap()
-                .ForMember(dest => dest.ModeModels, opt => opt.MapFrom(src => src.Elements.OfType<ModeDto>()));
+                .ForMember(m => m.NumChannel, opt => opt.MapFrom(d => Math.Clamp(d.Value, 0, 511)))
+                .ForMember(m => m.Type, opt => opt.MapFrom(d => ParseChannelType(d.ChannelType)))
+                .ForMember(m => m.IdMode, opt => opt.Ignore());
+            // Entity <-> DTO via Model
+            CreateMap<ChannelEntity, ChannelDto>()
+                .ConvertUsing((src, _, ctx) => ctx.Mapper.Map<ChannelDto>(ctx.Mapper.Map<ChannelModel>(src)));
 
-            CreateMap<FixtureEntity, FixtureDto>()
-                .ConvertUsing((src, dest, context) => context.Mapper.Map<FixtureDto>(context.Mapper.Map<FixtureModel>(src)));
-
-            CreateMap<FixtureDto, FixtureEntity>()
-                .ConvertUsing((src, dest, context) => context.Mapper.Map<FixtureEntity>(context.Mapper.Map<FixtureModel>(src)));
+            CreateMap<ChannelDto, ChannelEntity>()
+                .ConvertUsing((src, _, ctx) => ctx.Mapper.Map<ChannelEntity>(ctx.Mapper.Map<ChannelModel>(src)));
         }
         #endregion
 
-        #region Spectacle Fixture Mapping
-        private void ConfigureSpectacleFixtureMapping()
+        #region Scene
+        private void ConfigureSceneMappings()
         {
-            CreateMap<UserEntity, UserModel>()
-                .ForMember(dest => dest.Url, opt => opt.MapFrom(src => src.UrlServer))
-                .ForMember(dest => dest.Username, opt => opt.MapFrom(src => src.UserName))
-                .ReverseMap()
-                .ForMember(dest => dest.UrlServer, opt => opt.MapFrom(src => src.Url))
-                .ForMember(dest => dest.UserName, opt => opt.MapFrom(src => src.Username));
-
-            CreateMap<UserModel, UserDto>()
-                .ForMember(dest => dest.UserName, opt => opt.MapFrom(src => src.Username))
-                .ForMember(dest => dest.Url, opt => opt.MapFrom(src => src.Url))
-                .ForMember(dest => dest.ElementDtos, opt => opt.MapFrom(src => src.FixtureModels))
-                .ReverseMap()
-                .ForMember(dest => dest.Username, opt => opt.MapFrom(src => src.UserName))
-                .ForMember(dest => dest.Url, opt => opt.MapFrom(src => src.Url))
-                .ForMember(dest => dest.FixtureModels, opt => opt.MapFrom(src => src.ElementDtos));
-
-            CreateMap<UserEntity, UserDto>()
-                .ConvertUsing((src, dest, context) => context.Mapper.Map<UserDto>(context.Mapper.Map<UserModel>(src)));
-
-            CreateMap<UserDto, UserEntity>()
-                .ConvertUsing((src, dest, context) => context.Mapper.Map<UserEntity>(context.Mapper.Map<UserModel>(src)));
-        }
-        #endregion
-
-        #region Scene Mapping
-        private void ConfigureSceneMapping()
-        {
+            // Entity <-> Model: DateTime <-> DateOnly conversion
             CreateMap<SceneEntity, SceneModel>()
-                .ForMember(dest => dest.Date, opt => opt.MapFrom(src => DateOnly.FromDateTime(src.Date)))
-                .ForMember(dest => dest.ChannelModels, opt => opt.MapFrom(src => src.Channels))
-                .ForMember(dest => dest.SpectacleFixtureModels, opt => opt.MapFrom(src => src.SpectacleFixtures))
+                .ForMember(d => d.Date, opt => opt.MapFrom(s => DateOnly.FromDateTime(s.Date)))
+                .ForMember(d => d.ChannelModels, opt => opt.MapFrom(s => s.Channels))
+                .ForMember(d => d.SpectacleFixtureModels, opt => opt.MapFrom(s => s.SpectacleFixtures))
                 .ReverseMap()
-                .ForMember(dest => dest.Date, opt => opt.MapFrom(src => src.Date.ToDateTime(TimeOnly.MinValue)));
+                .ForMember(e => e.Date, opt => opt.MapFrom(m => m.Date.ToDateTime(TimeOnly.MinValue)));
 
+            // Model <-> DTO: DateOnly <-> DateTime and Elements composition
             CreateMap<SceneModel, SceneDto>()
-                .ForMember(dest => dest.Date, opt => opt.MapFrom(src => src.Date.ToDateTime(TimeOnly.MinValue)))
-                .AfterMap((src, dest, context) => {
-                    if (src.ChannelModels != null)
-                        foreach (var c in src.ChannelModels) dest.Elements.Add(context.Mapper.Map<ChannelDto>(c));
-                    if (src.SpectacleFixtureModels != null)
-                        foreach (var f in src.SpectacleFixtureModels) dest.Elements.Add(context.Mapper.Map<FixtureDto>(f));
-                });
+                .ForMember(d => d.Date, opt => opt.MapFrom(m => m.Date.ToDateTime(TimeOnly.MinValue)))
+                .ForMember(d => d.Time, opt => opt.MapFrom(m => m.Time))
+                .ForMember(d => d.FadeIn, opt => opt.MapFrom(m => m.FadeIn))
+                .ForMember(d => d.FadeOut, opt => opt.MapFrom(m => m.FadeOut))
+                .ForMember(d => d.Intensity, opt => opt.MapFrom(m => m.Intensity))
+                .AfterMap((m, d, ctx) =>
+                {
+                    foreach (var c in ctx.Mapper.Map<IEnumerable<ChannelDto>>(m.ChannelModels)) d.Elements.Add(c);
+                    foreach (var f in ctx.Mapper.Map<IEnumerable<FixtureDto>>(m.SpectacleFixtureModels)) d.Elements.Add(f);
+                })
+                .ReverseMap()
+                .ForMember(m => m.ChannelModels, opt => opt.MapFrom(d => d.Elements.OfType<ChannelDto>()))
+                .ForMember(m => m.SpectacleFixtureModels, opt => opt.MapFrom(d => d.Elements.OfType<FixtureDto>()));
 
+            // Entity <-> DTO via Model
             CreateMap<SceneEntity, SceneDto>()
-                .ConvertUsing((src, dest, context) => context.Mapper.Map<SceneDto>(context.Mapper.Map<SceneModel>(src)));
-
+                .ConvertUsing((s, _, ctx) => ctx.Mapper.Map<SceneDto>(ctx.Mapper.Map<SceneModel>(s)));
             CreateMap<SceneDto, SceneEntity>()
-                .ConvertUsing((src, dest, context) => context.Mapper.Map<SceneEntity>(context.Mapper.Map<SceneModel>(src)));
+                .ForMember(e => e.Id, opt => opt.Ignore())
+                .ConvertUsing((d, _, ctx) => ctx.Mapper.Map<SceneEntity>(ctx.Mapper.Map<SceneModel>(d)));
         }
         #endregion
 
-        #region Sequence Mapping
-        private void ConfigureSequenceMapping()
+        #region Sequence
+        private void ConfigureSequenceMappings()
         {
+            // Entity <-> Model
             CreateMap<SequenceEntity, SequenceModel>()
-                .ForMember(dest => dest.SceneModels, opt => opt.MapFrom(src => src.SequenceScenes.Select(ss => ss.Scene)))
+                .ForMember(m => m.SceneModels, opt => opt.MapFrom(e => e.SequenceScenes.Select(ss => ss.Scene)))
                 .ReverseMap();
 
+            // Model <-> DTO: DateOnly <-> DateTime and scene elements
             CreateMap<SequenceModel, SequenceDto>()
-                .ForMember(dest => dest.CreationDate, opt => opt.MapFrom(src => src.DateCreation.ToDateTime(TimeOnly.MinValue)))
-                .ForMember(dest => dest.LastModifiedDate, opt => opt.MapFrom(src => src.DateLastModification.ToDateTime(TimeOnly.MinValue)))
-                .ForMember(dest => dest.Elements, opt => opt.MapFrom(src => src.SceneModels))
-                .ReverseMap();
+                .ForMember(d => d.CreationDate, opt => opt.MapFrom(m => m.DateCreation.ToDateTime(TimeOnly.MinValue)))
+                .ForMember(d => d.LastModifiedDate, opt => opt.MapFrom(m => m.DateLastModification.ToDateTime(TimeOnly.MinValue)))
+                .ForMember(d => d.Elements, opt => opt.MapFrom(m => m.SceneModels))
+                .ReverseMap()
+                .ForMember(m => m.SceneModels, opt => opt.MapFrom(d => d.Elements.OfType<SceneDto>()));
 
+            // Entity <-> DTO via Model
             CreateMap<SequenceEntity, SequenceDto>()
-                .ConvertUsing((src, dest, context) => context.Mapper.Map<SequenceDto>(context.Mapper.Map<SequenceModel>(src)));
-
+                .ConvertUsing((s, _, ctx) => ctx.Mapper.Map<SequenceDto>(ctx.Mapper.Map<SequenceModel>(s)));
             CreateMap<SequenceDto, SequenceEntity>()
-                .ConvertUsing((src, dest, context) => context.Mapper.Map<SequenceEntity>(context.Mapper.Map<SequenceModel>(src)));
+                .ForMember(e => e.Id, opt => opt.Ignore())
+                .ConvertUsing((d, _, ctx) => ctx.Mapper.Map<SequenceEntity>(ctx.Mapper.Map<SequenceModel>(d)));
         }
         #endregion
 
-        #region Spectacle Mapping
-        private void ConfigureSpectacleMapping()
+        #region Spectacle
+        private void ConfigureSpectacleMappings()
         {
             CreateMap<SpectacleEntity, SpectacleModel>()
-                .ForMember(dest => dest.SceneModels, opt => opt.MapFrom(src => src.Scenes))
-                .ForMember(dest => dest.SequenceModels, opt => opt.MapFrom(src => src.SequenceSpectacles.Select(ss => ss.Sequence)))
-                .ForMember(dest => dest.SpectacleFixtureModels, opt => opt.MapFrom(src => src.SpectacleFixtures))
+                .ForMember(m => m.SceneModels, opt => opt.MapFrom(e => e.Scenes))
+                .ForMember(m => m.SequenceModels, opt => opt.MapFrom(e => e.SequenceSpectacles.Select(ss => ss.Sequence)))
+                .ForMember(m => m.SpectacleFixtureModels, opt => opt.MapFrom(e => e.SpectacleFixtures))
                 .ReverseMap();
 
             CreateMap<SpectacleModel, SpectacleDto>()
-                .AfterMap((src, dest, context) => {
-                    if (src.SceneModels != null)
-                        foreach (var s in src.SceneModels) dest.Elements.Add(context.Mapper.Map<SceneDto>(s));
-                    if (src.SequenceModels != null)
-                        foreach (var q in src.SequenceModels) dest.Elements.Add(context.Mapper.Map<SequenceDto>(q));
-                    if (src.SpectacleFixtureModels != null)
-                        foreach (var f in src.SpectacleFixtureModels) dest.Elements.Add(context.Mapper.Map<FixtureDto>(f));
-                });
+                .ForMember(d => d.Elements, opt => opt.Ignore())
+                .AfterMap((m, d, ctx) =>
+                {
+                    foreach (var s in ctx.Mapper.Map<IEnumerable<SceneDto>>(m.SceneModels)) d.Elements.Add(s);
+                    foreach (var s in ctx.Mapper.Map<IEnumerable<SequenceDto>>(m.SequenceModels)) d.Elements.Add(s);
+                    foreach (var f in ctx.Mapper.Map<IEnumerable<FixtureDto>>(m.SpectacleFixtureModels)) d.Elements.Add(f);
+                })
+                .ReverseMap()
+                .ForMember(m => m.SceneModels, opt => opt.MapFrom(d => d.Elements.OfType<SceneDto>()))
+                .ForMember(m => m.SequenceModels, opt => opt.MapFrom(d => d.Elements.OfType<SequenceDto>()))
+                .ForMember(m => m.SpectacleFixtureModels, opt => opt.MapFrom(d => d.Elements.OfType<FixtureDto>()));
 
+            // Entity <-> DTO via Model
             CreateMap<SpectacleEntity, SpectacleDto>()
-                .ConvertUsing((src, dest, context) => context.Mapper.Map<SpectacleDto>(context.Mapper.Map<SpectacleModel>(src)));
-
+                .ConvertUsing((s, _, ctx) => ctx.Mapper.Map<SpectacleDto>(ctx.Mapper.Map<SpectacleModel>(s)));
             CreateMap<SpectacleDto, SpectacleEntity>()
-                .ConvertUsing((src, dest, context) => context.Mapper.Map<SpectacleEntity>(context.Mapper.Map<SpectacleModel>(src)));
+                .ForMember(e => e.Id, opt => opt.Ignore())
+                .ConvertUsing((d, _, ctx) => ctx.Mapper.Map<SpectacleEntity>(ctx.Mapper.Map<SpectacleModel>(d)));
         }
         #endregion
 
-        #region User Mapping
-        private void ConfigureUserMapping()
+        #region User
+        private void ConfigureUserMappings()
         {
+            // IdentityUser<long> derived entity -> Model
             CreateMap<UserEntity, UserModel>()
-                .ForMember(dest => dest.Url, opt => opt.MapFrom(src => src.UrlServer))
-                .ForMember(dest => dest.Username, opt => opt.MapFrom(src => src.UserName))
+                .ForMember(m => m.Url, opt => opt.MapFrom(e => e.UrlServer))
+                .ForMember(m => m.Username, opt => opt.MapFrom(e => e.UserName))
+                .ForMember(m => m.FixtureModels, opt => opt.MapFrom(e => e.Fixtures))
+                .ForMember(m => m.SpectacleModels, opt => opt.MapFrom(e => e.Spectacles))
                 .ReverseMap()
-                .ForMember(dest => dest.UrlServer, opt => opt.MapFrom(src => src.Url))
-                .ForMember(dest => dest.UserName, opt => opt.MapFrom(src => src.Username));
+                .ForMember(e => e.UrlServer, opt => opt.MapFrom(m => m.Url))
+                .ForMember(e => e.UserName, opt => opt.MapFrom(m => m.Username))
+                .ForMember(e => e.Fixtures, opt => opt.MapFrom(m => m.FixtureModels))
+                .ForMember(e => e.Spectacles, opt => opt.MapFrom(m => m.SpectacleModels));
 
+            // Model <-> DTO
             CreateMap<UserModel, UserDto>()
-                .ForMember(dest => dest.UserName, opt => opt.MapFrom(src => src.Username))
-                .ForMember(dest => dest.Url, opt => opt.MapFrom(src => src.Url))
-                .ForMember(dest => dest.ElementDtos, opt => opt.MapFrom(src => src.FixtureModels))
+                .ForMember(d => d.UserName, opt => opt.MapFrom(m => m.Username))
+                .ForMember(d => d.Url, opt => opt.MapFrom(m => m.Url))
+                .ForMember(d => d.ElementDtos, opt => opt.MapFrom(m => m.FixtureModels))
+                // Do not project password to DTO
+                .ForMember(d => d.Email, opt => opt.MapFrom(m => m.Email))
                 .ReverseMap()
-                .ForMember(dest => dest.Username, opt => opt.MapFrom(src => src.UserName))
-                .ForMember(dest => dest.Url, opt => opt.MapFrom(src => src.Url))
-                .ForMember(dest => dest.FixtureModels, opt => opt.MapFrom(src => src.ElementDtos));
+                .ForMember(m => m.Username, opt => opt.MapFrom(d => d.UserName))
+                .ForMember(m => m.FixtureModels, opt => opt.MapFrom(d => d.ElementDtos))
+                // DTO doesn't carry password; do not overwrite Model.Password when mapping back
+                .ForMember(m => m.Password, opt => opt.Condition((_, _, _) => false));
 
+            // Entity <-> DTO via Model
             CreateMap<UserEntity, UserDto>()
-                .ConvertUsing((src, dest, context) => context.Mapper.Map<UserDto>(context.Mapper.Map<UserModel>(src)));
-
+                .ConvertUsing((s, _, ctx) => ctx.Mapper.Map<UserDto>(ctx.Mapper.Map<UserModel>(s)));
             CreateMap<UserDto, UserEntity>()
-                .ConvertUsing((src, dest, context) => context.Mapper.Map<UserEntity>(context.Mapper.Map<UserModel>(src)));
+                .ConvertUsing((d, _, ctx) => ctx.Mapper.Map<UserEntity>(ctx.Mapper.Map<UserModel>(d)));
         }
         #endregion
     }

@@ -256,8 +256,10 @@ namespace Repositories
             foreach (var pi in props)
             {
                 var val = pi.GetValue(t);
-                entry.Property(pi.Name).CurrentValue = val;
-                entry.Property(pi.Name).IsModified = true;
+                var propEntry = entry.Property(pi.Name);
+                if (propEntry.Metadata.IsKey()) continue;
+                propEntry.CurrentValue = val;
+                propEntry.IsModified = true;
             }
 
             return existing;
