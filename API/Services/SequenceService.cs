@@ -85,13 +85,11 @@ namespace RegieMaster.Services
 
             mapper.Map(dto, existing);
 
-            var updated = await unitOfWork.Sequences.UpdateAsync(id, existing.Name, existing.DateCreation, existing.DateLastModification);
+            await unitOfWork.Sequences.UpdateAsync(id, existing.Name, existing.DateCreation, existing.DateLastModification);
 
-            var saved = await unitOfWork.SaveChangesAsync();
-            if (saved <= 0)
-                throw new InvalidOperationException("Échec de la sauvegarde lors de la mise à jour de la séquence.");
+            await unitOfWork.SaveChangesAsync();
 
-            return mapper.Map<SequenceDto>(updated);
+            return mapper.Map<SequenceDto>(existing);
         }
 
         public async Task<bool> Delete(long id)

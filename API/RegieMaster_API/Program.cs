@@ -13,6 +13,7 @@ using RegieMaster.Services.EmailSender;
 using RegieMaster.Services.Interfaces;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
+using AutoMapper;
 using RegieMaster.Services.Mappers;
 using UnitOfWork;
 
