@@ -64,9 +64,12 @@ namespace RegieMaster.Services.Mappers
             CreateMap<FixtureModel, FixtureDto>()
                 // DTO.Address exists only on DTO: ignore when mapping from Model
                 .ForMember(d => d.Address, opt => opt.Ignore())
-                .ForMember(d => d.Elements, opt => opt.MapFrom(m => m.ModeModels))
-                .ReverseMap()
-                .ForMember(m => m.ModeModels, opt => opt.MapFrom(d => d.Elements.OfType<ModeDto>()));
+                .AfterMap((m, d, ctx) =>
+                {
+                    foreach (var mode in ctx.Mapper.Map<IEnumerable<ModeDto>>(m.ModeModels))
+                        d.Elements.Add(mode);
+                })
+                .ReverseMap();
 
             // Entity <-> DTO via Model to keep logic single-source
             CreateMap<FixtureEntity, FixtureDto>()
@@ -90,8 +93,12 @@ namespace RegieMaster.Services.Mappers
 
             CreateMap<ModeModel, ModeDto>()
                 .ForMember(d => d.Elements, opt => opt.MapFrom(m => m.ChannelModels))
-                .ReverseMap()
-                .ForMember(m => m.ChannelModels, opt => opt.MapFrom(d => d.Elements.OfType<ChannelDto>()));
+                .AfterMap((m, d, ctx) =>
+                {
+                    foreach (var channel in ctx.Mapper.Map<IEnumerable<ChannelDto>>(m.ChannelModels))
+                        d.Elements.Add(channel);
+                })
+                .ReverseMap();
 
             // Entity <-> DTO via Model
             CreateMap<ModeEntity, ModeDto>()
@@ -153,9 +160,7 @@ namespace RegieMaster.Services.Mappers
                     foreach (var c in ctx.Mapper.Map<IEnumerable<ChannelDto>>(m.ChannelModels)) d.Elements.Add(c);
                     foreach (var f in ctx.Mapper.Map<IEnumerable<FixtureDto>>(m.SpectacleFixtureModels)) d.Elements.Add(f);
                 })
-                .ReverseMap()
-                .ForMember(m => m.ChannelModels, opt => opt.MapFrom(d => d.Elements.OfType<ChannelDto>()))
-                .ForMember(m => m.SpectacleFixtureModels, opt => opt.MapFrom(d => d.Elements.OfType<FixtureDto>()));
+                .ReverseMap();
 
             // Entity <-> DTO via Model
             CreateMap<SceneEntity, SceneDto>()
@@ -179,8 +184,12 @@ namespace RegieMaster.Services.Mappers
                 .ForMember(d => d.CreationDate, opt => opt.MapFrom(m => m.DateCreation.ToDateTime(TimeOnly.MinValue)))
                 .ForMember(d => d.LastModifiedDate, opt => opt.MapFrom(m => m.DateLastModification.ToDateTime(TimeOnly.MinValue)))
                 .ForMember(d => d.Elements, opt => opt.MapFrom(m => m.SceneModels))
-                .ReverseMap()
-                .ForMember(m => m.SceneModels, opt => opt.MapFrom(d => d.Elements.OfType<SceneDto>()));
+                .AfterMap((m, d, ctx) =>
+                {
+                    foreach (var scene in ctx.Mapper.Map<IEnumerable<ModeDto>>(m.SceneModels))
+                        d.Elements.Add(scene);
+                })
+                .ReverseMap();
 
             // Entity <-> DTO via Model
             CreateMap<SequenceEntity, SequenceDto>()
@@ -208,10 +217,7 @@ namespace RegieMaster.Services.Mappers
                     foreach (var s in ctx.Mapper.Map<IEnumerable<SequenceDto>>(m.SequenceModels)) d.Elements.Add(s);
                     foreach (var f in ctx.Mapper.Map<IEnumerable<FixtureDto>>(m.SpectacleFixtureModels)) d.Elements.Add(f);
                 })
-                .ReverseMap()
-                .ForMember(m => m.SceneModels, opt => opt.MapFrom(d => d.Elements.OfType<SceneDto>()))
-                .ForMember(m => m.SequenceModels, opt => opt.MapFrom(d => d.Elements.OfType<SequenceDto>()))
-                .ForMember(m => m.SpectacleFixtureModels, opt => opt.MapFrom(d => d.Elements.OfType<FixtureDto>()));
+                .ReverseMap();
 
             // Entity <-> DTO via Model
             CreateMap<SpectacleEntity, SpectacleDto>()
