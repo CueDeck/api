@@ -65,6 +65,11 @@ namespace RegieMaster.Services.Mappers
                 // DTO.Address exists only on DTO: ignore when mapping from Model
                 .ForMember(d => d.Address, opt => opt.Ignore())
                 .ForMember(d => d.Elements, opt => opt.MapFrom(m => m.ModeModels))
+                .AfterMap((m, d, ctx) =>
+                {
+                    foreach (var mode in ctx.Mapper.Map<IEnumerable<ModeDto>>(m.ModeModels))
+                        d.Elements.Add(mode);
+                })
                 .ReverseMap()
                 .ForMember(m => m.ModeModels, opt => opt.MapFrom(d => d.Elements.OfType<ModeDto>()));
 
