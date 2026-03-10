@@ -183,7 +183,7 @@ namespace RegieMaster.Services.Mappers
             CreateMap<SequenceModel, SequenceDto>()
                 .ForMember(d => d.CreationDate, opt => opt.MapFrom(m => m.DateCreation.ToDateTime(TimeOnly.MinValue)))
                 .ForMember(d => d.LastModifiedDate, opt => opt.MapFrom(m => m.DateLastModification.ToDateTime(TimeOnly.MinValue)))
-                .ForMember(d => d.Elements, opt => opt.MapFrom(m => m.SceneModels))
+                .ForMember(d => d.Elements, opt => opt.Ignore())
                 .AfterMap((m, d, ctx) =>
                 {
                     foreach (var scene in ctx.Mapper.Map<IEnumerable<ModeDto>>(m.SceneModels))
