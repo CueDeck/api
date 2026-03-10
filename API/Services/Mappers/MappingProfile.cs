@@ -92,7 +92,7 @@ namespace RegieMaster.Services.Mappers
                 .ForMember(d => d.Fixture, opt => opt.MapFrom(m => m.FixtureModels.FirstOrDefault()));
 
             CreateMap<ModeModel, ModeDto>()
-                .ForMember(d => d.Elements, opt => opt.MapFrom(m => m.ChannelModels))
+                .ForMember(d => d.Elements, opt => opt.Ignore())
                 .AfterMap((m, d, ctx) =>
                 {
                     foreach (var channel in ctx.Mapper.Map<IEnumerable<ChannelDto>>(m.ChannelModels))
