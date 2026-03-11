@@ -1,16 +1,11 @@
-using DTO;
 using Entities;
 using Moq;
 using RegieMaster.Services;
 using Repositories.Interfaces;
 using Shared;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Linq.Expressions;
-using System.Threading.Tasks;
+using AutoMapper;
 using UnitOfWork;
-using Xunit;
 
 namespace UnitTest
 {
@@ -18,14 +13,16 @@ namespace UnitTest
     {
         private readonly Mock<ISceneRepository> _mockRepository;
         private readonly Mock<IRegieMasterUnitOfWork> _mockUow;
+        private readonly Mock<IMapper> _mockMapper;
         private readonly SceneService _service;
 
         public SceneServiceTest()
         {
             _mockRepository = new Mock<ISceneRepository>();
             _mockUow = new Mock<IRegieMasterUnitOfWork>();
+            _mockMapper = new Mock<IMapper>();
             _mockUow.Setup(uow => uow.Scenes).Returns(_mockRepository.Object);
-            _service = new SceneService(_mockUow.Object);
+            _service = new SceneService(_mockUow.Object,  _mockMapper.Object);
         }
 
         [Fact]

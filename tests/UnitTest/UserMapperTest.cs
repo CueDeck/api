@@ -1,10 +1,7 @@
-using Xunit;
 using RegieMaster.Services.Mappers;
 using Entities;
 using DTO;
 using Model;
-using System.Collections.Generic;
-using System.Linq;
 
 namespace UnitTest
 {
@@ -53,8 +50,8 @@ namespace UnitTest
         [Fact]
         public void UserMapper_ToDto_ConvertsFixtures()
         {
-            var model = new UserModel(1, "email", "username", "hash", true);
-            var fixtureModel = new FixtureModel(2, "F", "M", "R");
+            var model = new UserModel(1L, "email", "username", "hash", true, null);
+            var fixtureModel = new FixtureModel(2L, "F", "M", "R");
             model.FixtureModels = new HashSet<FixtureModel> { fixtureModel };
 
             var dto = UserMapper.ToDto(model);

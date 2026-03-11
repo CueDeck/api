@@ -1,16 +1,12 @@
-using Xunit;
 using Moq;
-using Services;
 using Repositories.Interfaces;
-using DTO;
 using Entities;
 using Shared;
-using System.Threading.Tasks;
-using System.Collections.Generic;
-using System.Linq;
-using System;
 using System.Linq.Expressions;
+using AutoMapper;
 using Microsoft.AspNetCore.Identity;
+using RegieMaster.Services;
+using RegieMaster.Services.Mappers;
 using UnitOfWork;
 
 namespace UnitTest
@@ -21,18 +17,20 @@ namespace UnitTest
         private readonly Mock<IRegieMasterUnitOfWork> _mockUow;
         private readonly UserService _service;
         private readonly Mock<UserManager<UserEntity>> _mockUserManager;
+        private readonly Mock<IMapper> _mockMapper;
 
         public UserServiceTest()
         {
             _mockRepository = new Mock<IUserRepository>();
             _mockUow = new Mock<IRegieMasterUnitOfWork>();
+            _mockMapper = new Mock<IMapper>();
             
             var userStoreMock = new Mock<IUserStore<UserEntity>>();
             _mockUserManager = new Mock<UserManager<UserEntity>>(
                 userStoreMock.Object, null, null, null, null, null, null, null, null);
 
             _mockUow.Setup(uow => uow.Users).Returns(_mockRepository.Object);
-            _service = new UserService(_mockUow.Object, _mockUserManager.Object);
+            _service = new UserService(_mockUow.Object, _mockUserManager.Object,  _mockMapper.Object);
         }
 
         [Fact]
