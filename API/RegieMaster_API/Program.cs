@@ -22,7 +22,8 @@ string? connectionString;
 
 if (builder.Environment.IsDevelopment())
 {
-    connectionString = "Host=localhost;Port=5432;Database=regiemaster_db;Username=admin;Password=root;Ssl Mode=Disable";
+    //connectionString = "Host=localhost;Port=5432;Database=regiemaster_db;Username=admin;Password=root;Ssl Mode=Disable";
+    connectionString = "Host=localhost;Port=5432;Database=regiemaster_db;Username=admin;Password=2707;Ssl Mode=Disable";
 }
 else
 {

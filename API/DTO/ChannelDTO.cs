@@ -19,5 +19,11 @@ namespace DTO
         /// Gets or sets a value indicating whether the current item is classified as technical.
         /// </summary>
         public bool IsTechnical { get; set; }
+
+        /// <summary>
+        /// Gets or sets the number of the channel.
+        /// </summary>
+        public int NumChannel { get; set; }
+
     }
 }
