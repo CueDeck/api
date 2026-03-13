@@ -186,7 +186,7 @@ namespace RegieMaster.Services.Mappers
                 .ForMember(d => d.Elements, opt => opt.Ignore())
                 .AfterMap((m, d, ctx) =>
                 {
-                    foreach (var scene in ctx.Mapper.Map<IEnumerable<ModeDto>>(m.SceneModels))
+                    foreach (var scene in ctx.Mapper.Map<IEnumerable<SceneDto>>(m.SceneModels))
                         d.Elements.Add(scene);
                 })
                 .ReverseMap();
