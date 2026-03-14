@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace Entities
+﻿namespace Shared
 {
     public enum ChannelType
     {
@@ -25,17 +19,17 @@ namespace Entities
         // Mouvements
         PAN,
         TILT,
-    
+
         // Optique
         SHUTTER,
         ZOOM,
         FOCUS,
         IRIS,
         FROST,
-    
+
         // Motifs
         GOBO,
-    
+
         // Technique
         CONTROL,
         MACRO

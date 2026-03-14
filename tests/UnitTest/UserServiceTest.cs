@@ -1,17 +1,11 @@
-using Xunit;
 using Moq;
-using Services;
 using Repositories.Interfaces;
-using DTO;
 using Entities;
 using Shared;
-using System.Threading.Tasks;
-using System.Collections.Generic;
-using System.Linq;
-using System;
 using System.Linq.Expressions;
 using Microsoft.AspNetCore.Identity;
 using UnitOfWork;
+using RegieMaster.Services;
 
 namespace UnitTest
 {
