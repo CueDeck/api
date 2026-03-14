@@ -365,5 +365,12 @@ namespace RegieMaster.Services
             
             return saved > 0;
         }
+
+        public IEnumerable<string> GetChannelType()
+        {
+            var types = Enum.GetNames(typeof(ChannelType));
+            
+            return types;
+        }
     }
 }

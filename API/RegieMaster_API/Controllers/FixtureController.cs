@@ -351,15 +351,30 @@ namespace RegieMaster_API.Controllers
                 {
                     return Ok();
                 }
-                else
-                {
-                    return NotFound("Fixture or configurations not found.");
-                }
+
+                return NotFound("Fixture or configurations not found.");
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error updating configurations for fixture with id : {fixtureId}", fixtureId);
-                return StatusCode(StatusCodes.Status500InternalServerError, "An error occurred while updating configurations.");
+                return StatusCode(StatusCodes.Status304NotModified, "An error occurred while updating configurations.");
+            }
+        }
+
+        [HttpGet("channels/types")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public Task<IActionResult> GetChannelTypes()
+        {
+            try
+            {
+                var result = _service.GetChannelType();
+                return Task.FromResult<IActionResult>(Ok(result));
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error fetching channel types");
+                return Task.FromResult<IActionResult>(NotFound());
             }
         }
     }
