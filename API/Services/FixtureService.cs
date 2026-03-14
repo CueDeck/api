@@ -7,6 +7,7 @@ using RegieMaster.Services.Mappers;
 using Shared;
 using System.Collections;
 using UnitOfWork;
+using System.Linq;
 
 namespace RegieMaster.Services
 {
@@ -149,9 +150,15 @@ namespace RegieMaster.Services
                         await _unitOfWork.Channels.Delete(rc.Id);
                     }
 
+                    // Ajout / mise à jour des channels : si nc.Id == 0 => nouveau, sinon mise à jour
                     foreach (var nc in nm.Channels)
                     {
-                        var ec = em.Channels.SingleOrDefault(c => c.Id == nc.Id);
+                        ChannelEntity? ec = null;
+                        if (nc.Id != 0)
+                        {
+                            ec = em.Channels.FirstOrDefault(c => c.Id == nc.Id);
+                        }
+                        // Si ec == null et nc.Id == 0 => on considère comme nouveau
                         if (ec == null)
                         {
                             nc.Mode = em;
@@ -164,10 +171,21 @@ namespace RegieMaster.Services
                         }
                     }
 
+                    // Réordonner en respectant l'ordre envoyé
                     var ordered = new List<ChannelEntity>();
                     foreach (var nc in nm.Channels)
                     {
-                        var match = em.Channels.SingleOrDefault(c => c.Id == nc.Id) ?? em.Channels.SingleOrDefault(c => ReferenceEquals(c, nc));
+                        ChannelEntity? match = null;
+                        if (nc.Id != 0)
+                        {
+                            match = em.Channels.FirstOrDefault(c => c.Id == nc.Id)
+                                    ?? em.Channels.FirstOrDefault(c => ReferenceEquals(c, nc));
+                        } else
+                        {
+                            match = em.Channels.FirstOrDefault(c => ReferenceEquals(c, nc));
+                        }
+
+
                         if (match != null)
                         {
                             ordered.Add(match);
