@@ -5,7 +5,7 @@
 
 <details>
   <summary>Autres logiciels liés</summary>
-  <ol>
+  <ul>
     <li>
       <a href="https://codefirst.iut.uca.fr/gitlab/IUT_INF63/projets-etudiants/SAE_assistant_regie/php">
       Site web</a>
@@ -22,7 +22,7 @@
         <a href="https://codefirst.iut.uca.fr/gitlab/IUT_INF63/projets-etudiants/SAE_assistant_regie/server">
         Serveur Python</a>
     </li>
-  </ol>
+  </ul>
 </details>
 </div>
 
