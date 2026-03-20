@@ -1,5 +1,7 @@
-RégieMaster
-Une application faite pour les régisseurs lumière !
+<div align="center">
+  <img src="media/logo.png" alt="logo" width="200" />
+  <h1>RégieMaster</h1>
+  <p>Une application faite pour les régisseurs lumière !</p>
 
 <details>
   <summary>Autres logiciels liés</summary>
@@ -22,6 +24,7 @@ Une application faite pour les régisseurs lumière !
     </li>
   </ol>
 </details>
+</div>
 
 ## Fonctionnalité
 Logiciel permettant de communiquer avec une base de données, réalisant les opérations CRUD nécessaires pour le bon fonctionnement des applications.
