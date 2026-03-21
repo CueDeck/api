@@ -87,8 +87,7 @@ namespace UnitTest
 
             var result = await _controller.Create(input);
 
-            var badRequest = Assert.IsType<BadRequestObjectResult>(result);
-            Assert.Contains("Unable to create user", badRequest.Value?.ToString());
+            Assert.IsType<BadRequestResult>(result);
         }
 
         [Fact]

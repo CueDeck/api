@@ -20,13 +20,22 @@ namespace UnitTest
         private readonly Mock<IFixtureRepository> _mockRepository;
         private readonly Mock<IRegieMasterUnitOfWork> _mockUow;
         private readonly FixtureService _service;
+        private readonly Mock<AutoMapper.IMapper> _mockMapper;
 
         public FixtureServiceTest()
         {
             _mockRepository = new Mock<IFixtureRepository>();
             _mockUow = new Mock<IRegieMasterUnitOfWork>();
             _mockUow.Setup(uow => uow.Fixtures).Returns(_mockRepository.Object);
-            _service = new FixtureService(_mockUow.Object);
+            _mockMapper = new Mock<AutoMapper.IMapper>();
+
+            _mockMapper.Setup(m => m.Map<IEnumerable<DTO.FixtureDto>>(It.IsAny<IEnumerable<FixtureEntity>>()))
+                .Returns((IEnumerable<FixtureEntity> ents) => ents.Select(e => new DTO.FixtureDto { Id = e.Id, Name = e.Name, Manufacturer = e.Manufacturer, Reference = e.Reference }).ToList());
+
+            _mockMapper.Setup(m => m.Map<DTO.FixtureDto>(It.IsAny<FixtureEntity>()))
+                .Returns((FixtureEntity e) => new DTO.FixtureDto { Id = e.Id, Name = e.Name, Manufacturer = e.Manufacturer, Reference = e.Reference });
+
+            _service = new FixtureService(_mockUow.Object, _mockMapper.Object);
         }
 
         [Fact]
@@ -69,40 +78,37 @@ namespace UnitTest
             Assert.Equal("Fixture1", result.Name);
         }
 
-        //[Fact]
-        //public async Task Insert_ReturnsFixtureDto_WhenInsertIsSuccessful()
-        //{
-        //    var dto = new FixtureDto { Name = "NewFixture", Manufacturer = "Man", Reference = "Ref" };
-        //    var entity = new FixtureEntity { Id = 1, Name = "NewFixture", Manufacturer = "Man", Reference = "Ref" };
 
-        //    _mockRepository.Setup(repo => repo.Insert(It.IsAny<FixtureEntity>()))
-        //        .ReturnsAsync(entity); 
+        [Fact]
+        public async Task GetFixturesByScene_ReturnsMapped()
+        {
+            var fixtures = new List<FixtureEntity> { new FixtureEntity { Id = 7, Name = "FX", Manufacturer = "M", Reference = "R" } };
+            _mockRepository.Setup(r => r.GetFixturesByScene(3)).ReturnsAsync(fixtures);
 
-        //    // Act
-        //    var result = await _service.Insert(1, dto);
+            var result = await _service.GetFixturesByScene(3);
+            Assert.Single(result);
+            Assert.Equal(7, result.First().Id);
+        }
 
-        //    // Assert
-        //    Assert.NotNull(result);
-        //    Assert.Equal("NewFixture", result.Name);
-        //}
+        [Fact]
+        public async Task GetFixturesBySpectacle_ReturnsEmpty_WhenNone()
+        {
+            _mockUow.Setup(u => u.Spectacles.GetFixturesBySpectacleIdAsync(5)).ReturnsAsync(new List<SpectacleFixtureEntity>());
+            var result = await _service.GetFixturesBySpectacle(5);
+            Assert.Empty(result);
+        }
 
-        //[Fact]
-        //public async Task Update_ReturnsFixtureDto_WhenUpdateIsSuccessful()
-        //{
-        //    // Arrange
-        //    var dto = new FixtureDto { Id = 1, Name = "UpdatedFixture", Manufacturer = "Man", Reference = "Ref" };
-        //    var entity = new FixtureEntity { Id = 1, Name = "UpdatedFixture", Manufacturer = "Man", Reference = "Ref" };
+        [Fact]
+        public async Task UpdateConfigs_ReturnsTrue_WhenSaved()
+        {
+            _mockUow.Setup(u => u.SpectacleFixtures.UpdateConfigs(10, It.IsAny<List<(long, int)>>())).ReturnsAsync(true);
+            _mockUow.Setup(u => u.SaveChangesAsync()).ReturnsAsync(1);
 
-        //    _mockRepository.Setup(repo => repo.Update(1, It.IsAny<FixtureEntity>()))
-        //        .ReturnsAsync(entity);
+            var configs = new List<ChannelUpdateConfigDto> { new ChannelUpdateConfigDto { ChannelId = 1, Value = 5 } };
+            var result = await _service.UpdateConfigs(10, configs);
+            Assert.True(result);
+        }
 
-        //    // Act
-        //    var result = await _service.Update(1, dto);
-
-        //    // Assert
-        //    Assert.NotNull(result);
-        //    Assert.Equal("UpdatedFixture", result.Name);
-        //}
 
         [Fact]
         public async Task Delete_ReturnsTrue_WhenDeleteIsSuccessful()
@@ -132,24 +138,5 @@ namespace UnitTest
             Assert.NotNull(result);
             Assert.Equal(2, result.Count());
         }
-
-        //[Fact]
-        //public async Task GetFixturesBySpectacle_ReturnsFixtures()
-        //{
-        //     // Arrange
-        //    var fixtures = new List<FixtureEntity>
-        //    {
-        //        new FixtureEntity { Id = 1, Name = "F1", Manufacturer = "Man1", Reference = "Ref1" }
-        //    };
-
-        //    _mockRepository.Setup(repo => repo.GetFixturesBySpectacle(1))
-        //        .ReturnsAsync(fixtures);
-
-        //    // Act
-        //    var result = await _service.GetFixturesBySpectacle(1);
-
-        //    // Assert
-        //    Assert.Single(result);
-        //}
     }
 }

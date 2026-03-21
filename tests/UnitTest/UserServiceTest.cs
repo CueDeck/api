@@ -14,6 +14,7 @@ namespace UnitTest
         private readonly Mock<IUserRepository> _mockRepository;
         private readonly Mock<IRegieMasterUnitOfWork> _mockUow;
         private readonly UserService _service;
+        private readonly Mock<AutoMapper.IMapper> _mockMapper;
         private readonly Mock<UserManager<UserEntity>> _mockUserManager;
 
         public UserServiceTest()
@@ -26,7 +27,21 @@ namespace UnitTest
                 userStoreMock.Object, null, null, null, null, null, null, null, null);
 
             _mockUow.Setup(uow => uow.Users).Returns(_mockRepository.Object);
-            _service = new UserService(_mockUow.Object, _mockUserManager.Object);
+            _mockMapper = new Mock<AutoMapper.IMapper>();
+            // Generic mapper setups to return simple models/dtos for tests
+            _mockMapper.Setup(m => m.Map<IEnumerable<Model.UserModel>>(It.IsAny<IEnumerable<UserEntity>>()))
+                .Returns((IEnumerable<UserEntity> ents) => ents.Select(e => new Model.UserModel(e.Id, e.Email ?? "email", e.UserName ?? "user", e.PasswordHash ?? "pw", e.IsAdmin, e.UrlServer)).ToList());
+
+            _mockMapper.Setup(m => m.Map<IEnumerable<DTO.UserDto>>(It.IsAny<IEnumerable<Model.UserModel>>()))
+                .Returns((IEnumerable<Model.UserModel> mods) => mods.Select(m => new DTO.UserDto { Id = m.Id, Email = m.Email, UserName = m.Username, IsAdmin = m.IsAdmin }).ToList());
+
+            _mockMapper.Setup(m => m.Map<Model.UserModel>(It.IsAny<UserEntity>()))
+                .Returns((UserEntity e) => new Model.UserModel(e.Id, e.Email ?? "email", e.UserName ?? "user", e.PasswordHash ?? "pw", e.IsAdmin, e.UrlServer));
+
+            _mockMapper.Setup(m => m.Map<DTO.UserDto>(It.IsAny<Model.UserModel>()))
+                .Returns((Model.UserModel m) => new DTO.UserDto { Id = m.Id, Email = m.Email, UserName = m.Username, IsAdmin = m.IsAdmin });
+
+            _service = new UserService(_mockUow.Object, _mockUserManager.Object, _mockMapper.Object);
         }
 
         [Fact]
