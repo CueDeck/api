@@ -197,5 +197,93 @@ namespace UnitTest
             Assert.Contains("DIMMER", types);
             Assert.Contains("RED", types);
         }
+
+        [Fact]
+        public async Task Insert_SetsModeAndChannelReferences_WhenModesProvided()
+        {
+            FixtureEntity? captured = null;
+            _mockRepository.Setup(r => r.Insert(It.IsAny<FixtureEntity>()))
+                .ReturnsAsync((FixtureEntity e) => { captured = e; return e; });
+            _mockUow.Setup(u => u.SaveChangesAsync()).ReturnsAsync(1);
+
+            var chDto = new DTO.ChannelDto { Id = 0, IsTechnical = true, NumChannel = 0 };
+            var modeDto = new DTO.ModeDto { Id = 0, Name = "M" };
+            modeDto.Elements.Add(chDto);
+            var fixtureDto = new DTO.FixtureDto { Name = "F1", Manufacturer = "Man", Reference = "Ref" };
+            fixtureDto.Elements.Add(modeDto);
+
+            var res = await _service.Insert(null, fixtureDto);
+
+            Assert.NotNull(res);
+            Assert.NotNull(captured);
+            Assert.NotNull(captured.Modes);
+            Assert.All(captured.Modes, m => Assert.Same(captured, m.Fixture));
+            Assert.All(captured.Modes.SelectMany(m => m.Channels), c => Assert.NotNull(c.Mode));
+        }
+
+        [Fact]
+        public async Task GetFixturesBySpectacle_FetchesModeWhenMissing()
+        {
+            var sf = new SpectacleFixtureEntity { Id = 11, IdMode = 5, Mode = null };
+            _mockUow.Setup(u => u.Spectacles.GetFixturesBySpectacleIdAsync(2)).ReturnsAsync(new List<SpectacleFixtureEntity> { sf });
+            _mockUow.Setup(u => u.Modes.GetByIdWithChannels(5)).ReturnsAsync(new ModeEntity { Id = 5, Name = "Mo" });
+
+            var result = await _service.GetFixturesBySpectacle(2);
+
+            Assert.Single(result);
+            _mockUow.Verify(u => u.Modes.GetByIdWithChannels(5), Times.Once);
+        }
+
+        [Fact]
+        public async Task GetConfig_MapsConfigurationsToDto()
+        {
+            var fixture = new SpectacleFixtureEntity { Id = 20, Address = 900 };
+            var fixtureEntity = new FixtureEntity { Id = 2, Name = "Fx", Manufacturer = "M", Reference = "R" };
+            var mode = new ModeEntity { Id = 3, Name = "ModeX", Fixture = fixtureEntity };
+            var ch = new ChannelEntity { Id = 300, NumChannel = 1, Mode = mode, IsTechnical = false, Type = ChannelType.DIMMER };
+            fixture.Channels = new List<ChannelEntity> { ch };
+            var configs = new List<SpectacleFixtureConfigurationEntity> { new SpectacleFixtureConfigurationEntity { IdSpectacleFixture = 20, IdChannel = 300, Value = 7 } };
+
+            _mockUow.Setup(u => u.Fixtures.GetByIdWithConfigurationsAsync(20)).ReturnsAsync((fixture, configs));
+
+            var dto = await _service.GetConfig(20);
+
+            Assert.Single(dto);
+            Assert.Equal(900, dto.First().Address);
+            Assert.Equal(7, dto.First().Value);
+        }
+
+        [Fact]
+        public async Task UpdateConfigs_ReturnsFalse_WhenUpdateFails()
+        {
+            _mockUow.Setup(u => u.SpectacleFixtures.UpdateConfigs(10, It.IsAny<List<(long, int)>>())).ReturnsAsync(false);
+
+            var res = await _service.UpdateConfigs(10, new List<ChannelUpdateConfigDto> { new ChannelUpdateConfigDto { ChannelId = 1, Value = 1 } });
+
+            Assert.False(res);
+            _mockUow.Verify(u => u.SaveChangesAsync(), Times.Never);
+        }
+
+        [Fact]
+        public async Task UpdateConfigs_ReturnsFalse_WhenSaveReturnsZero()
+        {
+            _mockUow.Setup(u => u.SpectacleFixtures.UpdateConfigs(10, It.IsAny<List<(long, int)>>())).ReturnsAsync(true);
+            _mockUow.Setup(u => u.SaveChangesAsync()).ReturnsAsync(0);
+
+            var res = await _service.UpdateConfigs(10, new List<ChannelUpdateConfigDto> { new ChannelUpdateConfigDto { ChannelId = 1, Value = 1 } });
+
+            Assert.False(res);
+        }
+
+        [Fact]
+        public async Task Delete_ReturnsFalse_WhenDeleteFails()
+        {
+            _mockRepository.Setup(r => r.Delete(42)).ReturnsAsync(false);
+
+            var res = await _service.Delete(42);
+
+            Assert.False(res);
+            _mockUow.Verify(u => u.SaveChangesAsync(), Times.Never);
+        }
     }
 }
