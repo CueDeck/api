@@ -186,6 +186,94 @@ namespace UnitTest
 
             Assert.IsType<BadRequestObjectResult>(result);
         }
+
+        [Fact]
+        public async Task GetSpectacleById_ReturnsBadRequest_OnArgumentException()
+        {
+            _mockService.Setup(s => s.GetById(It.IsAny<long>())).ThrowsAsync(new ArgumentException());
+
+            var result = await _controller.GetSpectacleById(5);
+
+            Assert.IsType<BadRequestResult>(result);
+        }
+
+        [Fact]
+        public async Task PostSpectacle_ReturnsBadRequest_OnArgumentException()
+        {
+            _mockService.Setup(s => s.Insert(It.IsAny<long?>(), It.IsAny<SpectacleDto>())).ThrowsAsync(new ArgumentException());
+
+            var result = await _controller.PostSpectacle(null, new SpectacleDto());
+
+            Assert.IsType<BadRequestResult>(result);
+        }
+
+        [Fact]
+        public async Task PutSpectacle_ReturnsBadRequest_OnArgumentException()
+        {
+            _mockService.Setup(s => s.Update(It.IsAny<long>(), It.IsAny<SpectacleDto>())).ThrowsAsync(new ArgumentException());
+
+            var result = await _controller.PutSpectacle(1, new SpectacleDto());
+
+            Assert.IsType<BadRequestResult>(result);
+        }
+
+        [Fact]
+        public async Task DeleteSpectacle_ReturnsBadRequest_OnArgumentException()
+        {
+            _mockService.Setup(s => s.Delete(It.IsAny<long>())).ThrowsAsync(new ArgumentException());
+
+            var result = await _controller.DeleteSpectacle(1);
+
+            Assert.IsType<BadRequestResult>(result);
+        }
+
+        [Fact]
+        public async Task PostFixtureToSpectacle_ReturnsBadRequest_OnException()
+        {
+            _mockService.Setup(s => s.InsertSpectacleFixture(It.IsAny<long>(), It.IsAny<long>(), It.IsAny<int>())).ThrowsAsync(new Exception("boom"));
+
+            var result = await _controller.PostFixtureToSpectacle(1, 2, 3);
+
+            var obj = Assert.IsType<BadRequestObjectResult>(result);
+            Assert.Equal(400, obj.StatusCode);
+            Assert.Equal("Bad content.", obj.Value);
+        }
+
+        [Fact]
+        public async Task DeleteFixtureFromSpectacleById_ReturnsBadRequest_OnArgumentException()
+        {
+            _mockService.Setup(s => s.DeleteSpectacleFixture(It.IsAny<long>())).ThrowsAsync(new ArgumentException());
+
+            var result = await _controller.DeleteFixtureFromSpectacleById(1);
+
+            Assert.IsType<BadRequestResult>(result);
+        }
+
+        [Fact]
+        public async Task UpdateSpectacleOrderByRoute_ReturnsBadRequest_OnInvalidDataException()
+        {
+            using var doc = JsonDocument.Parse("[1,2]");
+            _mockService.Setup(s => s.UpdateSpectacleOrder(It.IsAny<long>(), It.IsAny<List<long>>())).ThrowsAsync(new InvalidDataException("bad"));
+
+            var result = await _controller.UpdateSpectacleOrderByRoute(1, doc.RootElement);
+
+            var obj = Assert.IsType<BadRequestObjectResult>(result);
+            Assert.Equal(400, obj.StatusCode);
+            Assert.Equal("bad", obj.Value);
+        }
+
+        [Fact]
+        public async Task UpdateSpectacleOrderByRoute_ReturnsBadRequest_OnException()
+        {
+            using var doc = JsonDocument.Parse("[1,2]");
+            _mockService.Setup(s => s.UpdateSpectacleOrder(It.IsAny<long>(), It.IsAny<List<long>>())).ThrowsAsync(new Exception("boom"));
+
+            var result = await _controller.UpdateSpectacleOrderByRoute(1, doc.RootElement);
+
+            var obj = Assert.IsType<BadRequestObjectResult>(result);
+            Assert.Equal(400, obj.StatusCode);
+            Assert.Equal("Bad content.", obj.Value);
+        }
     }
 }
 

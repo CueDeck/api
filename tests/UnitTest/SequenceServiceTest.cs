@@ -118,6 +118,16 @@ namespace UnitTest
         }
 
         [Fact]
+        public async Task Delete_ReturnsFalse_WhenNotDeleted()
+        {
+            _mockUow.Setup(u => u.Sequences.Delete(3)).ReturnsAsync(false);
+
+            var result = await _service.Delete(3);
+
+            Assert.False(result);
+        }
+
+        [Fact]
         public async Task GetCount_ReturnsTotal()
         {
             _mockUow.Setup(u => u.Sequences.Find(It.IsAny<System.Linq.Expressions.Expression<System.Func<SequenceEntity, bool>>>(), 0, int.MaxValue))
@@ -137,6 +147,26 @@ namespace UnitTest
             var result = await _service.RemoveSceneFromSequence(5);
 
             Assert.True(result);
+        }
+
+        [Fact]
+        public async Task RemoveSceneFromSequence_ReturnsFalse_WhenNotRemoved()
+        {
+            _mockUow.Setup(u => u.SequenceScenes.RemoveSceneFromSequenceAsync(5)).ReturnsAsync(false);
+
+            var result = await _service.RemoveSceneFromSequence(5);
+
+            Assert.False(result);
+        }
+
+        [Fact]
+        public async Task RemoveSceneFromSequence_SaveFails_Throws()
+        {
+            _mockUow.Setup(u => u.SequenceScenes.RemoveSceneFromSequenceAsync(5)).ReturnsAsync(true);
+            _mockUow.Setup(u => u.SaveChangesAsync()).ReturnsAsync(0);
+
+            var ex = await Assert.ThrowsAsync<InvalidOperationException>(() => _service.RemoveSceneFromSequence(5));
+            Assert.Contains("Backup failed when deleting the scene-sequence link", ex.Message);
         }
 
         [Fact]
@@ -234,6 +264,33 @@ namespace UnitTest
 
             // orderedIds asks for two occurrences of the same scene id but only one exists
             await Assert.ThrowsAsync<InvalidDataException>(() => _service.UpdateSequenceOrder(202, new List<long> { 10, 10 }));
+        }
+
+        [Fact]
+        public async Task UpdateSequenceOrder_SequenceNotFound_Throws()
+        {
+            _mockUow.Setup(u => u.Sequences.GetByIdAsync(999)).ReturnsAsync((SequenceEntity?)null);
+
+            await Assert.ThrowsAsync<InvalidDataException>(() => _service.UpdateSequenceOrder(999, new List<long> { 1 }));
+        }
+
+        [Fact]
+        public async Task UpdateSequenceOrder_SaveFails_Throws()
+        {
+            var seq = new SequenceEntity { Id = 300, Name = "Seq300", SequenceScenes = new List<SequenceSceneEntity>() };
+            var ss1 = new SequenceSceneEntity { Id = 1, IdScene = 10 };
+            var ss2 = new SequenceSceneEntity { Id = 2, IdScene = 20 };
+            seq.SequenceScenes.Add(ss1);
+            seq.SequenceScenes.Add(ss2);
+
+            _mockUow.Setup(u => u.Sequences.GetByIdAsync(300)).ReturnsAsync(seq);
+            _mockUow.Setup(u => u.SequenceScenes.Find(It.IsAny<System.Linq.Expressions.Expression<System.Func<SequenceSceneEntity, bool>>>(), 0, int.MaxValue))
+                .ReturnsAsync(new PagingResult<SequenceSceneEntity> { Items = seq.SequenceScenes, TotalCount = 2 });
+            // save fails
+            _mockUow.Setup(u => u.SaveChangesAsync()).ReturnsAsync(0);
+
+            var ex = await Assert.ThrowsAsync<InvalidOperationException>(() => _service.UpdateSequenceOrder(300, new List<long> { 2, 1 }));
+            Assert.Contains("Échec de la sauvegarde lors de la mise à jour de l'ordre des scènes", ex.Message);
         }
 
         [Fact]
