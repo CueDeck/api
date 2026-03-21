@@ -158,5 +158,91 @@ namespace UnitTest
             Assert.Equal(0, seq.SequenceScenes.First(s => s.Id == 2).Classify);
             Assert.Equal(1, seq.SequenceScenes.First(s => s.Id == 1).Classify);
         }
+
+        [Fact]
+        public async Task Insert_SpectacleNotFound_Throws()
+        {
+            var dto = new SequenceDto { Name = "New", CreationDate = System.DateTime.Now, LastModifiedDate = System.DateTime.Now };
+            _mockUow.Setup(u => u.Spectacles.GetById(7)).ReturnsAsync((SpectacleEntity?)null);
+
+            await Assert.ThrowsAsync<InvalidDataException>(() => _service.Insert(7, dto));
+        }
+
+        [Fact]
+        public async Task AddSceneToSequence_SceneNotFound_Throws()
+        {
+            _mockUow.Setup(u => u.Scenes.GetById(20)).ReturnsAsync((SceneEntity?)null);
+
+            await Assert.ThrowsAsync<InvalidDataException>(() => _service.AddSceneToSequence(1, 20));
+        }
+
+        [Fact]
+        public async Task AddSceneToSequence_SequenceNotFound_Throws()
+        {
+            var scene = new SceneEntity { Id = 20, Name = "Scene20" };
+            _mockUow.Setup(u => u.Scenes.GetById(20)).ReturnsAsync(scene);
+            _mockUow.Setup(u => u.Sequences.GetById(1)).ReturnsAsync((SequenceEntity?)null);
+
+            await Assert.ThrowsAsync<InvalidDataException>(() => _service.AddSceneToSequence(1, 20));
+        }
+
+        [Fact]
+        public async Task AddSceneToSequence_SaveFails_Throws()
+        {
+            var scene = new SceneEntity { Id = 20, Name = "Scene20" };
+            var seq = new SequenceEntity { Id = 1, Name = "Seq1", SequenceScenes = new List<SequenceSceneEntity>() };
+            _mockUow.Setup(u => u.Scenes.GetById(20)).ReturnsAsync(scene);
+            _mockUow.Setup(u => u.Sequences.GetById(1)).ReturnsAsync(seq);
+            _mockUow.Setup(u => u.SaveChangesAsync()).ReturnsAsync(0);
+
+            await Assert.ThrowsAsync<InvalidOperationException>(() => _service.AddSceneToSequence(1, 20));
+        }
+
+        [Fact]
+        public async Task UpdateSequenceOrder_CountsMismatch_Throws()
+        {
+            var seq = new SequenceEntity { Id = 200, Name = "Seq200", SequenceScenes = new List<SequenceSceneEntity> { new SequenceSceneEntity { Id = 1, IdScene = 10 } } };
+            _mockUow.Setup(u => u.Sequences.GetByIdAsync(200)).ReturnsAsync(seq);
+            _mockUow.Setup(u => u.SequenceScenes.Find(It.IsAny<System.Linq.Expressions.Expression<System.Func<SequenceSceneEntity, bool>>>(), 0, int.MaxValue))
+                .ReturnsAsync(new PagingResult<SequenceSceneEntity> { Items = seq.SequenceScenes, TotalCount = 1 });
+
+            await Assert.ThrowsAsync<InvalidDataException>(() => _service.UpdateSequenceOrder(200, new List<long> { 1, 2 }));
+        }
+
+        [Fact]
+        public async Task UpdateSequenceOrder_MissingSceneIds_Throws()
+        {
+            var ss1 = new SequenceSceneEntity { Id = 1, IdScene = 10 };
+            var ss2 = new SequenceSceneEntity { Id = 2, IdScene = 20 };
+            var seq = new SequenceEntity { Id = 201, Name = "Seq201", SequenceScenes = new List<SequenceSceneEntity> { ss1, ss2 } };
+            _mockUow.Setup(u => u.Sequences.GetByIdAsync(201)).ReturnsAsync(seq);
+            _mockUow.Setup(u => u.SequenceScenes.Find(It.IsAny<System.Linq.Expressions.Expression<System.Func<SequenceSceneEntity, bool>>>(), 0, int.MaxValue))
+                .ReturnsAsync(new PagingResult<SequenceSceneEntity> { Items = seq.SequenceScenes, TotalCount = 2 });
+
+            // orderedIds contains a scene id that does not exist
+            await Assert.ThrowsAsync<InvalidDataException>(() => _service.UpdateSequenceOrder(201, new List<long> { 10, 999 }));
+        }
+
+        [Fact]
+        public async Task UpdateSequenceOrder_NotEnoughOccurrences_Throws()
+        {
+            var ss1 = new SequenceSceneEntity { Id = 1, IdScene = 10 };
+            var seq = new SequenceEntity { Id = 202, Name = "Seq202", SequenceScenes = new List<SequenceSceneEntity> { ss1 } };
+            _mockUow.Setup(u => u.Sequences.GetByIdAsync(202)).ReturnsAsync(seq);
+            _mockUow.Setup(u => u.SequenceScenes.Find(It.IsAny<System.Linq.Expressions.Expression<System.Func<SequenceSceneEntity, bool>>>(), 0, int.MaxValue))
+                .ReturnsAsync(new PagingResult<SequenceSceneEntity> { Items = seq.SequenceScenes, TotalCount = 1 });
+
+            // orderedIds asks for two occurrences of the same scene id but only one exists
+            await Assert.ThrowsAsync<InvalidDataException>(() => _service.UpdateSequenceOrder(202, new List<long> { 10, 10 }));
+        }
+
+        [Fact]
+        public async Task Delete_SaveFails_Throws()
+        {
+            _mockUow.Setup(u => u.Sequences.Delete(9)).ReturnsAsync(true);
+            _mockUow.Setup(u => u.SaveChangesAsync()).ReturnsAsync(0);
+
+            await Assert.ThrowsAsync<InvalidOperationException>(() => _service.Delete(9));
+        }
     }
 }

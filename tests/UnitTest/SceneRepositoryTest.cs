@@ -48,26 +48,6 @@ namespace UnitTest
             Assert.Single(result.Items);
         }
 
-        /*
-        [Fact]
-        public async Task AddFixture_AddsFixtureToScene_WhenValid()
-        {
-            using var context = GetDbContext();
-            var scene = new SceneEntity { Id = 1, IdSpectacle = 100, Name = "Scene", SpectacleFixtures = new List<SpectacleFixtureEntity>() };
-            var sf = new SpectacleFixtureEntity { Id = 50, IdSpectacle = 100, IdMode = 5, Mode = new ModeEntity { Id = 5, IdFixture = 200, Name = "Mode" } };
-            
-            context.ScenesSet.Add(scene);
-            context.SpectacleFixturesSet.Add(sf);
-            await context.SaveChangesAsync();
-
-            var repo = new SceneRepository(context);
-            var result = await repo.AddFixture(1, 200, 5);
-
-            Assert.True(result);
-            var updatedScene = await context.ScenesSet.Include(s => s.SpectacleFixtures).FirstAsync();
-            Assert.Single(updatedScene.SpectacleFixtures);
-        }*/
-
         [Fact]
         public async Task RemoveFixture_RemovesFixtureFromScene()
         {
@@ -86,28 +66,6 @@ namespace UnitTest
             var updatedScene = await context.ScenesSet.Include(s => s.SpectacleFixtures).FirstAsync();
             Assert.Empty(updatedScene.SpectacleFixtures);
         }
-
-        /*
-        [Fact]
-        public async Task UpdateChannels_UpdatesChannels()
-        {
-            using var context = GetDbContext();
-            var scene = new SceneEntity { Id = 1, Name = "Scene", Channels = new List<ChannelEntity>() };
-            context.ScenesSet.Add(scene);
-            await context.SaveChangesAsync();
-
-            var repo = new SceneRepository(context);
-            var newChannels = new List<ChannelEntity>
-            {
-                new ChannelEntity { NumChannel = 100 },
-                new ChannelEntity { NumChannel = 200 }
-            };
-
-            var result = await repo.UpdateChannels(1, newChannels);
-
-            Assert.True(result);
-            Assert.Equal(2, scene.Channels.Count);
-        }*/
 
         [Fact]
         public async Task GetAllScenes_ReturnsFilteredResult()
