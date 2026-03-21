@@ -175,5 +175,75 @@ namespace UnitTest
             var result = await _controller.UpdateSequenceOrder(1, new List<long> { 1 });
             Assert.IsType<BadRequestObjectResult>(result);
         }
+
+        [Fact]
+        public async Task GetSequence_ReturnsBadRequest_OnArgumentException()
+        {
+            _mockService.Setup(s => s.GetAll(It.IsAny<long>(), It.IsAny<int>(), It.IsAny<int>())).ThrowsAsync(new ArgumentException());
+
+            var result = await _controller.GetSequence(1, 0, 10, "ById");
+
+            Assert.IsType<BadRequestResult>(result);
+        }
+
+        [Fact]
+        public async Task GetSequenceById_ReturnsBadRequest_OnArgumentException()
+        {
+            _mockService.Setup(s => s.GetById(It.IsAny<long>())).ThrowsAsync(new ArgumentException());
+
+            var result = await _controller.GetSequenceById(5);
+
+            Assert.IsType<BadRequestResult>(result);
+        }
+
+        [Fact]
+        public async Task PostSequence_ReturnsBadRequest_OnArgumentException()
+        {
+            _mockService.Setup(s => s.Insert(It.IsAny<long?>(), It.IsAny<SequenceDto>())).ThrowsAsync(new ArgumentException());
+
+            var result = await _controller.PostSequence(null, new SequenceDto());
+
+            Assert.IsType<BadRequestObjectResult>(result);
+        }
+
+        [Fact]
+        public async Task PutSequence_ReturnsBadRequest_OnArgumentException()
+        {
+            _mockService.Setup(s => s.Update(It.IsAny<long>(), It.IsAny<SequenceDto>())).ThrowsAsync(new ArgumentException());
+
+            var result = await _controller.PutSequence(1, new SequenceDto());
+
+            Assert.IsType<BadRequestResult>(result);
+        }
+
+        [Fact]
+        public async Task DeleteSequence_ReturnsBadRequest_OnArgumentException()
+        {
+            _mockService.Setup(s => s.Delete(It.IsAny<long>())).ThrowsAsync(new ArgumentException());
+
+            var result = await _controller.DeleteSequence(1);
+
+            Assert.IsType<BadRequestResult>(result);
+        }
+
+        [Fact]
+        public async Task GetSequenceCount_ReturnsBadRequest_OnArgumentException()
+        {
+            _mockService.Setup(s => s.GetCount(It.IsAny<long>())).ThrowsAsync(new ArgumentException());
+
+            var result = await _controller.GetSequenceCount(1);
+
+            Assert.IsType<BadRequestResult>(result);
+        }
+
+        [Fact]
+        public async Task DeleteSceneFromSequences_ReturnsBadRequest_OnArgumentException()
+        {
+            _mockService.Setup(s => s.RemoveSceneFromSequence(It.IsAny<long>())).ThrowsAsync(new ArgumentException());
+
+            var result = await _controller.DeleteSceneFromSequences(1);
+
+            Assert.IsType<BadRequestResult>(result);
+        }
     }
 }

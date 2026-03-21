@@ -54,6 +54,17 @@ namespace UnitTest
         }
 
         [Fact]
+        public async Task PutFixture_ReturnsBadRequest_OnArgumentException()
+        {
+            var dto = new FixtureDto { Id = 1 };
+            _mockService.Setup(s => s.Update(It.IsAny<long>(), It.IsAny<FixtureDto>())).ThrowsAsync(new ArgumentException());
+
+            var result = await _controller.PutFixture(1, dto);
+
+            Assert.IsType<BadRequestResult>(result);
+        }
+
+        [Fact]
         public async Task GetFixtureById_ReturnsNotFound_WhenNull()
         {
             _mockService.Setup(s => s.GetById(1)).ReturnsAsync((FixtureDto?)null);
@@ -61,6 +72,16 @@ namespace UnitTest
             var result = await _controller.GetFixtureById(1);
 
             Assert.IsType<NotFoundObjectResult>(result);
+        }
+
+        [Fact]
+        public async Task GetFixtureById_ReturnsBadRequest_OnArgumentException()
+        {
+            _mockService.Setup(s => s.GetById(It.IsAny<long>())).ThrowsAsync(new ArgumentException());
+
+            var result = await _controller.GetFixtureById(5);
+
+            Assert.IsType<BadRequestResult>(result);
         }
 
         [Fact]
@@ -81,6 +102,16 @@ namespace UnitTest
             var result = await _controller.GetFixtures(1);
 
             Assert.IsType<BadRequestResult>(result);
+        }
+
+        [Fact]
+        public async Task GetFixtures_ReturnsNotFound_WhenNull()
+        {
+            _mockService.Setup(s => s.GetAll(It.IsAny<long>(), It.IsAny<int>(), It.IsAny<int>())).ReturnsAsync((PagingResult<FixtureDto>?)null);
+
+            var result = await _controller.GetFixtures(1);
+
+            Assert.IsType<NotFoundObjectResult>(result);
         }
 
         [Fact]
@@ -227,6 +258,17 @@ namespace UnitTest
         }
 
         [Fact]
+        public async Task PostFixture_ReturnsBadRequest_OnArgumentException()
+        {
+            var input = new FixtureDto { Id = 0 };
+            _mockService.Setup(s => s.Insert(It.IsAny<long?>(), It.IsAny<FixtureDto>())).ThrowsAsync(new ArgumentException());
+
+            var result = await _controller.PostFixture(1, input);
+
+            Assert.IsType<BadRequestResult>(result);
+        }
+
+        [Fact]
         public async Task PutFixture_ReturnsOk_WhenSuccessful()
         {
             var dto = new FixtureDto { Id = 1, Name = "Updated" };
@@ -246,6 +288,16 @@ namespace UnitTest
             var result = await _controller.DeleteFixture(1);
 
             Assert.IsType<OkResult>(result);
+        }
+
+        [Fact]
+        public async Task DeleteFixture_ReturnsBadRequest_OnArgumentException()
+        {
+            _mockService.Setup(s => s.Delete(It.IsAny<long>())).ThrowsAsync(new ArgumentException());
+
+            var result = await _controller.DeleteFixture(1);
+
+            Assert.IsType<BadRequestResult>(result);
         }
 
         [Fact]

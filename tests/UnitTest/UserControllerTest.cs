@@ -1,6 +1,7 @@
 using DTO;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
+using System;
 using Moq;
 using RegieMaster.Services.Interfaces;
 using RegieMaster_API.Controllers;
@@ -131,6 +132,66 @@ namespace UnitTest
             var result = await _controller.Delete(1);
 
             Assert.IsType<NotFoundResult>(result);
+        }
+
+        [Fact]
+        public async Task GetAll_ReturnsBadRequest_OnArgumentException()
+        {
+            _mockService.Setup(s => s.GetAll(It.IsAny<long>(), It.IsAny<int>(), It.IsAny<int>())).ThrowsAsync(new ArgumentException());
+
+            var result = await _controller.GetAll(0, 10);
+
+            Assert.IsType<BadRequestResult>(result);
+        }
+
+        [Fact]
+        public async Task GetById_ReturnsBadRequest_OnArgumentException()
+        {
+            _mockService.Setup(s => s.GetById(It.IsAny<long>())).ThrowsAsync(new ArgumentException());
+
+            var result = await _controller.GetById(1);
+
+            Assert.IsType<BadRequestResult>(result);
+        }
+
+        [Fact]
+        public async Task Create_ReturnsBadRequest_OnArgumentException()
+        {
+            _mockService.Setup(s => s.Insert(It.IsAny<long?>(), It.IsAny<UserDto>())).ThrowsAsync(new ArgumentException());
+
+            var result = await _controller.Create(new UserDto());
+
+            Assert.IsType<BadRequestResult>(result);
+        }
+
+        [Fact]
+        public async Task Update_ReturnsBadRequest_OnArgumentException()
+        {
+            _mockService.Setup(s => s.Update(It.IsAny<long>(), It.IsAny<UserDto>())).ThrowsAsync(new ArgumentException());
+
+            var result = await _controller.Update(1, new UserDto());
+
+            Assert.IsType<BadRequestResult>(result);
+        }
+
+        [Fact]
+        public async Task Delete_ReturnsBadRequest_OnArgumentException()
+        {
+            _mockService.Setup(s => s.Delete(It.IsAny<long>())).ThrowsAsync(new ArgumentException());
+
+            var result = await _controller.Delete(1);
+
+            Assert.IsType<BadRequestResult>(result);
+        }
+
+        [Fact]
+        public async Task AddServer_ReturnsBadRequest_OnException()
+        {
+            _mockService.Setup(s => s.AddServer(It.IsAny<string>(), It.IsAny<string>())).ThrowsAsync(new Exception("err"));
+
+            var result = await _controller.AddServer("a@a", "url");
+
+            Assert.IsType<BadRequestObjectResult>(result);
         }
     }
 }

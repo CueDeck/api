@@ -38,6 +38,9 @@ namespace UnitTest
             _mockMapper.Setup(m => m.Map<Model.UserModel>(It.IsAny<UserEntity>()))
                 .Returns((UserEntity e) => new Model.UserModel(e.Id, e.Email ?? "email", e.UserName ?? "user", e.PasswordHash ?? "pw", e.IsAdmin, e.UrlServer));
 
+            _mockMapper.Setup(m => m.Map<DTO.UserDto>(It.IsAny<UserEntity>()))
+                .Returns((UserEntity e) => new DTO.UserDto { Id = e.Id, Email = e.Email, UserName = e.UserName, IsAdmin = e.IsAdmin });
+
             _mockMapper.Setup(m => m.Map<DTO.UserDto>(It.IsAny<Model.UserModel>()))
                 .Returns((Model.UserModel m) => new DTO.UserDto { Id = m.Id, Email = m.Email, UserName = m.Username, IsAdmin = m.IsAdmin });
 
@@ -177,6 +180,49 @@ namespace UnitTest
             var result = await _service.GetByEmail("test@test.com");
 
             Assert.Null(result);
+        }
+
+        [Fact]
+        public async Task Insert_ReturnsDto_WhenCreateSucceeds()
+        {
+            var dto = new DTO.UserDto { Email = "new@test.com", UserName = "NewUser" };
+            _mockUserManager.Setup(m => m.CreateAsync(It.IsAny<UserEntity>(), It.IsAny<string>()))
+                .ReturnsAsync(Microsoft.AspNetCore.Identity.IdentityResult.Success);
+
+            var result = await _service.Insert(null, dto);
+
+            Assert.NotNull(result);
+            Assert.Equal("new@test.com", result!.Email);
+        }
+
+        [Fact]
+        public async Task Insert_ReturnsNull_WhenCreateFails()
+        {
+            var dto = new DTO.UserDto { Email = "bad@test.com", UserName = "BadUser" };
+            var failed = Microsoft.AspNetCore.Identity.IdentityResult.Failed(new Microsoft.AspNetCore.Identity.IdentityError { Description = "err" });
+            _mockUserManager.Setup(m => m.CreateAsync(It.IsAny<UserEntity>(), It.IsAny<string>())).ReturnsAsync(failed);
+
+            var result = await _service.Insert(null, dto);
+
+            Assert.Null(result);
+        }
+
+        [Fact]
+        public async Task AddServer_Throws_WhenUserNotFound()
+        {
+            _mockUserManager.Setup(m => m.FindByEmailAsync(It.IsAny<string>())).ReturnsAsync((UserEntity?)null);
+
+            await Assert.ThrowsAsync<KeyNotFoundException>(() => _service.AddServer("noone@test.com", "http://x"));
+        }
+
+        [Fact]
+        public async Task UpdateUserInfo_ReturnsFalse_WhenUserNotFound()
+        {
+            _mockUserManager.Setup(m => m.FindByIdAsync(It.IsAny<string>())).ReturnsAsync((UserEntity?)null);
+
+            var (success, errors) = await _service.UpdateUserInfo(99, new DTO.Auth.UpdateUserInfoDto());
+            Assert.False(success);
+            Assert.Contains("User not found", errors!);
         }
     }
 }

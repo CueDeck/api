@@ -115,6 +115,77 @@ namespace UnitTest
 
             Assert.IsType<OkResult>(result);
         }
+
+        [Fact]
+        public async Task GetSpectacle_ReturnsBadRequest_OnArgumentException()
+        {
+            _mockService.Setup(s => s.GetAll(It.IsAny<long>(), It.IsAny<int>(), It.IsAny<int>())).ThrowsAsync(new ArgumentException("bad"));
+
+            var result = await _controller.GetSpectacle(1, -1, 0, "ById");
+
+            Assert.IsType<BadRequestResult>(result);
+        }
+
+        [Fact]
+        public async Task GetSpectacleCount_ReturnsServerError_OnException()
+        {
+            _mockService.Setup(s => s.GetCount(It.IsAny<long>())).ThrowsAsync(new Exception("boom"));
+
+            var result = await _controller.GetSpectacleCount(null);
+
+            Assert.IsType<ObjectResult>(result);
+        }
+
+        [Fact]
+        public async Task DeleteSpectacle_ReturnsNotFound_WhenServiceFalse()
+        {
+            _mockService.Setup(s => s.Delete(5)).ReturnsAsync(false);
+
+            var result = await _controller.DeleteSpectacle(5);
+
+            Assert.IsType<NotFoundObjectResult>(result);
+        }
+
+        [Fact]
+        public async Task DeleteFixtureFromSpectacleById_ReturnsNotFound_WhenServiceFalse()
+        {
+            _mockService.Setup(s => s.DeleteSpectacleFixture(10)).ReturnsAsync(false);
+
+            var result = await _controller.DeleteFixtureFromSpectacleById(10);
+
+            Assert.IsType<NotFoundObjectResult>(result);
+        }
+
+        [Fact]
+        public async Task PostFixtureToSpectacle_ReturnsNotFound_WhenServiceThrowsInvalidDataException()
+        {
+            _mockService.Setup(s => s.InsertSpectacleFixture(2, 3, 4)).ThrowsAsync(new InvalidDataException("not found"));
+
+            var result = await _controller.PostFixtureToSpectacle(2, 3, 4);
+
+            Assert.IsType<NotFoundObjectResult>(result);
+        }
+
+        [Fact]
+        public async Task UpdateSpectacleOrderByRoute_AcceptsNumericStrings()
+        {
+            using var doc = JsonDocument.Parse("[\"1\", \"2\"]");
+            _mockService.Setup(s => s.UpdateSpectacleOrder(1, It.IsAny<List<long>>())).Returns(Task.CompletedTask);
+
+            var result = await _controller.UpdateSpectacleOrderByRoute(1, doc.RootElement);
+
+            Assert.IsType<OkResult>(result);
+        }
+
+        [Fact]
+        public async Task UpdateSpectacleOrderByRoute_ReturnsBadRequest_ForInvalidArrayElement()
+        {
+            using var doc = JsonDocument.Parse("[true, 2]");
+
+            var result = await _controller.UpdateSpectacleOrderByRoute(1, doc.RootElement);
+
+            Assert.IsType<BadRequestObjectResult>(result);
+        }
     }
 }
 

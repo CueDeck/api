@@ -131,5 +131,64 @@ namespace UnitTest
 
             Assert.Equal(9, result);
         }
+
+        [Fact]
+        public async Task Insert_ReturnsNull_WhenUserNotFound()
+        {
+            var dto = new SpectacleDto { Name = "X" };
+            _mockMapper.Setup(m => m.Map<SpectacleEntity>(It.IsAny<SpectacleDto>())).Returns(new SpectacleEntity { Id = 0, Name = "X" });
+            _mockUow.Setup(u => u.Users.GetById(7)).ReturnsAsync((UserEntity?)null);
+
+            var result = await _service.Insert(7, dto);
+
+            Assert.Null(result);
+        }
+
+        [Fact]
+        public async Task DeleteSpectacleFixture_ReturnsTrue_WhenDeleted()
+        {
+            _mockUow.Setup(u => u.SpectacleFixtures.Delete(5)).ReturnsAsync(true);
+            _mockUow.Setup(u => u.SaveChangesAsync()).ReturnsAsync(1);
+
+            var result = await _service.DeleteSpectacleFixture(5);
+            Assert.True(result);
+        }
+
+        [Fact]
+        public async Task DeleteSpectacleFixture_Throws_WhenNotDeleted()
+        {
+            _mockUow.Setup(u => u.SpectacleFixtures.Delete(6)).ReturnsAsync(false);
+
+            await Assert.ThrowsAsync<ArgumentNullException>(() => _service.DeleteSpectacleFixture(6));
+        }
+
+        [Fact]
+        public async Task InsertSpectacleFixture_Throws_WhenSpectacleOrModeMissing()
+        {
+            _mockUow.Setup(u => u.Spectacles.GetByIdWithRelations(1)).ReturnsAsync((SpectacleEntity?)null);
+            _mockUow.Setup(u => u.Modes.GetByIdWithChannels(2)).ReturnsAsync((ModeEntity?)null);
+
+            await Assert.ThrowsAsync<InvalidDataException>(() => _service.InsertSpectacleFixture(1, 2, 10));
+        }
+
+        [Fact]
+        public async Task UpdateSpectacleOrder_Throws_WhenSpectacleNotFound()
+        {
+            _mockUow.Setup(u => u.Spectacles.GetByIdWithRelations(9)).ReturnsAsync((SpectacleEntity?)null);
+            _mockUow.Setup(u => u.Spectacles.GetById(9)).ReturnsAsync((SpectacleEntity?)null);
+
+            await Assert.ThrowsAsync<InvalidDataException>(() => _service.UpdateSpectacleOrder(9, new List<long> { 1 }));
+        }
+
+        [Fact]
+        public async Task UpdateSpectacleOrder_Throws_WhenCountsMismatch()
+        {
+            var seq = new SequenceEntity { Id = 1, Name = "Seq1" };
+            _mockUow.Setup(u => u.Sequences.Find(It.IsAny<System.Linq.Expressions.Expression<System.Func<SequenceEntity, bool>>>(), 0, int.MaxValue))
+                .ReturnsAsync(new PagingResult<SequenceEntity> { Items = new List<SequenceEntity> { seq }, TotalCount = 1 });
+            _mockUow.Setup(u => u.Sequences.GetByIdAsync(1)).ReturnsAsync(new SequenceEntity { Id = 1, Name = "Seq1", SequenceSpectacles = new List<SequenceSpectacleEntity> { new SequenceSpectacleEntity { Id = 11, IdSpectacle = 99, IdSequence = 1 } } });
+
+            await Assert.ThrowsAsync<NullReferenceException>(() => _service.UpdateSpectacleOrder(99, new List<long> { 1, 2 }));
+        }
     }
 }

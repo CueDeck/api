@@ -387,5 +387,25 @@ namespace UnitTest
             var ok = Assert.IsType<OkObjectResult>(result);
             Assert.NotNull(ok.Value);
         }
+
+        [Fact]
+        public async Task UpdateManageInfo_NullUserName_PreservesExistingUserName()
+        {
+            var user = new UserEntity { Id = 14, Email = "d@d.com", UserName = "orig", PasswordHash = "h" };
+            _mockUserManager.Setup(m => m.GetUserAsync(It.IsAny<System.Security.Claims.ClaimsPrincipal>())).ReturnsAsync(user);
+            _mockUserManager.Setup(m => m.UpdateAsync(It.IsAny<UserEntity>()))
+                .Callback<UserEntity>(u => { /* ensure UserName preserved */ })
+                .ReturnsAsync(IdentityResult.Success);
+
+            var claims = new System.Security.Claims.ClaimsPrincipal(new System.Security.Claims.ClaimsIdentity());
+            _controller.ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext { User = claims } };
+
+            var result = await _controller.UpdateManageInfo(new DTO.UserDto { Email = "updated@d.com" });
+
+            var ok = Assert.IsType<OkObjectResult>(result);
+            // Verify the update was called with same UserName
+            _mockUserManager.Verify(m => m.UpdateAsync(It.Is<UserEntity>(u => u.UserName == "orig")), Times.Once);
+            Assert.NotNull(ok.Value);
+        }
     }
 }

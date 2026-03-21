@@ -5,6 +5,7 @@ using Moq;
 using RegieMaster.Services.Interfaces;
 using RegieMaster_API.Controllers;
 using Shared;
+using System;
 using Xunit;
 
 namespace UnitTest
@@ -114,6 +115,46 @@ namespace UnitTest
 
             var notFound = Assert.IsType<NotFoundObjectResult>(result);
             Assert.Equal("Scene not found.", notFound.Value);
+        }
+
+        [Fact]
+        public async Task GetScene_ReturnsBadRequest_OnArgumentException()
+        {
+            _mockService.Setup(s => s.GetAll(It.IsAny<long>(), It.IsAny<int>(), It.IsAny<int>())).ThrowsAsync(new ArgumentException());
+
+            var result = await _controller.GetScene(1, 0, 10, "ById");
+
+            Assert.IsType<BadRequestResult>(result);
+        }
+
+        [Fact]
+        public async Task GetSceneById_ReturnsBadRequest_OnArgumentException()
+        {
+            _mockService.Setup(s => s.GetById(It.IsAny<long>())).ThrowsAsync(new ArgumentException());
+
+            var result = await _controller.GetSceneById(1);
+
+            Assert.IsType<BadRequestResult>(result);
+        }
+
+        [Fact]
+        public async Task PostScene_ReturnsBadRequest_OnArgumentException()
+        {
+            _mockService.Setup(s => s.Insert(It.IsAny<long?>(), It.IsAny<SceneDto>())).ThrowsAsync(new ArgumentException());
+
+            var result = await _controller.PostScene(null, new SceneDto());
+
+            Assert.IsType<BadRequestResult>(result);
+        }
+
+        [Fact]
+        public async Task PutScene_ReturnsBadRequest_OnArgumentException()
+        {
+            _mockService.Setup(s => s.Update(It.IsAny<long>(), It.IsAny<SceneDto>())).ThrowsAsync(new ArgumentException());
+
+            var result = await _controller.PutScene(1, new SceneDto());
+
+            Assert.IsType<BadRequestResult>(result);
         }
     }
 }

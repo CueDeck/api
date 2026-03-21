@@ -137,5 +137,68 @@ namespace UnitTest
             Assert.True(result);
         }
 
+        [Fact]
+        public async Task Insert_ReturnsNull_WhenSpectacleNotFound()
+        {
+            var dto = new SceneDto { Name = "S1", Date = DateTime.UtcNow };
+            _mockMapper.Setup(m => m.Map<SceneEntity>(It.IsAny<SceneDto>())).Returns(new SceneEntity { Id = 0, Name = "S1", Date = DateTime.SpecifyKind(DateTime.Now, DateTimeKind.Utc) });
+            _mockUow.Setup(u => u.Spectacles.GetById(7)).ReturnsAsync((SpectacleEntity?)null);
+
+            var result = await _service.Insert(7, dto);
+
+            Assert.Null(result);
+        }
+
+        [Fact]
+        public async Task Insert_ReturnsNull_WhenSaveFails()
+        {
+            var dto = new SceneDto { Name = "S2", Date = DateTime.UtcNow };
+            var entity = new SceneEntity { Id = 0, Name = "S2", Date = DateTime.SpecifyKind(DateTime.Now, DateTimeKind.Utc) };
+            _mockMapper.Setup(m => m.Map<SceneEntity>(It.IsAny<SceneDto>())).Returns(entity);
+            _mockUow.Setup(u => u.Scenes.Insert(It.IsAny<SceneEntity>())).ReturnsAsync(entity);
+            _mockUow.Setup(u => u.SaveChangesAsync()).ReturnsAsync(0);
+
+            var result = await _service.Insert(null, dto);
+
+            Assert.Null(result);
+        }
+
+        [Fact]
+        public async Task Update_ReturnsNull_WhenNotFound()
+        {
+            _mockRepository.Setup(r => r.GetById(123)).ReturnsAsync((SceneEntity?)null);
+
+            var result = await _service.Update(123, new SceneDto());
+
+            Assert.Null(result);
+        }
+
+        [Fact]
+        public async Task GetDetail_ReturnsDto_WhenPresent()
+        {
+            var scene = new SceneEntity { Id = 10, Name = "S10", SpectacleFixtures = new List<SpectacleFixtureEntity> { new SpectacleFixtureEntity { Id = 2, IdMode = 5, Address = 77 } } };
+            var configs = new List<ConfigurationEntity> { new ConfigurationEntity { IdChannel = 1, Value = 9 } };
+            var channels = new List<ChannelEntity> { new ChannelEntity { Id = 1, IdMode = 5, NumChannel = 3, Mode = new ModeEntity { Id = 5, Name = "M", Fixture = new FixtureEntity { Id = 55, Name = "F", Manufacturer = "M", Reference = "R" } } } };
+
+            _mockUow.Setup(u => u.Scenes.GetByIdWithConfigurationsAsync(10)).ReturnsAsync((scene, configs, channels));
+            _mockMapper.Setup(m => m.Map<SceneDto>(It.IsAny<SceneEntity>())).Returns(new SceneDto { Id = 10, Name = "S10" });
+
+            var result = await _service.GetDetail(10);
+
+            Assert.NotNull(result);
+            Assert.Equal(10, result!.SceneId);
+            Assert.Single(result.Channels);
+        }
+
+        [Fact]
+        public async Task UpdateChannels_ReturnsFalse_WhenUpdateFails()
+        {
+            _mockUow.Setup(u => u.Scenes.UpdateChannels(1, It.IsAny<IEnumerable<(long, int)>>())).ReturnsAsync(false);
+
+            var result = await _service.UpdateChannels(1, new List<ChannelUpdateConfigDto> { new ChannelUpdateConfigDto { ChannelId = 1, Value = 2 } });
+
+            Assert.False(result);
+        }
+
     }
 }

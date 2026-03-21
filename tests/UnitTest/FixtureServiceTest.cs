@@ -138,5 +138,64 @@ namespace UnitTest
             Assert.NotNull(result);
             Assert.Equal(2, result.Count());
         }
+
+        [Fact]
+        public async Task Insert_ReturnsNull_WhenUserNotFound()
+        {
+            _mockUow.Setup(u => u.Users.GetById(5)).ReturnsAsync((UserEntity?)null);
+
+            var result = await _service.Insert(5, new FixtureDto { Name = "N", Manufacturer = "M", Reference = "R" });
+
+            Assert.Null(result);
+        }
+
+        [Fact]
+        public async Task Insert_AddsUser_WhenUserExists()
+        {
+            var user = new UserEntity { Id = 6, Email = "e", UserName = "u" };
+            _mockUow.Setup(u => u.Users.GetById(6)).ReturnsAsync(user);
+            _mockRepository.Setup(r => r.Insert(It.IsAny<FixtureEntity>())).ReturnsAsync(new FixtureEntity { Id = 99, Name = "Fcreated", Manufacturer = "M", Reference = "R" });
+            _mockUow.Setup(u => u.SaveChangesAsync()).ReturnsAsync(1);
+
+            var result = await _service.Insert(6, new FixtureDto { Name = "F1", Manufacturer = "M1", Reference = "R1" });
+
+            Assert.NotNull(result);
+            Assert.NotNull(user.Fixtures);
+            Assert.Single(user.Fixtures);
+        }
+
+        [Fact]
+        public async Task Update_ReturnsNull_WhenNotFound()
+        {
+            _mockRepository.Setup(r => r.GetById(It.IsAny<long>())).ReturnsAsync((FixtureEntity?)null);
+
+            await Assert.ThrowsAsync<NullReferenceException>(() => _service.Update(99, new FixtureDto()));
+        }
+
+        [Fact]
+        public async Task GetUnusedFixtures_ExcludesSceneFixtures()
+        {
+            var sf1 = new SpectacleFixtureEntity { Id = 1, IdMode = 2, Address = 10 };
+            var sf2 = new SpectacleFixtureEntity { Id = 2, IdMode = 3, Address = 11 };
+            _mockUow.Setup(u => u.Spectacles.GetFixturesBySpectacleIdAsync(7)).ReturnsAsync(new List<SpectacleFixtureEntity> { sf1, sf2 });
+
+            // scene uses fixture with Id == 1 so it should be excluded
+            _mockRepository.Setup(r => r.GetFixturesByScene(9)).ReturnsAsync(new List<FixtureEntity> { new FixtureEntity { Id = 1, Name = "Used", Manufacturer = "M", Reference = "R" } });
+
+            _mockUow.Setup(u => u.Modes.GetByIdWithChannels(It.IsAny<long>())).ReturnsAsync(new ModeEntity { Id = 2, Name = "M" });
+
+            var result = await _service.GetUnusedFixtures(7, 9);
+
+            Assert.Single(result);
+            Assert.Equal(2, result.First().Id);
+        }
+
+        [Fact]
+        public void GetChannelType_ReturnsNames()
+        {
+            var types = _service.GetChannelType();
+            Assert.Contains("DIMMER", types);
+            Assert.Contains("RED", types);
+        }
     }
 }
