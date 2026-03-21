@@ -13,7 +13,7 @@ namespace Entities
         //Foreign key
         [ExcludeFromCodeCoverage]
         public long IdUser { get; set; }
-
+        [ExcludeFromCodeCoverage]
         public long IdFixture { get; set; }
     }
 }
