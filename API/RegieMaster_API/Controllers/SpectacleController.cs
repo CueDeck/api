@@ -3,6 +3,7 @@ using DTO;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using RegieMaster.Services.Interfaces;
+using System.ComponentModel.DataAnnotations;
 using System.Text.Json;
 
 namespace RegieMaster_API.Controllers
@@ -229,6 +230,12 @@ namespace RegieMaster_API.Controllers
                 _logger.LogWarning(ex, "InsertSpectacleFixture failed for spectacle {IdSpectacle}", idSpectacle);
                 return NotFound(ex.Message);
             }
+            catch (ValidationException ex)
+            {
+                _logger.LogWarning(ex, "Adresse is already use or can't be use");
+                return UnprocessableEntity(ex.Message);
+            }
+
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error inserting SpectacleFixture for spectacle {IdSpectacle}", idSpectacle);
