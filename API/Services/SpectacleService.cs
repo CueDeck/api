@@ -91,46 +91,45 @@ namespace RegieMaster.Services
 
         public async Task<SpectacleFixtureEntity> InsertSpectacleFixture(long idSpectacle, long idMode, int address)
         {
-            //var entity = new SpectacleFixtureEntity
-            //{
-            //    IdSpectacle = idSpectacle,
-            //    IdMode = idMode,
-            //    Address = address
-            //};
+            var entity = await unitOfWork.SpectacleFixtures.AddFixtureToSpectacleAsync(idSpectacle, idMode, address);
+            if (entity == null)
+            {
+                throw new InvalidDataException("Impossible d'ajouter le SpectacleFixture : Spectacle ou Mode introuvable.");
+            }
 
-            //var spectacle = await unitOfWork.Spectacles.GetByIdWithRelations(idSpectacle);
-            //var mode = await unitOfWork.Modes.GetByIdWithChannels(idMode);
-            //if (spectacle == null || mode == null)
-            //{
-            //    throw new InvalidDataException("Spectacle ou Mode introuvable.");
-            //}
 
-            //mode.SpectacleFixtures ??= new List<SpectacleFixtureEntity>();
-            //spectacle.SpectacleFixtures ??= new List<SpectacleFixtureEntity>();
-            //entity.Channels ??= new List<ChannelEntity>();
+            var spectacle = await unitOfWork.Spectacles.GetByIdWithRelations(idSpectacle);
+            var mode = await unitOfWork.Modes.GetByIdWithChannels(idMode);
+            if (spectacle == null || mode == null)
+            {
+                throw new InvalidDataException("Spectacle ou Mode introuvable.");
+            }
 
-            //mode.SpectacleFixtures.Add(entity);
-            //spectacle.SpectacleFixtures.Add(entity);
-            //entity.Mode = mode;
-            //entity.Spectacle = spectacle;
+            mode.SpectacleFixtures ??= new List<SpectacleFixtureEntity>();
+            spectacle.SpectacleFixtures ??= new List<SpectacleFixtureEntity>();
+            entity.Channels ??= new List<ChannelEntity>();
 
-            //if (mode.Channels != null && mode.Channels.Any())
-            //{
-            //    foreach (var ch in mode.Channels)
-            //    {
-            //        entity.Channels.Add(ch);
+            mode.SpectacleFixtures.Add(entity);
+            spectacle.SpectacleFixtures.Add(entity);
+            entity.Mode = mode;
+            entity.Spectacle = spectacle;
 
-            //        ch.SpectacleFixtures ??= [];
-            //        if (!ch.SpectacleFixtures.Contains(entity))
-            //        {
-            //            ch.SpectacleFixtures.Add(entity);
-            //        }
-            //    }
-            //}
+            if (mode.Channels != null && mode.Channels.Any())
+            {
+                foreach (var ch in mode.Channels)
+                {
+                    entity.Channels.Add(ch);
 
-            var result = await unitOfWork.SpectacleFixtures.AddFixtureToSpectacleAsync(idSpectacle, idMode, address);
+                    ch.SpectacleFixtures ??= [];
+                    if (!ch.SpectacleFixtures.Contains(entity))
+                    {
+                        ch.SpectacleFixtures.Add(entity);
+                    }
+                }
+            }
+
             await unitOfWork.SaveChangesAsync();
-            return result!;
+            return entity;
         }
 
         public async Task<bool> DeleteSpectacleFixture(long idSpectacleFixture)
