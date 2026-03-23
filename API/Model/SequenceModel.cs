@@ -22,9 +22,16 @@ namespace Model
         public HashSet<SpectacleModel> SpectacleModels { get; set; } = new HashSet<SpectacleModel>();
 
         public HashSet<SceneModel> SceneModels { get; set; } = new HashSet<SceneModel>();
-
+        
+        public SequenceModel(){}
+        
         public SequenceModel(long id, string name, DateOnly dateCreation, DateOnly dateLastModification, long idSpectacle)
         {
+            if (dateLastModification < dateCreation || string.IsNullOrWhiteSpace(name))
+            {
+                throw new ArgumentException("invalid values");
+            }
+
             Id = id;
             Name = name;
             DateCreation = dateCreation;

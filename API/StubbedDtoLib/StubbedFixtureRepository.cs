@@ -261,8 +261,6 @@ namespace StubbedLib
                 }
             ];
 
-        private int _lastId = 4;
-
         public Task<PagingResult<FixtureEntity>> GetAll(Expression<Func<FixtureEntity, bool>> predicate, int index = 0, int count = 10)
         {
             return Find(predicate, index, count);
@@ -388,6 +386,11 @@ namespace StubbedLib
         }
 
         public Task DeleteAsync(long id)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task<(SpectacleFixtureEntity Fixture, List<SpectacleFixtureConfigurationEntity> Configurations)> GetByIdWithConfigurationsAsync(long id)
         {
             throw new NotImplementedException();
         }

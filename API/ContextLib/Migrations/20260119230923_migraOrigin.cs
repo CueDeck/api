@@ -7,7 +7,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace ContextLib.Migrations
 {
     /// <inheritdoc />
-    public partial class InitialPostgresMigration : Migration
+    public partial class migraOrigin : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -67,6 +67,21 @@ namespace ContextLib.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_FixturesSet", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "RefreshTokens",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    Token = table.Column<string>(type: "text", nullable: false),
+                    UserId = table.Column<long>(type: "bigint", nullable: false),
+                    ExpiresAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    Revoked = table.Column<bool>(type: "boolean", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_RefreshTokens", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
@@ -271,7 +286,7 @@ namespace ContextLib.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "SequenceSpectacleEntity",
+                name: "SequenceSpectaclesSet",
                 columns: table => new
                 {
                     Id = table.Column<long>(type: "bigint", nullable: false)
@@ -282,15 +297,15 @@ namespace ContextLib.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_SequenceSpectacleEntity", x => x.Id);
+                    table.PrimaryKey("PK_SequenceSpectaclesSet", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_SequenceSpectacleEntity_SequencesSet_IdSequence",
+                        name: "FK_SequenceSpectaclesSet_SequencesSet_IdSequence",
                         column: x => x.IdSequence,
                         principalTable: "SequencesSet",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_SequenceSpectacleEntity_SpectaclesSet_IdSpectacle",
+                        name: "FK_SequenceSpectaclesSet_SpectaclesSet_IdSpectacle",
                         column: x => x.IdSpectacle,
                         principalTable: "SpectaclesSet",
                         principalColumn: "Id",
@@ -311,12 +326,14 @@ namespace ContextLib.Migrations
                         name: "FK_UserSpectacleEntity_AspNetUsers_IdUser",
                         column: x => x.IdUser,
                         principalTable: "AspNetUsers",
-                        principalColumn: "Id");
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
                         name: "FK_UserSpectacleEntity_SpectaclesSet_IdSpectacle",
                         column: x => x.IdSpectacle,
                         principalTable: "SpectaclesSet",
-                        principalColumn: "Id");
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
@@ -534,13 +551,13 @@ namespace ContextLib.Migrations
                 column: "IdSequence");
 
             migrationBuilder.CreateIndex(
-                name: "IX_SequenceSpectacleEntity_IdSequence",
-                table: "SequenceSpectacleEntity",
+                name: "IX_SequenceSpectaclesSet_IdSequence",
+                table: "SequenceSpectaclesSet",
                 column: "IdSequence");
 
             migrationBuilder.CreateIndex(
-                name: "IX_SequenceSpectacleEntity_IdSpectacle",
-                table: "SequenceSpectacleEntity",
+                name: "IX_SequenceSpectaclesSet_IdSpectacle",
+                table: "SequenceSpectaclesSet",
                 column: "IdSpectacle");
 
             migrationBuilder.CreateIndex(
@@ -591,13 +608,16 @@ namespace ContextLib.Migrations
                 name: "ConfigurationsSet");
 
             migrationBuilder.DropTable(
+                name: "RefreshTokens");
+
+            migrationBuilder.DropTable(
                 name: "SceneSpectacleFixtureEntity");
 
             migrationBuilder.DropTable(
                 name: "SequenceScenesSet");
 
             migrationBuilder.DropTable(
-                name: "SequenceSpectacleEntity");
+                name: "SequenceSpectaclesSet");
 
             migrationBuilder.DropTable(
                 name: "SpectacleFixtureConfigurationEntity");

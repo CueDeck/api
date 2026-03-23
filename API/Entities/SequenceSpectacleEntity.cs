@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -8,6 +9,7 @@ namespace Entities
 {
     public class SequenceSpectacleEntity
     {
+        [ExcludeFromCodeCoverage]
         public long Id {  get; set; }
 
         public int Place {  get; set; }

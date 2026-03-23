@@ -21,8 +21,15 @@ namespace Model
 
         public HashSet<ChannelModel> ChannelModels { get; set; } = new HashSet<ChannelModel>();
 
+        public ModeModel(){}
+        
         public ModeModel(long id, string name, long idFixture)
         {
+            if (string.IsNullOrWhiteSpace(name))
+            {
+                    throw new ArgumentException("name cannot be null or whitespace");
+            }
+
             Id = id;
             Name = name;
             IdFixture = idFixture;

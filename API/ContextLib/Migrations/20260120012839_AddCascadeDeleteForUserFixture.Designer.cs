@@ -12,8 +12,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace ContextLib.Migrations
 {
     [DbContext(typeof(RegieMasterDbContext))]
-    [Migration("20260116235940_UpdateEntitiesFix")]
-    partial class UpdateEntitiesFix
+    [Migration("20260120012839_AddCascadeDeleteForUserFixture")]
+    partial class AddCascadeDeleteForUserFixture
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -67,7 +67,7 @@ namespace ContextLib.Migrations
 
                     b.HasIndex("IdChannel");
 
-                    b.ToTable("ConfigurationEntity");
+                    b.ToTable("ConfigurationsSet");
                 });
 
             modelBuilder.Entity("Entities.FixtureEntity", b =>
@@ -115,6 +115,30 @@ namespace ContextLib.Migrations
                     b.HasIndex("IdFixture");
 
                     b.ToTable("ModesSet");
+                });
+
+            modelBuilder.Entity("Entities.RefreshToken", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("Revoked")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Token")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<long>("UserId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("RefreshTokens");
                 });
 
             modelBuilder.Entity("Entities.SceneEntity", b =>
@@ -215,7 +239,7 @@ namespace ContextLib.Migrations
 
                     b.HasIndex("IdSequence");
 
-                    b.ToTable("SequenceSceneEntity");
+                    b.ToTable("SequenceScenesSet");
                 });
 
             modelBuilder.Entity("Entities.SequenceSpectacleEntity", b =>
@@ -241,7 +265,7 @@ namespace ContextLib.Migrations
 
                     b.HasIndex("IdSpectacle");
 
-                    b.ToTable("SequenceSpectacleEntity");
+                    b.ToTable("SequenceSpectaclesSet");
                 });
 
             modelBuilder.Entity("Entities.SpectacleEntity", b =>
@@ -677,13 +701,13 @@ namespace ContextLib.Migrations
                     b.HasOne("Entities.FixtureEntity", null)
                         .WithMany()
                         .HasForeignKey("IdFixture")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("Entities.UserEntity", null)
                         .WithMany()
                         .HasForeignKey("IdUser")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
@@ -692,13 +716,13 @@ namespace ContextLib.Migrations
                     b.HasOne("Entities.SpectacleEntity", null)
                         .WithMany()
                         .HasForeignKey("IdSpectacle")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("Entities.UserEntity", null)
                         .WithMany()
                         .HasForeignKey("IdUser")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 

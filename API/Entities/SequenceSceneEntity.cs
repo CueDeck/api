@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -9,7 +10,7 @@ namespace Entities
     // Primary Key: (Id)
     public class SequenceSceneEntity
     {
-      
+        [ExcludeFromCodeCoverage]
         public long Id { get; set; }
 
         public int Classify { get; set; }

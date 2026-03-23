@@ -12,16 +12,16 @@ namespace ContextLib.Configuration
             builder.HasMany(f => f.Fixtures)
                 .WithMany(u => u.Users)
                 .UsingEntity<UserFixtureEntity>(
-                    us => us.HasOne<FixtureEntity>().WithMany().HasForeignKey(fk => fk.IdFixture),
-                    us => us.HasOne<UserEntity>().WithMany().HasForeignKey(fk => fk.IdUser)
+                    us => us.HasOne<FixtureEntity>().WithMany().HasForeignKey(fk => fk.IdFixture).OnDelete(DeleteBehavior.Cascade),
+                    us => us.HasOne<UserEntity>().WithMany().HasForeignKey(fk => fk.IdUser).OnDelete(DeleteBehavior.Cascade)
                     );
 
             // User - Spectacle : Many to Many
             builder.HasMany(s => s.Spectacles)
                 .WithMany(u => u.Users)
                 .UsingEntity<UserSpectacleEntity>(
-                    us => us.HasOne<SpectacleEntity>().WithMany().HasForeignKey(fk => fk.IdSpectacle),
-                    us => us.HasOne<UserEntity>().WithMany().HasForeignKey(fk => fk.IdUser)
+                    us => us.HasOne<SpectacleEntity>().WithMany().HasForeignKey(fk => fk.IdSpectacle).OnDelete(DeleteBehavior.Cascade),
+                    us => us.HasOne<UserEntity>().WithMany().HasForeignKey(fk => fk.IdUser).OnDelete(DeleteBehavior.Cascade)
                     );
         }
     }

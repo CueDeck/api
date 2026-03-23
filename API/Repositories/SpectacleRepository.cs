@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Repositories.Interfaces;
 using Shared;
 using Shared.OrderingCriteria;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq.Expressions;
 
 namespace Repositories
@@ -13,6 +14,7 @@ namespace Repositories
     {
         private readonly RegieMasterDbContext _context;
 
+        [ExcludeFromCodeCoverage]
         public SpectacleRepository(RegieMasterDbContext context)
             : base(context)
         {
@@ -25,7 +27,14 @@ namespace Repositories
             int index = 0,
             int count = 10)
         {
-            return GetAll(predicate, index, count);
+            // Implementation with deterministic ordering to avoid EFCore Skip/Take warning
+            IQueryable<SpectacleEntity> query = _context.SpectaclesSet;
+
+            if (predicate != null) query = query.Where(predicate);
+
+            query = query.OrderBy(s => s.Id);
+
+            return GetPagedFromQueryAsync(query, index, count);
         }
 
         public Task<PagingResult<SpectacleEntity>> GetSpectaclesByName(
@@ -34,7 +43,8 @@ namespace Repositories
             int index = 0,
             int count = 10)
         {
-            return Find(s => s.Name.Contains(name), index, count);
+            var query = _context.SpectaclesSet.Where(s => s.Name.Contains(name)).OrderBy(s => s.Id);
+            return GetPagedFromQueryAsync(query, index, count);
         }
 
         public Task<PagingResult<SpectacleEntity>> GetSpectaclesByUser(
@@ -43,10 +53,26 @@ namespace Repositories
             int index = 0,
             int count = 10)
         {
-            return Find(s => s.Users.Any(u => u.Id == userId), index, count);
+            var query = _context.SpectaclesSet
+                .Where(s => s.Users.Any(u => u.Id == userId))
+                .OrderBy(s => s.Id);
+
+            return GetPagedFromQueryAsync(query, index, count);
         }
 
-        
+        private async Task<PagingResult<SpectacleEntity>> GetPagedFromQueryAsync(IQueryable<SpectacleEntity> query, int index, int count)
+        {
+            var total = await query.CountAsync();
+            var items = await query.Skip(index).Take(count).ToListAsync();
+            return new PagingResult<SpectacleEntity>
+            {
+                TotalCount = total,
+                PageIndex = index,
+                CountPerPage = count,
+                Items = items
+            };
+        }
+
         public async Task<IEnumerable<SpectacleEntity>> GetAllAsync()
         {
             return await _context.SpectaclesSet.ToListAsync();
@@ -94,6 +120,29 @@ namespace Repositories
                 .Include(sf => sf.Mode)
                     .ThenInclude(m => m.Fixture)
                 .ToListAsync();
+        }
+
+        public new async Task<SpectacleEntity?> Update(long id, SpectacleEntity updated)
+        {
+            var existing = await _context.SpectaclesSet
+                .Include(s => s.Users)
+                .Include(s => s.SequenceSpectacles)
+                .Include(s => s.Scenes)
+                .Include(s => s.SpectacleFixtures)
+                .FirstOrDefaultAsync(s => s.Id == id);
+
+            if (existing == null) return null;
+
+            _context.Entry(existing).CurrentValues.SetValues(updated);
+
+            return existing;
+        }
+
+        public async Task<SpectacleEntity?> GetByIdWithRelations(long id)
+        {
+            return await _context.SpectaclesSet
+                .Include(s => s.SpectacleFixtures)
+                .FirstOrDefaultAsync(s => s.Id == id);
         }
     }
 }

@@ -64,7 +64,7 @@ namespace ContextLib.Migrations
 
                     b.HasIndex("IdChannel");
 
-                    b.ToTable("ConfigurationEntity");
+                    b.ToTable("ConfigurationsSet");
                 });
 
             modelBuilder.Entity("Entities.FixtureEntity", b =>
@@ -112,6 +112,30 @@ namespace ContextLib.Migrations
                     b.HasIndex("IdFixture");
 
                     b.ToTable("ModesSet");
+                });
+
+            modelBuilder.Entity("Entities.RefreshToken", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("Revoked")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Token")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<long>("UserId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("RefreshTokens");
                 });
 
             modelBuilder.Entity("Entities.SceneEntity", b =>
@@ -212,7 +236,7 @@ namespace ContextLib.Migrations
 
                     b.HasIndex("IdSequence");
 
-                    b.ToTable("SequenceSceneEntity");
+                    b.ToTable("SequenceScenesSet");
                 });
 
             modelBuilder.Entity("Entities.SequenceSpectacleEntity", b =>
@@ -238,7 +262,7 @@ namespace ContextLib.Migrations
 
                     b.HasIndex("IdSpectacle");
 
-                    b.ToTable("SequenceSpectacleEntity");
+                    b.ToTable("SequenceSpectaclesSet");
                 });
 
             modelBuilder.Entity("Entities.SpectacleEntity", b =>
@@ -273,7 +297,7 @@ namespace ContextLib.Migrations
 
                     b.HasIndex("IdChannel");
 
-                    b.ToTable("SpectacleFixtureConfigurationEntity");
+                    b.ToTable("SpectacleFixtureConfigurationsSet");
                 });
 
             modelBuilder.Entity("Entities.SpectacleFixtureEntity", b =>
@@ -355,6 +379,9 @@ namespace ContextLib.Migrations
 
                     b.Property<bool>("TwoFactorEnabled")
                         .HasColumnType("boolean");
+
+                    b.Property<string>("UrlServer")
+                        .HasColumnType("text");
 
                     b.Property<string>("UserName")
                         .HasMaxLength(256)
@@ -550,13 +577,13 @@ namespace ContextLib.Migrations
                     b.HasOne("Entities.ChannelEntity", null)
                         .WithMany()
                         .HasForeignKey("IdChannel")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("Entities.SceneEntity", null)
                         .WithMany()
                         .HasForeignKey("IdScene")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
@@ -587,13 +614,13 @@ namespace ContextLib.Migrations
                     b.HasOne("Entities.SceneEntity", null)
                         .WithMany()
                         .HasForeignKey("IdScene")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("Entities.SpectacleFixtureEntity", null)
                         .WithMany()
                         .HasForeignKey("IdSpectacleFixture")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
@@ -602,7 +629,7 @@ namespace ContextLib.Migrations
                     b.HasOne("Entities.SceneEntity", "Scene")
                         .WithMany("SequenceScenes")
                         .HasForeignKey("IdScene")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("Entities.SequenceEntity", "Sequence")
@@ -640,13 +667,13 @@ namespace ContextLib.Migrations
                     b.HasOne("Entities.ChannelEntity", null)
                         .WithMany()
                         .HasForeignKey("IdChannel")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("Entities.SpectacleFixtureEntity", null)
                         .WithMany()
                         .HasForeignKey("IdSpectacleFixture")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
@@ -674,13 +701,13 @@ namespace ContextLib.Migrations
                     b.HasOne("Entities.FixtureEntity", null)
                         .WithMany()
                         .HasForeignKey("IdFixture")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("Entities.UserEntity", null)
                         .WithMany()
                         .HasForeignKey("IdUser")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
@@ -689,13 +716,13 @@ namespace ContextLib.Migrations
                     b.HasOne("Entities.SpectacleEntity", null)
                         .WithMany()
                         .HasForeignKey("IdSpectacle")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("Entities.UserEntity", null)
                         .WithMany()
                         .HasForeignKey("IdUser")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 

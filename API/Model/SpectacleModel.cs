@@ -21,8 +21,17 @@ namespace Model
 
         public HashSet<SpectacleFixtureModel> SpectacleFixtureModels { get; set; } = new HashSet<SpectacleFixtureModel>();
 
+        public SpectacleModel()
+        {
+            
+        }
+        
         public SpectacleModel(long id, string name)
         {
+            if (string.IsNullOrWhiteSpace(name))
+            {
+                throw new ArgumentException("name cannot be null or whitespace");
+            }
             Id = id;
             Name = name;
         }

@@ -33,8 +33,15 @@ namespace Model
 
         public HashSet<ChannelModel> ChannelModels { get; set; } = new HashSet<ChannelModel>();
 
+        public SceneModel(){}
+        
         public SceneModel(long id, string name, int time, int fadeIn, int fadeOut, int intensity, DateOnly date, long idSpectacle)
         {
+            if (time < 0 || fadeIn < 0 || fadeOut < 0 || intensity < 0 || intensity > 255 || string.IsNullOrWhiteSpace(name))
+            {
+                throw new ArgumentException("values must be non-negative");
+            }
+
             Id = id;
             Name = name;
             Time = time;

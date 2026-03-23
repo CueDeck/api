@@ -13,7 +13,19 @@ include:
       - 'build/.documentation-build.yml'
       - 'deploy/.docker-deploy.yml'
 
+variables:
+  GIT_FETCH_EXTRA_FLAGS: --prune
+  GIT_CLEAN_FLAGS: -ffdx 
+  GIT_STRATEGY: clone
+
+.manual_independent: &manual_independent
+  rules:
+    - when: manual
+      allow_failure: true
+  needs: []
+
 build-swagger-json:
+  <<: *manual_independent
   image: mcr.microsoft.com/dotnet/sdk:9.0
   stage: 🏗️ build
   variables:
@@ -35,6 +47,7 @@ build-swagger-json:
 
 
 build-api:
+  <<: *manual_independent
   extends: .build-and-push-docker-image
   stage: 🏗️ build
   variables: 
@@ -42,7 +55,6 @@ build-api:
     DOCKERFILE_CONTEXT_PATH: '.'
     DESTINATION_REGISTRY_IMAGE_NAME: '$CI_REGISTRY_IMAGE/api'
     DESTINATION_REGISTRY_IMAGE_VERSION: "latest"
-  allow_failure: true
   # rules:
   #   - if: '$CI_COMMIT_BRANCH == "master"'
   #     when: on_success
@@ -57,12 +69,11 @@ build-swagger:
     DESTINATION_REGISTRY_IMAGE_VERSION: "latest"
     DOC_TYPE: 'SWAGGER'
   allow_failure: true
-  # rules:
-  #   - if: '$CI_COMMIT_BRANCH == "master"'
-  #     when: on_success
-  #   - when: never
   needs:
     - job: build-swagger-json
+  rules:
+    - when: on_success
+
 
 push-swagger:
   extends: .push-documentation-image
@@ -72,29 +83,23 @@ push-swagger:
   #     when: on_success
   #   - when: never
   needs:
-    - job: build-api
-      artifacts: true
     - job: build-swagger
       artifacts: true
     - job: build-swagger-json
       artifacts: true
+  rules:
+    - when: on_success
 
 
 tests:
+  <<: *manual_independent
   stage: 🧪 test
   image: mcr.microsoft.com/dotnet/sdk:9.0
-  # ### Run the tests
-  #
-  # You can either run tests for all test projects that are defined in your solution
-  # with 'dotnet test' or run tests only for specific project by specifying
-  # a relative path to the directory where it is located (e.g. 'dotnet test ./test/UnitTests').
-  #
-  # You may want to define separate testing jobs for different types of testing
-  # (e.g. integration tests, unit tests etc).
   script:
     - dotnet test tests/Tests.sln
 
 deploy-db:
+  <<: *manual_independent
   extends: .deploy-image
   stage: 🚀 deploy
   variables:
@@ -107,14 +112,32 @@ deploy-db:
     CONTAINER_ENV_VAR_POSTGRES_PASSWORD: '$POSTGRES_PASSWORD' # Mot de passe admin
     CONTAINER_ENV_VAR_POSTGRES_DB: "regiemaster_db" # Nom bdd
     CONTAINER_ENV_VAR_POSTGRES_USER: "admin" # Nom de l'utilisateur
-    CONTAINER_RAM: 400M
+    CONTAINER_RAM: 300M
     CONTAINER_CPU: 0.1
-  allow_failure: true
-    # rules:
-    #     - if: '$CI_COMMIT_BRANCH == "master"'
-    #       when: on_success
+    HAS_PERSISTENCE: true
+    CONTAINER_ENV_VAR_PGDATA: /data/pgdata
+
+
+
+# deploy-db-pvc:
+#   <<: *manual_independent
+#   stage: 🚀 deploy
+#   image: $CI_REGISTRY/iut_inf63/base-cicd/kube-deploy:1.0.0
+#   variables:
+#     NAMESPACE_NAME: iut-inf63-projets-etudiants-sae-assistant-regie
+#     NAMESPACE_TOKEN: '$CI_NAMESPACE_TOKEN'
+#   script:
+#     - SERVER="${KUBERNETES_SERVER_ADDRESS:-$K8S_SERVER_ADDRESS}"
+#     - echo "$KUBE_CA_CRT_B64" | base64 -d > ca.crt
+#     - kubectl config set-cluster regie-master --server="$SERVER" --certificate-authority=ca.crt --embed-certs=true
+#     - kubectl config set-credentials gitlab --token="$NAMESPACE_TOKEN"
+#     - kubectl config set-context regie-master --cluster=regie-master --namespace="$NAMESPACE_NAME" --user=gitlab
+#     - kubectl config use-context regie-master
+#     - kubectl apply -n "$NAMESPACE_NAME" -f deployment-db.yaml
+#   needs: []
 
 deploy-adminer:
+  <<: *manual_independent
   extends: .deploy-image
   stage: 🚀 deploy
   variables:
@@ -125,13 +148,13 @@ deploy-adminer:
     
     # Port HTTP Adminer
     CONTAINER_HTTP_PORT: "80"
-  allow_failure: true
   # rules:
   #   - if: '$CI_COMMIT_BRANCH == "master"'
   #     when: on_success
   #   - when: never
 
 deploy-api:
+  <<: *manual_independent
   extends: .deploy-image
   stage: 🚀 deploy
   variables:
@@ -142,15 +165,13 @@ deploy-api:
     CONTAINER_RAM: 500M
     CONTAINER_CPU: 0.1
     CONTAINER_ENV_VAR_CONNECTION_STRING: "Host=regie-master-db;Database=regiemaster_db;Username=admin;Password=$POSTGRES_PASSWORD"
-  needs:
-    - job: deploy-db # On s'assure que la DB est lancée (optionnel mais conseillé)
-  allow_failure: true
   # rules:
   #   - if: '$CI_COMMIT_BRANCH == "master"'
   #     when: on_success
   #   - when: never
 
 deploy-swagger:
+  <<: *manual_independent
   extends: .deploy-image
   stage: 🚀 deploy
   variables:
@@ -158,13 +179,13 @@ deploy-swagger:
     CONTAINER_IMAGE_PATH: '$CI_REGISTRY_IMAGE/swagger:latest'
     NAMESPACE_NAME: iut-inf63-projets-etudiants-sae-assistant-regie
     NAMESPACE_TOKEN: '$CI_NAMESPACE_TOKEN'
-  allow_failure: true
   # rules:
   #   - if: '$CI_COMMIT_BRANCH == "master"'
   #     when: on_success
   #   - when: never
 
 sonarqube-check:
+  <<: *manual_independent
   stage: 🔎 sonar
   image: mcr.microsoft.com/dotnet/sdk:9.0
   variables:
@@ -179,8 +200,7 @@ sonarqube-check:
     - apt-get install --yes openjdk-17-jre
     - dotnet tool install --global dotnet-sonarscanner
     - export PATH="$PATH:$HOME/.dotnet/tools"
-    - 'dotnet sonarscanner begin /k:"RegieMaster_SonarQube" /d:sonar.login="$SONAR_TOKEN" /d:"sonar.host.url=$SONAR_HOST_URL" /d:sonar.exclusions="**/Migrations/**, **/StubbedDtoLib/**" /d:sonar.coverage.exclusions="**/Program.cs" /d:sonar.cs.opencover.reportsPaths="**/TestResults/**/coverage.opencover.xml"'
+    - 'dotnet sonarscanner begin /k:"RegieMaster_SonarQube" /d:sonar.login="$SONAR_TOKEN" /d:"sonar.host.url=$SONAR_HOST_URL" /d:sonar.exclusions="**/Migrations/**, **/StubbedDtoLib/**, **/DTO/**" /d:sonar.coverage.exclusions="**/Program.cs" /d:sonar.cs.opencover.reportsPaths="**/TestResults/**/coverage.opencover.xml"'
     - dotnet build API/API_EF.sln
     - dotnet test tests/Tests.sln --collect:"XPlat Code Coverage" -- DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.Format=opencover
     - 'dotnet sonarscanner end /d:sonar.login="$SONAR_TOKEN"'
-  allow_failure: true

@@ -49,8 +49,8 @@ namespace RegieMaster.Services.Mappers
 
             var dto = new FixtureDto
             {
-                Id = mode?.Id ?? model.IdMode,
-                Name = mode?.Name ?? string.Empty,
+                Id = model.Id,
+                Name = fixtureInfo?.Name ?? string.Empty,
                 Manufacturer = fixtureInfo?.Manufacturer ?? string.Empty,
                 Reference = fixtureInfo?.Reference ?? string.Empty,
                 Address = model.Address

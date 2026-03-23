@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Repositories.Interfaces;
 using Shared;
 using Shared.OrderingCriteria;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq.Expressions;
 
 namespace Repositories
@@ -13,19 +14,11 @@ namespace Repositories
     {
         private readonly RegieMasterDbContext _context;
 
+        [ExcludeFromCodeCoverage]
         public SequenceRepository(RegieMasterDbContext context)
             : base(context)
         {
             _context = context;
-        }
-
-        public Task<PagingResult<SequenceEntity>> GetAllSequences(
-            Expression<Func<SequenceEntity, bool>> predicate,
-            SequenceOrderingCriteria criterium = SequenceOrderingCriteria.None,
-            int index = 0,
-            int count = 10)
-        {
-            return GetAll(predicate, index, count);
         }
 
         public Task<PagingResult<SequenceEntity>> GetSequencesBySpectacle(
@@ -47,9 +40,27 @@ namespace Repositories
         }
 
 
-        public async Task<IEnumerable<SequenceEntity>> GetAllAsync()
+        public async Task<IEnumerable<SequenceEntity>> GetAllAsync(long idSpectacle, int index = 0, int count = 10)
         {
-            return await _context.SequencesSet.ToListAsync();
+
+            var query = _context.SequencesSet
+                .Where(s => s.SequenceSpectacles!.Any(ss => ss.IdSpectacle == idSpectacle))
+                .Include(s => s.SequenceSpectacles)
+                .Include(s => s.SequenceScenes)
+                .AsQueryable();
+
+            query = query.OrderBy(s =>
+                s.SequenceSpectacles
+                    .Where(ss => ss.IdSpectacle == idSpectacle)
+                    .Select(ss => (int?)ss.Place)
+                    .FirstOrDefault() ?? int.MaxValue);
+
+            if (index >= 0 && count > 0)
+            {
+                query = query.Skip(index * count).Take(count);
+            }
+
+            return await query.ToListAsync();
         }
 
         public async Task<SequenceEntity?> GetByIdAsync(long id)
@@ -81,7 +92,7 @@ namespace Repositories
             return sequence;
         }
 
-        public async Task UpdateAsync(long id, string name, DateOnly dateCreation, DateOnly dateLastModif)
+        public async Task<SequenceEntity> UpdateAsync(long id, string name, DateOnly dateCreation, DateOnly dateLastModif)
         {
             var sequence = await _context.SequencesSet.FindAsync(id);
             if (sequence != null)
@@ -90,6 +101,7 @@ namespace Repositories
                 sequence.DateCreation = dateCreation;
                 sequence.DateLastModification = dateLastModif;
             }
+            return sequence!;
         }
 
         public async Task DeleteAsync(long id)
@@ -98,6 +110,15 @@ namespace Repositories
             if (sequence != null)
             {
                 _context.SequencesSet.Remove(sequence);
+            }
+        }
+
+        public async Task UpdateOrder(long id, int newOrder)
+        {
+            var sequence = await _context.SequenceSpectaclesSet.FindAsync(id);
+            if (sequence != null)
+            {
+                sequence.Place = newOrder;
             }
         }
     }

@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Shared;
 using Microsoft.AspNetCore.Authorization;
 using RegieMaster.Services.Interfaces;
+using Microsoft.AspNetCore.Http.HttpResults;
 
 
 namespace RegieMaster_API.Controllers
@@ -20,7 +21,7 @@ namespace RegieMaster_API.Controllers
     [ApiController]
     [ApiVersion("2.0")]
     [Route("api/v{version:apiVersion}/fixture")]
-    //[Authorize(Roles = "USER")]
+    [Authorize(Roles = "USER")]
     public class FixtureController(IFixtureService service, ILogger<FixtureController> logger) : ControllerBase
     {
         private readonly IFixtureService _service = service;
@@ -53,8 +54,18 @@ namespace RegieMaster_API.Controllers
         public async Task<IActionResult> GetFixtures([FromQuery] long id, [FromQuery] int index = 0, [FromQuery] int count = 10, [FromQuery] string crtiteria = "ById")
         {
             _logger.LogInformation("Fetching fixtures with index: {Index}, count: {Count}, criteria: {Criteria}", index, count, crtiteria);
-            var result = await _service.GetAll(id, index, count);
-            return Ok(result);
+            try
+            {
+                var result = await _service.GetAll(id, index, count);
+                if (result == null || !result.Items.Any())
+                {
+                    return NotFound("No fixtures found matching the specified criteria.");
+                }
+                return Ok(result);
+            } catch (ArgumentException)
+            {
+                return BadRequest();
+            }
         }
 
         /// <summary>
@@ -69,9 +80,15 @@ namespace RegieMaster_API.Controllers
         public async Task<IActionResult> GetFixtureById(long id)
         {
             _logger.LogInformation("Fetching fixture with id: {id}", id);
-            var result = await _service.GetById(id);
-            if (result == null) return NotFound("Fixture not found.");
-            return Ok(result);
+            try
+            {
+                var result = await _service.GetById(id);
+                if (result == null) return NotFound("Fixture not found.");
+                return Ok(result);
+            } catch (ArgumentException)
+            {
+                return BadRequest();
+            }            
         }
 
         /// <summary>
@@ -79,6 +96,7 @@ namespace RegieMaster_API.Controllers
         /// </summary>
         /// <remarks>This method requires the caller to be authorized with the "USER" role. The fixture
         /// data is provided in the request body as a <see cref="FixtureDto"/> object.</remarks>
+        /// <param name="userId"></param>
         /// <param name="fixture">The fixture data to be inserted. The <paramref name="fixture"/> object must have an ID of 0 to indicate a
         /// new fixture.</param>
         /// <returns>An <see cref="IActionResult"/> representing the result of the operation: <list type="bullet">
@@ -93,15 +111,21 @@ namespace RegieMaster_API.Controllers
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> PostFixture([FromBody] FixtureDto fixture)
+        public async Task<IActionResult> PostFixture([FromQuery] long? userId, [FromBody] FixtureDto fixture)
         {
             _logger.LogInformation("Inserting new fixture: {@Fixture}", fixture);
-            var result = await _service.Insert(fixture);
-            if (result == null)
+            try
             {
-                return BadRequest("Fixture ID must be 0 for new fixtures.");
-            }
-            return CreatedAtAction(nameof(GetFixtures), new { id = result.Id }, result);
+                var result = await _service.Insert(userId, fixture);
+                if (result == null)
+                {
+                    return BadRequest("Fixture ID must be 0 for new fixtures.");
+                }
+                return CreatedAtAction(nameof(GetFixtures), new { id = result.Id }, result);
+            } catch (ArgumentException)
+            {
+                return BadRequest();
+            }            
         }
 
 
@@ -127,12 +151,19 @@ namespace RegieMaster_API.Controllers
         public async Task<IActionResult> PutFixture(long id, [FromBody] FixtureDto fixture)
         {
             _logger.LogInformation("Updating fixture with ID: {Id}, New Data: {@Fixture}", id, fixture);
-            var result = await _service.Update(id, fixture);
-            if (result == null)
+            try
             {
-                return NotFound("Fixture not found.");
+                var result = await _service.Update(id, fixture);
+                if (result == null)
+                {
+                    return NotFound("Fixture not found.");
+                }
+                return Ok(result);
             }
-            return Ok(result);
+            catch (ArgumentException)
+            {
+                return BadRequest();
+            }
         }
 
         /// <summary>
@@ -150,12 +181,19 @@ namespace RegieMaster_API.Controllers
         public async Task<IActionResult> DeleteFixture(long id)
         {
             _logger.LogInformation("Deleting fixture with ID: {id}", id);
-            bool success = await _service.Delete(id);
-            if (!success)
+            try
             {
-                return NotFound("Fixture not found.");
+                bool success = await _service.Delete(id);
+                if (!success)
+                {
+                    return NotFound("Fixture not found.");
+                }
+                return Ok();
             }
-            return Ok();
+            catch (ArgumentException)
+            {
+                return BadRequest();
+            }
         }
 
         /// <summary>
@@ -172,9 +210,16 @@ namespace RegieMaster_API.Controllers
         public async Task<IActionResult> GetModesForFixture(long fixtureId)
         {
             _logger.LogInformation("Fetching modes from fixtures with id : {fixtureId}", fixtureId);
-            var fixture = await _service.GetById(fixtureId);
-            if (fixture == null) return NotFound("Fixture not found.");
-            return Ok(fixture.Elements);
+            try
+            {
+                var fixture = await _service.GetById(fixtureId);
+                if (fixture == null) return NotFound("Fixture not found.");
+                return Ok(fixture.Elements);
+            }
+            catch (ArgumentException)
+            {
+                return BadRequest();
+            }
         }
 
         /// <summary>
@@ -188,8 +233,15 @@ namespace RegieMaster_API.Controllers
         public async Task<IActionResult> GetFixtureCount()
         {
             _logger.LogInformation("Fetching the number of fixtures registered");
-            var count = await (_service as dynamic).GetCount();
-            return Ok(count);
+            try
+            {
+                var count = await (_service as dynamic).GetCount();
+                return Ok(count);
+            }
+            catch (ArgumentException)
+            {
+                return BadRequest();
+            }
         }
 
         /// <summary>
@@ -204,8 +256,15 @@ namespace RegieMaster_API.Controllers
         public async Task<IActionResult> GetFixturesBySpectacle(long spectacleId)
         {
             _logger.LogInformation("Fetching fixtures featured inside the spectacle with id : {id}", spectacleId);
-            var fixtures = await (_service as dynamic).GetFixturesBySpectacle(spectacleId);
-            return Ok(fixtures);
+            try
+            {
+                var fixtures = await (_service as dynamic).GetFixturesBySpectacle(spectacleId);
+                return Ok(fixtures);
+            }
+            catch (ArgumentException)
+            {
+                return BadRequest();
+            }
         }
 
         /// <summary>
@@ -220,12 +279,19 @@ namespace RegieMaster_API.Controllers
         public async Task<IActionResult> GetFixturesByScene(long sceneId)
         {
             _logger.LogInformation("Fetching fixtures featured inside the scene with id : {id}", sceneId);
-            var fixtures = await (_service as dynamic).GetFixturesByScene(sceneId);
-            return Ok(fixtures);
+            try
+            {
+                var fixtures = await (_service as dynamic).GetFixturesByScene(sceneId);
+                return Ok(fixtures);
+            }
+            catch (ArgumentException)
+            {
+                return BadRequest();
+            }
         }
 
         /// <summary>
-        /// Retrieves all fixtures that are not currently used in any spectacle or scene.
+        /// Retrieves all spectaclefixtures that are not currently used in the scene.
         /// </summary>
         /// <remarks>This endpoint requires the user to be authorized with the "USER" role. </remarks>
         /// <returns>An <see cref="IActionResult"/> containing the list of unused fixtures.</returns>
@@ -235,8 +301,81 @@ namespace RegieMaster_API.Controllers
         public async Task<IActionResult> GetUnusedFixtures(long spectacleId, long sceneId)
         {
             _logger.LogInformation("Fetching fixtures unused inside a scene or a spectacle");
-            var fixtures = await (_service as dynamic).GetUnusedFixtures(spectacleId, sceneId);
-            return Ok(fixtures);
+            try
+            {
+                var fixtures = await (_service as dynamic).GetUnusedFixtures(spectacleId, sceneId);
+                return Ok(fixtures);
+            }
+            catch (ArgumentException)
+            {
+                return BadRequest();
+            }
+        }
+
+
+        /// <summary>
+        /// Retrieves the configurations associated with the specified fixture.
+        /// </summary>
+        /// <param name="fixtureId">The unique identifier of the fixture.</param>
+        /// <returns>An IActionResult containing the fixture configurations if found; otherwise, a 404 Not Found response.</returns>
+        [HttpGet("{fixtureId}/configurations")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> getConfigurationsForFixture(long fixtureId)
+        {
+            _logger.LogInformation("Fetching configurations from fixture with id : {fixtureId}", fixtureId);
+            try
+            {
+                var result = await _service.GetConfig(fixtureId);
+                return Ok(result);
+            } catch (ArgumentException ex)
+            {
+                _logger.LogError(ex, "Error fetching configurations for fixture with id : {fixtureId}", fixtureId);
+                return NotFound();
+            }
+        }
+
+
+        /// <summary>
+        /// Updates configurations for a SpectacleFixture.
+        /// </summary>
+        [HttpPut("{fixtureId}/configurations")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> UpdateConfiguration(long fixtureId, [FromBody] IEnumerable<ChannelUpdateConfigDto> configs)
+        {
+            try
+            {
+                var result = await _service.UpdateConfigs(fixtureId, configs);
+                if (result)
+                {
+                    return Ok();
+                }
+
+                return NotFound("Fixture or configurations not found.");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error updating configurations for fixture with id : {fixtureId}", fixtureId);
+                return StatusCode(StatusCodes.Status304NotModified, "An error occurred while updating configurations.");
+            }
+        }
+
+        [HttpGet("channels/types")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public Task<IActionResult> GetChannelTypes()
+        {
+            try
+            {
+                var result = _service.GetChannelType();
+                return Task.FromResult<IActionResult>(Ok(result));
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error fetching channel types");
+                return Task.FromResult<IActionResult>(NotFound());
+            }
         }
     }
 }

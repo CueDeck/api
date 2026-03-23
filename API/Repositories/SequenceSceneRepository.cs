@@ -1,17 +1,19 @@
-﻿using ContextLib;
+using ContextLib;
 using Entities;
 using Microsoft.EntityFrameworkCore;
 using Repositories.Interfaces;
 using Shared;
+using System.Diagnostics.CodeAnalysis;
 
 namespace Repositories
 {
     public class SequenceSceneRepository
         : GenericRepository<SequenceSceneEntity>, ISequenceSceneRepository
     {
-        private readonly RegieMasterContext _context;
+        private readonly RegieMasterDbContext _context;
 
-        public SequenceSceneRepository(RegieMasterContext context)
+        [ExcludeFromCodeCoverage]
+        public SequenceSceneRepository(RegieMasterDbContext context)
             : base(context)
         {
             _context = context;
@@ -29,15 +31,17 @@ namespace Repositories
             await _context.SequenceScenesSet.AddAsync(sequenceScene);
         }
 
-        public async Task RemoveSceneFromSequenceAsync(long sequenceId, long sceneId)
+        public async Task<bool> RemoveSceneFromSequenceAsync(long sceneId)
         {
             var sequenceScene = await _context.SequenceScenesSet
-                .FirstOrDefaultAsync(ss => ss.IdSequence == sequenceId && ss.IdScene == sceneId);
+                .FirstOrDefaultAsync(ss => ss.Id == sceneId);
 
-            if (sequenceScene != null)
+            if (sequenceScene is null)
             {
-                _context.SequenceScenesSet.Remove(sequenceScene);
+                return false;
             }
+            _context.SequenceScenesSet.Remove(sequenceScene);
+            return true;
         }
     }
 }

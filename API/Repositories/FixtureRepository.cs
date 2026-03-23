@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Repositories.Interfaces;
 using Shared;
 using Shared.OrderingCriteria;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq.Expressions;
 
 namespace Repositories
@@ -13,6 +14,7 @@ namespace Repositories
     {
         private readonly RegieMasterDbContext _context;
 
+        [ExcludeFromCodeCoverage]
         public FixtureRepository(RegieMasterDbContext context)
             : base(context)
         {
@@ -50,6 +52,7 @@ namespace Repositories
         {
             return await _context.ModesSet
                 .Where(m => m.IdFixture == fixtureId)
+                .Include(m => m.Channels)
                 .ToListAsync();
         }
 
@@ -60,11 +63,25 @@ namespace Repositories
 
         public async Task<List<FixtureEntity>> GetFixturesBySpectacle(long spectacleId)
         {
-            return await _context.SpectacleFixturesSet
+            var sfs = await _context.SpectacleFixturesSet
                 .Where(sf => sf.IdSpectacle == spectacleId)
-                .Select(sf => sf.Mode.Fixture)
-                .Distinct()
+                .Include(sf => sf.Mode)
+                    .ThenInclude(m => m.Channels)
+                .Include(sf => sf.Mode)
+                    .ThenInclude(m => m.Fixture)
                 .ToListAsync();
+
+            var fixtures = sfs
+                .GroupBy(sf => sf.Mode.IdFixture)
+                .Select(g =>
+                {
+                    var fixture = g.First().Mode.Fixture;
+                    fixture.Modes = g.Select(sf => sf.Mode).Distinct().ToList();
+                    return fixture;
+                })
+                .ToList();
+
+            return fixtures;
         }
 
         public async Task<List<FixtureEntity>> GetFixturesByScene(long sceneId)
@@ -75,41 +92,6 @@ namespace Repositories
                 .Select(sf => sf.Mode.Fixture)
                 .Distinct()
                 .ToListAsync();
-        }
-
-        // TODO: Change the logic to get all the spectaclefixture in the spectacle but not in the scene
-        public async Task<List<FixtureEntity>> GetUnusedFixtures(long? spectacleId = null, long? sceneId = null)
-        {
-            IQueryable<FixtureEntity> allFixtures = _context.FixturesSet;
-
-            if (spectacleId.HasValue)
-            {
-                var usedFixtureIds = await _context.SpectacleFixturesSet
-                    .Where(sf => sf.IdSpectacle == spectacleId.Value)
-                    .Select(sf => sf.Mode.IdFixture)
-                    .Distinct()
-                    .ToListAsync();
-
-                return await allFixtures
-                    .Where(f => !usedFixtureIds.Contains(f.Id))
-                    .ToListAsync();
-            }
-
-            if (sceneId.HasValue)
-            {
-                var usedFixtureIds = await _context.ScenesSet
-                    .Where(s => s.Id == sceneId.Value)
-                    .SelectMany(s => s.SpectacleFixtures)
-                    .Select(sf => sf.Mode.IdFixture)
-                    .Distinct()
-                    .ToListAsync();
-
-                return await allFixtures
-                    .Where(f => !usedFixtureIds.Contains(f.Id))
-                    .ToListAsync();
-            }
-
-            return await allFixtures.ToListAsync();
         }
 
         public async Task<IEnumerable<FixtureEntity>> GetAllAsync()
@@ -156,6 +138,30 @@ namespace Repositories
             {
                 _context.FixturesSet.Remove(fixture);
             }
+        }
+
+        public async Task<(SpectacleFixtureEntity Fixture, List<SpectacleFixtureConfigurationEntity> Configurations)> GetByIdWithConfigurationsAsync(long id)
+        {
+            var fixture = await _context.SpectacleFixturesSet
+                .Include(s => s.Channels)
+                .FirstOrDefaultAsync(s => s.Id == id);
+            if (fixture == null)
+            {
+                throw new ArgumentException("SpectacleFixture {id} not found");
+            }
+
+            var configurations = await _context.Set<SpectacleFixtureConfigurationEntity>()
+                .Where(spc => spc.IdSpectacleFixture == id)
+                .ToListAsync();
+
+            
+
+            return (fixture, configurations);
+        }
+
+        public async Task<IEnumerable<FixtureEntity>> GetUnusedFixtures(int spectacleId)
+        {
+            throw new NotImplementedException();
         }
     }
 }

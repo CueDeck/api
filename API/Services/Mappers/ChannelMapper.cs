@@ -1,6 +1,7 @@
 ﻿using DTO;
 using Entities;
 using Model;
+using Shared;
 
 namespace RegieMaster.Services.Mappers
 {
@@ -65,19 +66,19 @@ namespace RegieMaster.Services.Mappers
                 idMode: 0);
         }
 
-        private static Model.ChannelType ParseModelType(string? raw)
-            => Enum.TryParse(raw, true, out Model.ChannelType parsed)
+        private static Shared.ChannelType ParseModelType(string? raw)
+            => Enum.TryParse(raw, true, out Shared.ChannelType parsed)
                 ? parsed
-                : Model.ChannelType.GENERIC;
+                : Shared.ChannelType.GENERIC;
 
-        private static Model.ChannelType MapToModelType(Entities.ChannelType type)
-            => Enum.TryParse(type.ToString(), out Model.ChannelType parsed)
+        private static Shared.ChannelType MapToModelType(Shared.ChannelType type)
+            => Enum.TryParse(type.ToString(), out Shared.ChannelType parsed)
                 ? parsed
-                : Model.ChannelType.GENERIC;
+                : Shared.ChannelType.GENERIC;
 
-        private static Entities.ChannelType MapToEntityType(Model.ChannelType type)
-            => Enum.TryParse(type.ToString(), out Entities.ChannelType parsed)
+        private static Shared.ChannelType MapToEntityType(Shared.ChannelType type)
+            => Enum.TryParse(type.ToString(), out Shared.ChannelType parsed)
                 ? parsed
-                : Entities.ChannelType.GENERIC;
+                : Shared.ChannelType.GENERIC;
     }
 }

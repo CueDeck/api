@@ -15,11 +15,11 @@ namespace ContextLib.Configuration
                     ssf => ssf.HasOne<SpectacleFixtureEntity>()
                               .WithMany()
                               .HasForeignKey(fk => fk.IdSpectacleFixture)
-                              .OnDelete(DeleteBehavior.NoAction),
+                              .OnDelete(DeleteBehavior.Cascade),
                     ssf => ssf.HasOne<SceneEntity>()
                               .WithMany()
                               .HasForeignKey(fk => fk.IdScene)
-                              .OnDelete(DeleteBehavior.NoAction) 
+                              .OnDelete(DeleteBehavior.Cascade) 
                 );
 
             // Scene - Channel : Many to Many
@@ -29,17 +29,18 @@ namespace ContextLib.Configuration
                     c => c.HasOne<ChannelEntity>()
                           .WithMany()
                           .HasForeignKey(fk => fk.IdChannel)
-                          .OnDelete(DeleteBehavior.NoAction),
+                          .OnDelete(DeleteBehavior.Cascade),
                     c => c.HasOne<SceneEntity>()
                           .WithMany()
                           .HasForeignKey(fk => fk.IdScene)
-                          .OnDelete(DeleteBehavior.NoAction) 
+                          .OnDelete(DeleteBehavior.Cascade) 
                 );
 
             // Scene - SequenceScene : Many to One
             builder.HasMany(ssc => ssc.SequenceScenes)
                 .WithOne(sc => sc.Scene)
-                .HasForeignKey(fk => fk.IdScene);
+                .HasForeignKey(fk => fk.IdScene)
+                .OnDelete(DeleteBehavior.Cascade);
         }
     }
 }

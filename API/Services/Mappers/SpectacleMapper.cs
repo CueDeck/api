@@ -1,4 +1,8 @@
-﻿using DTO;
+﻿using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Linq;
+using DTO;
 using Entities;
 using Model;
 
@@ -9,23 +13,25 @@ namespace RegieMaster.Services.Mappers
     {
         public static SpectacleDto ToDto(SpectacleEntity entity)
         {
-            if (entity == null) return null!;
+            if (entity == null) throw new ArgumentNullException(nameof(entity));
             return ToDto(ToModel(entity));
         }
 
         public static SpectacleEntity ToEntity(SpectacleDto dto)
         {
-            if (dto == null) return null!;
+            if (dto == null) throw new ArgumentNullException(nameof(dto));
             return ToEntity(ToModel(dto));
         }
 
         public static SpectacleDto ToDto(SpectacleModel model)
         {
-            if (model == null) return null!;
+            if (model == null) throw new ArgumentNullException(nameof(model));
+
             var dto = new SpectacleDto
             {
                 Id = model.Id,
-                Name = model.Name
+                Name = model.Name,
+                Elements = new Collection<ElementDto>()
             };
 
             if (model.SceneModels?.Count > 0)
@@ -57,7 +63,8 @@ namespace RegieMaster.Services.Mappers
 
         public static SpectacleEntity ToEntity(SpectacleModel model)
         {
-            if (model == null) return null!;
+            if (model == null) throw new ArgumentNullException(nameof(model));
+
             return new SpectacleEntity
             {
                 Id = model.Id,
@@ -87,7 +94,8 @@ namespace RegieMaster.Services.Mappers
 
         public static SpectacleModel ToModel(SpectacleEntity entity)
         {
-            if (entity == null) return null!;
+            if (entity == null) throw new ArgumentNullException(nameof(entity));
+
             return new SpectacleModel(entity.Id, entity.Name)
             {
                 SceneModels = entity.Scenes?.Select(SceneMapper.ToModel).ToHashSet()
@@ -106,7 +114,8 @@ namespace RegieMaster.Services.Mappers
 
         public static SpectacleModel ToModel(SpectacleDto dto)
         {
-            if (dto == null) return null!;
+            if (dto == null) throw new ArgumentNullException(nameof(dto));
+
             var model = new SpectacleModel(dto.Id, dto.Name);
 
             model.SceneModels = dto.Elements?.OfType<SceneDto>()
