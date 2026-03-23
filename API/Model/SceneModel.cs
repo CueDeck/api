@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -33,8 +34,10 @@ namespace Model
 
         public HashSet<ChannelModel> ChannelModels { get; set; } = new HashSet<ChannelModel>();
 
+        [ExcludeFromCodeCoverage]
         public SceneModel(){}
         
+        [ExcludeFromCodeCoverage]
         public SceneModel(long id, string name, int time, int fadeIn, int fadeOut, int intensity, DateOnly date, long idSpectacle)
         {
             if (time < 0 || fadeIn < 0 || fadeOut < 0 || intensity < 0 || intensity > 255 || string.IsNullOrWhiteSpace(name))

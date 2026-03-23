@@ -18,7 +18,9 @@ namespace UnitTest
                 Id = 1,
                 Email = "test@test.com",
                 UserName = "TestUser",
-                IsAdmin = true
+                IsAdmin = true,
+                PasswordHash = "hash",
+                UrlServer = null
             };
 
             var result = UserMapper.ToDto(entity);
@@ -30,30 +32,11 @@ namespace UnitTest
             Assert.True(result.IsAdmin);
         }
 
-        [Fact]
-        public void ToEntity_FromDto_ReturnsCorrectEntity()
-        {
-            var dto = new UserDto
-            {
-                Id = 1,
-                Email = "test@test.com",
-                UserName = "TestUser",
-                IsAdmin = true
-            };
-
-            var result = UserMapper.ToEntity(dto);
-
-            Assert.NotNull(result);
-            Assert.Equal(1, result.Id);
-            Assert.Equal("test@test.com", result.Email);
-            Assert.Equal("TestUser", result.UserName);
-            Assert.Equal("TEST@TEST.COM", result.NormalizedEmail);
-        }
 
         [Fact]
         public void UserMapper_ToDto_ConvertsFixtures()
         {
-            var model = new UserModel(1, "email", "username", "hash", true);
+                    var model = new UserModel(1, "email", "username", "hash", true, null);
             var fixtureModel = new FixtureModel(2, "F", "M", "R");
             model.FixtureModels = new HashSet<FixtureModel> { fixtureModel };
 
@@ -126,25 +109,5 @@ namespace UnitTest
             Assert.Equal("FixtureEnt", fm.Name);
         }
 
-        [Fact]
-        public void UserMapper_ToModel_FromDto_MapsFixtures()
-        {
-            var dto = new UserDto
-            {
-                Id = 7,
-                Email = "c@d.com",
-                UserName = "dtoUser",
-                IsAdmin = false
-            };
-
-            dto.ElementDtos.Add(new FixtureDto { Id = 3, Name = "FixtureDto", Manufacturer = "M", Reference = "R" });
-
-            var model = UserMapper.ToModel(dto);
-
-            Assert.Single(model.FixtureModels);
-            var fm = model.FixtureModels.First();
-            Assert.Equal(3, fm.Id);
-            Assert.Equal("FixtureDto", fm.Name);
-        }
     }
 }

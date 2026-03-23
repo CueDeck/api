@@ -9,6 +9,7 @@ namespace StubbedContextLib
 {
     public class RegieMasterStubbedContext : RegieMasterDbContext
     {
+        [ExcludeFromCodeCoverage]
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
             base.OnConfiguring(optionsBuilder);

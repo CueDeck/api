@@ -3,6 +3,7 @@ using RegieMaster.Services.Mappers;
 using Entities;
 using DTO;
 using Model;
+using Shared;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -34,7 +35,7 @@ namespace UnitTest
         public void ModeMapper_ToDto_ConvertsChannels()
         {
             var model = new ModeModel(1, "M", 10);
-            var chan = new ChannelModel(1, Model.ChannelType.DIMMER, false, 0, 1);
+            var chan = new ChannelModel(1, ChannelType.DIMMER, false, 0, 1);
             model.ChannelModels = new HashSet<ChannelModel> { chan };
 
             var dto = ModeMapper.ToDto(model);

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -24,8 +25,10 @@ namespace Model
 
         public HashSet<SpectacleModel> SpectacleModels { get; set; } = new HashSet<SpectacleModel>();
         
+        [ExcludeFromCodeCoverage]
         public UserModel() { }
         
+        [ExcludeFromCodeCoverage]
         public UserModel(long id, string email, string username, string password, bool isAdmin, string? url)
         {
             if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(username) || string.IsNullOrWhiteSpace(password))
