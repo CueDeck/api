@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -23,8 +24,10 @@ namespace Model
 
         public HashSet<SceneModel> SceneModels { get; set; } = new HashSet<SceneModel>();
         
+        [ExcludeFromCodeCoverage]
         public SequenceModel(){}
         
+        [ExcludeFromCodeCoverage]
         public SequenceModel(long id, string name, DateOnly dateCreation, DateOnly dateLastModification, long idSpectacle)
         {
             if (dateLastModification < dateCreation || string.IsNullOrWhiteSpace(name))

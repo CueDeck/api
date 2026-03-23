@@ -3,6 +3,7 @@ using RegieMaster.Services.Mappers;
 using Entities;
 using DTO;
 using Model;
+using Shared;
 
 namespace UnitTest
 {
@@ -31,7 +32,7 @@ namespace UnitTest
         [Fact]
         public void ToDto_FromModel_ReturnsCorrectDto()
         {
-            var model = new ChannelModel(1, Model.ChannelType.AMBER, false, 3, 2);
+            var model = new ChannelModel(1, ChannelType.AMBER, false, 3, 2);
             var result = ChannelMapper.ToDto(model);
             Assert.NotNull(result);
             Assert.Equal(1, result.Id);
@@ -41,7 +42,7 @@ namespace UnitTest
         [Fact]
         public void ToEntity_FromModel_ReturnsCorrectEntity()
         {
-            var model = new ChannelModel(1, Model.ChannelType.AMBER, false, 3, 2);
+            var model = new ChannelModel(1, ChannelType.AMBER, false, 3, 2);
             var result = ChannelMapper.ToEntity(model);
             Assert.NotNull(result);
             Assert.Equal(1, result.Id);

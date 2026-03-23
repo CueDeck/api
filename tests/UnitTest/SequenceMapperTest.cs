@@ -101,7 +101,7 @@ namespace UnitTest
         [Fact]
         public void SequenceMapper_ToModel_Dto_MapsScenes()
         {
-            var dto = new SequenceDto { Id = 1 };
+            var dto = new SequenceDto { Id = 1, Name = "Seq", CreationDate = DateTime.Now, LastModifiedDate = DateTime.Now };
             var sceneDto = new SceneDto { Id = 10, Name = "S" };
             dto.Elements.Add(sceneDto);
 

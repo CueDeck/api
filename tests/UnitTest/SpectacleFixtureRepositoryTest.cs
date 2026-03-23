@@ -82,5 +82,44 @@ namespace UnitTest
 
             Assert.Empty(context.SpectacleFixturesSet);
         }
+
+        [Fact]
+        public async Task UpdateConfigs_ReturnsFalse_WhenFixtureDoesNotExist()
+        {
+            using var context = GetDbContext();
+            var repo = new SpectacleFixtureRepository(context);
+
+            var result = await repo.UpdateConfigs(999, new List<(long, int)> { (1, 10) });
+
+            Assert.False(result);
+        }
+
+        [Fact]
+        public async Task UpdateConfigs_UpdatesExistingConfigurations()
+        {
+            using var context = GetDbContext();
+
+            var fixture = new SpectacleFixtureEntity { Id = 42, IdSpectacle = 1 };
+            context.SpectacleFixturesSet.Add(fixture);
+
+            var conf1 = new SpectacleFixtureConfigurationEntity { IdSpectacleFixture = 42, IdChannel = 100, Value = 5 };
+            var conf2 = new SpectacleFixtureConfigurationEntity { IdSpectacleFixture = 42, IdChannel = 200, Value = 7 };
+            context.SpectacleFixtureConfigurationsSet.AddRange(conf1, conf2);
+            await context.SaveChangesAsync();
+
+            var repo = new SpectacleFixtureRepository(context);
+
+            var configs = new List<(long, int)> { (100, 11), (300, 9) }; // second channel doesn't exist
+
+            var result = await repo.UpdateConfigs(42, configs);
+
+            Assert.True(result);
+
+            var updated = await context.SpectacleFixtureConfigurationsSet.FirstAsync(c => c.IdChannel == 100 && c.IdSpectacleFixture == 42);
+            Assert.Equal(11, updated.Value);
+
+            var notUpdated = await context.SpectacleFixtureConfigurationsSet.FirstAsync(c => c.IdChannel == 200 && c.IdSpectacleFixture == 42);
+            Assert.Equal(7, notUpdated.Value);
+        }
     }
 }

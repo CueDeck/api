@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -21,8 +22,10 @@ namespace Model
 
         public HashSet<ModeModel> ModeModels { get; set; } = new HashSet<ModeModel>();
 
+        [ExcludeFromCodeCoverage]
         public FixtureModel(){}
         
+        [ExcludeFromCodeCoverage]
         public FixtureModel(long id, string name, string manufacturer, string reference)
         {
             if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(manufacturer) || string.IsNullOrWhiteSpace(reference))

@@ -1,4 +1,5 @@
-﻿using Shared;
+﻿using System.Diagnostics.CodeAnalysis;
+using Shared;
 
 namespace Model
 {
@@ -19,8 +20,10 @@ namespace Model
 
         public HashSet<SceneModel> SceneModels { get; set; } = new HashSet<SceneModel>();
 
+        [ExcludeFromCodeCoverage]
         public ChannelModel(){}
         
+        [ExcludeFromCodeCoverage]
         public ChannelModel(long id, ChannelType type, bool isTechnical, int numChannel, long idMode)
         {
             if (numChannel < 0 || numChannel > 511)

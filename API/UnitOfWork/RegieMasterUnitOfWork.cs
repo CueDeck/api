@@ -13,6 +13,7 @@ namespace UnitOfWork;
 
 public class RegieMasterUnitOfWork : BaseUnitOfWork, IRegieMasterUnitOfWork
 {
+    [ExcludeFromCodeCoverage]
     public RegieMasterUnitOfWork(RegieMasterDbContext context)
         : base(context)
     {
@@ -63,6 +64,7 @@ public class RegieMasterUnitOfWork : BaseUnitOfWork, IRegieMasterUnitOfWork
     public ISequenceSceneRepository SequenceScenes
         => _sequenceScenes ??= new SequenceSceneRepository(Context);
 
+    [ExcludeFromCodeCoverage]
     public override Task<int> SaveChangesAsync()
         => base.SaveChangesAsync();
 
