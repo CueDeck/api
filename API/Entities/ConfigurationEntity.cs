@@ -11,6 +11,9 @@ namespace Entities
     public class ConfigurationEntity
     {
         [ExcludeFromCodeCoverage]
+        public long Id { get; set; }
+
+        [ExcludeFromCodeCoverage]
         public int Value { get; set; }
 
         //Foreign key
