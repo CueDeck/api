@@ -377,5 +377,27 @@ namespace RegieMaster_API.Controllers
                 return Task.FromResult<IActionResult>(NotFound());
             }
         }
+
+        [HttpPut("configurations/{fixtureSpectacleId}")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status304NotModified)]
+        public async Task<IActionResult> UpdateSpectacleFixtureAddress(long fixtureSpectacleId, [FromBody] int address)
+        {
+            try
+            {
+                var result = await _service.UpdateAddress(fixtureSpectacleId, address);
+                if (result)
+                {
+                    return Ok();
+                }
+                return NotFound("Spectacle fixture not found.");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error updating address for spectacle fixture with id : {fixtureSpectacleId}", fixtureSpectacleId);
+                return StatusCode(StatusCodes.Status304NotModified, "An error occurred while updating the address.");
+            }
+        }
     }
 }
