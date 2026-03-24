@@ -279,8 +279,27 @@ namespace RegieMaster.Services
         /// <returns>A list of FixtureDto objects used in the scene.</returns>
         public async Task<IEnumerable<FixtureDto>> GetFixturesByScene(long sceneId)
         {
-            var fixtures = await _unitOfWork.Fixtures.GetFixturesByScene(sceneId);
-            return fixtures.Select(FixtureMapper.ToDto).ToList();
+            var result = await _unitOfWork.Scenes.GetByIdWithConfigurationsAsync(sceneId);
+            var scene = result.Scene;
+
+            if (scene == null || scene.SpectacleFixtures == null || !scene.SpectacleFixtures.Any())
+                return Enumerable.Empty<FixtureDto>();
+
+            var resultList = new List<FixtureDto>(scene.SpectacleFixtures.Count);
+
+            foreach (var sf in scene.SpectacleFixtures)
+            {
+                if (sf.Mode == null)
+                {
+                    sf.Mode = await _unitOfWork.Modes.GetByIdWithChannels(sf.IdMode);
+                }
+
+                var model = SpectacleFixtureMapper.ToModel(sf);
+                var dto = SpectacleFixtureMapper.ToDto(model);
+                resultList.Add(dto);
+            }
+
+            return resultList;
         }
 
         /// <summary>

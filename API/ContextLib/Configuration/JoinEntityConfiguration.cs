@@ -42,7 +42,7 @@ namespace ContextLib.Configuration
 
         public void Configure(EntityTypeBuilder<ConfigurationEntity> builder)
         {
-            builder.HasKey(x => new { x.IdScene, x.IdChannel });
+            builder.HasKey(x => new { x.Id });
             builder.HasOne<SceneEntity>().WithMany().HasForeignKey(x => x.IdScene).OnDelete(DeleteBehavior.NoAction);
             builder.HasOne<ChannelEntity>().WithMany().HasForeignKey(x => x.IdChannel).OnDelete(DeleteBehavior.NoAction);
         }

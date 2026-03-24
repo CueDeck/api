@@ -33,7 +33,11 @@ namespace ContextLib.Configuration
                     c => c.HasOne<SceneEntity>()
                           .WithMany()
                           .HasForeignKey(fk => fk.IdScene)
-                          .OnDelete(DeleteBehavior.Cascade) 
+                          .OnDelete(DeleteBehavior.Cascade),
+                    c => c.HasOne<SpectacleFixtureEntity>()
+                          .WithMany()
+                          .HasForeignKey(fk => fk.IdSpectacleFixture)
+                          .OnDelete(DeleteBehavior.Cascade)
                 );
 
             // Scene - SequenceScene : Many to One

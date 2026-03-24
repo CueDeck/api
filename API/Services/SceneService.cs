@@ -163,12 +163,20 @@ namespace RegieMaster.Services
                 {
                     channelById.TryGetValue(conf.IdChannel, out var ch);
                     int address = 0;
-                    if (ch != null && scene.SpectacleFixtures != null)
+
+                    if (scene.SpectacleFixtures != null && scene.SpectacleFixtures.Count != 0)
                     {
-                        var sf = scene.SpectacleFixtures.FirstOrDefault(sff => sff.IdMode == ch.IdMode);
-                        if (sf != null)
+                        // Utiliser systématiquement l'IdSpectacleFixture fourni par la configuration (déterministe)
+                        SpectacleFixtureEntity? sf = null;
+                        if (conf.IdSpectacleFixture > 0)
+                        {
+                            sf = scene.SpectacleFixtures.FirstOrDefault(sff => sff.Id == conf.IdSpectacleFixture);
                             address = sf.Address;
+                        }
+                        
+                        
                     }
+
                     return new SceneDetailChannelDto
                     {
                         Value = conf.Value,

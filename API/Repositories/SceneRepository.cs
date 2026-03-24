@@ -69,19 +69,20 @@ namespace Repositories
 
             foreach (var ch in mode!.Channels)
             {
-                var exists = await _context.Set<ConfigurationEntity>()
-                    .AnyAsync(c => c.IdScene == sceneId && c.IdChannel == ch.Id);
+                //var exists = await _context.Set<ConfigurationEntity>()
+                //    .AnyAsync(c => c.IdScene == sceneId && c.IdChannel == ch.Id);
 
-                if (!exists)
+                //if (!exists)
+                //{
+                var config = new ConfigurationEntity
                 {
-                    var config = new ConfigurationEntity
-                    {
-                        IdScene = sceneId,
-                        IdChannel = ch.Id,
-                        Value = 0 
-                    };
-                    _context.Set<ConfigurationEntity>().Add(config);
-                }
+                    IdScene = sceneId,
+                    IdChannel = ch.Id,
+                    IdSpectacleFixture = spectacleFixture.Id,
+                    Value = 0 
+                };
+                _context.Set<ConfigurationEntity>().Add(config);
+                //}
             }
 
             return true;
@@ -89,6 +90,7 @@ namespace Repositories
 
         public async Task<bool> RemoveFixture(long sceneId, long fixtureId)
         {
+            // Charger la scène avec ses SpectacleFixtures pour manipulation et pour être sûr que les entités sont trackées
             var scene = await _context.ScenesSet
                 .Include(s => s.SpectacleFixtures)
                     .ThenInclude(sf => sf.Mode)
@@ -97,11 +99,29 @@ namespace Repositories
             if (scene == null) return false;
 
             var spectacleFixture = scene.SpectacleFixtures
-                .FirstOrDefault(sf => sf.Mode.IdFixture == fixtureId);
+                .FirstOrDefault(sf => sf.Id == fixtureId);
 
             if (spectacleFixture == null) return false;
 
+            // Retirer la relation many-to-many entre la scène et la spectacleFixture
             scene.SpectacleFixtures.Remove(spectacleFixture);
+
+            // Retirer la relation inverse si présente (garder le modèle cohérent)
+            if (spectacleFixture.Scenes != null && spectacleFixture.Scenes.Contains(scene))
+            {
+                spectacleFixture.Scenes.Remove(scene);
+            }
+
+            // Supprimer toutes les configurations liées à cette scène ET à cette spectacleFixture
+            var configsToRemove = await _context.Set<ConfigurationEntity>()
+                .Where(c => c.IdScene == sceneId && c.IdSpectacleFixture == spectacleFixture.Id)
+                .ToListAsync();
+
+            if (configsToRemove.Any())
+            {
+                _context.Set<ConfigurationEntity>().RemoveRange(configsToRemove);
+            }
+
             return true;
         }
 
@@ -134,6 +154,9 @@ namespace Repositories
                 .Include(s => s.SpectacleFixtures)
                     .ThenInclude(sf => sf.Mode)
                         .ThenInclude(m => m.Fixture)
+                // inclure aussi les channels des SpectacleFixtures pour pouvoir déterminer la correspondance exacte
+                .Include(s => s.SpectacleFixtures)
+                    .ThenInclude(sf => sf.Channels)
                 .Include(s => s.Channels)
                 .FirstOrDefaultAsync(s => s.Id == id);
         }
@@ -146,6 +169,9 @@ namespace Repositories
                 .Include(s => s.SpectacleFixtures)
                     .ThenInclude(sf => sf.Mode)
                         .ThenInclude(m => m.Fixture)
+                // inclure aussi les channels des SpectacleFixtures
+                .Include(s => s.SpectacleFixtures)
+                    .ThenInclude(sf => sf.Channels)
                 .Include(s => s.Channels)
                 .FirstOrDefaultAsync(s => s.Id == id);
 
