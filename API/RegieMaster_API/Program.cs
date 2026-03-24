@@ -34,7 +34,7 @@ else
 Console.WriteLine($"Chaine de connexion utilisé : {connectionString}");
 
 builder.Services.AddDbContext<RegieMasterDbContext>(options =>
-    options.UseNpgsql(connectionString, b => b.MigrationsAssembly("ContextLib")));
+    options.UseSqlite($"Data Source=ex_01_01_ConnectionStrings.Nounours.db"));
 
 JwtSecurityTokenHandler.DefaultInboundClaimTypeMap.Clear();
 

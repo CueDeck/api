@@ -373,5 +373,15 @@ namespace RegieMaster.Services
             
             return types;
         }
+
+        public async Task<bool> UpdateAddress(long fixtureSpectacleId, int address)
+        {
+            var result = await _unitOfWork.SpectacleFixtures.UpdateAddress(fixtureSpectacleId, address);
+            if (!result) return false;
+            
+            var saved = await _unitOfWork.SaveChangesAsync();
+            
+            return saved > 0;
+        }
     }
 }

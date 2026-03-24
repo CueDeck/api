@@ -13,5 +13,6 @@ namespace RegieMaster.Services.Interfaces
         Task<IEnumerable<SceneDetailChannelDto>> GetConfig(long id);
         Task<bool> UpdateConfigs(long fixtureId, IEnumerable<ChannelUpdateConfigDto> configs);
         IEnumerable<string> GetChannelType();
+        Task<bool> UpdateAddress(long fixtureSpectacleId, int address);
     }
 }

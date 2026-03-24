@@ -190,5 +190,15 @@ namespace Repositories
 
             return true;
         }
+
+        public async Task<bool> UpdateAddress(long fixtureSpectacleId, int address)
+        {
+            var fixture = await _context.SpectacleFixturesSet
+                .FirstOrDefaultAsync(sf => sf.Id == fixtureSpectacleId);
+            if (fixture == null) return false;
+            fixture.Address = address;
+            _context.Entry(fixture).Property(f => f.Address).IsModified = true;
+            return true;
+        }
     }
 }
