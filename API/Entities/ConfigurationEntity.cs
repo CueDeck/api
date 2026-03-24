@@ -22,5 +22,8 @@ namespace Entities
 
         [ExcludeFromCodeCoverage]
         public long IdChannel { get; set; }
+        
+        [ExcludeFromCodeCoverage]
+        public long IdSpectacleFixture { get; set; }
     }
 }

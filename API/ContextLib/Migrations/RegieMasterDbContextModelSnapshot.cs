@@ -51,18 +51,31 @@ namespace ContextLib.Migrations
 
             modelBuilder.Entity("Entities.ConfigurationEntity", b =>
                 {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<long>("IdChannel")
+                        .HasColumnType("bigint");
+
                     b.Property<long>("IdScene")
                         .HasColumnType("bigint");
 
-                    b.Property<long>("IdChannel")
+                    b.Property<long>("IdSpectacleFixture")
                         .HasColumnType("bigint");
 
                     b.Property<int>("Value")
                         .HasColumnType("integer");
 
-                    b.HasKey("IdScene", "IdChannel");
+                    b.HasKey("Id");
 
                     b.HasIndex("IdChannel");
+
+                    b.HasIndex("IdScene");
+
+                    b.HasIndex("IdSpectacleFixture");
 
                     b.ToTable("ConfigurationsSet");
                 });
@@ -583,6 +596,12 @@ namespace ContextLib.Migrations
                     b.HasOne("Entities.SceneEntity", null)
                         .WithMany()
                         .HasForeignKey("IdScene")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Entities.SpectacleFixtureEntity", null)
+                        .WithMany()
+                        .HasForeignKey("IdSpectacleFixture")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
