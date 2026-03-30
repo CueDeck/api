@@ -11,6 +11,9 @@ namespace Entities
     public class ConfigurationEntity
     {
         [ExcludeFromCodeCoverage]
+        public long Id { get; set; }
+
+        [ExcludeFromCodeCoverage]
         public int Value { get; set; }
 
         //Foreign key
@@ -19,5 +22,8 @@ namespace Entities
 
         [ExcludeFromCodeCoverage]
         public long IdChannel { get; set; }
+        
+        [ExcludeFromCodeCoverage]
+        public long IdSpectacleFixture { get; set; }
     }
 }
